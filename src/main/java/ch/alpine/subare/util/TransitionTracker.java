@@ -5,18 +5,18 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import ch.alpine.subare.api.StepRecord;
-import ch.alpine.subare.math.AverageTracker;
 import ch.alpine.subare.pol.StepDigest;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Unprotect;
+import ch.alpine.tensor.red.MeanSummaryStatistics;
 
 /** tracks rewards and statistics of next states for a fixed (state, action) pair
  * 
  * utility class for {@link ActionValueStatistics} */
 class TransitionTracker implements StepDigest {
-  private final AverageTracker average = new AverageTracker();
+  private final MeanSummaryStatistics average = new MeanSummaryStatistics();
   private final Map<Tensor, Integer> map = new LinkedHashMap<>();
   private long total = 0;
 
@@ -28,13 +28,13 @@ class TransitionTracker implements StepDigest {
     Scalar reward = stepRecord.reward();
     Tensor next = stepRecord.nextState();
     // ---
-    average.digest(reward);
+    average.accept(reward);
     map.merge(next, 1, Math::addExact);
     ++total;
   }
 
   public Scalar expectedReward() {
-    return average.Get();
+    return average.getMeanScalar();
   }
 
   public Tensor transitions() {

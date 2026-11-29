@@ -11,7 +11,6 @@ import ch.alpine.subare.api.DiscountFunction;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.epi.EpisodeVsEstimator;
-import ch.alpine.subare.math.AverageTracker;
 import ch.alpine.subare.math.Index;
 import ch.alpine.subare.mod.DiscreteModel;
 import ch.alpine.subare.val.DiscreteVs;
@@ -19,6 +18,7 @@ import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
+import ch.alpine.tensor.red.MeanSummaryStatistics;
 
 /** estimates the state value function for a given policy
  * see box on p.100
@@ -31,7 +31,7 @@ import ch.alpine.tensor.alg.Array;
 public class FirstVisitPolicyEvaluation implements EpisodeVsEstimator {
   private final DiscreteModel discreteModel;
   // private final DiscreteVs vs;
-  private final Map<Tensor, AverageTracker> map = new HashMap<>(); // TODO no good!
+  private final Map<Tensor, MeanSummaryStatistics> map = new HashMap<>(); // TODO no good!
   private final DiscountFunction discountFunction;
 
   public FirstVisitPolicyEvaluation(DiscreteModel discreteModel, DiscreteVs vs) {
@@ -62,8 +62,8 @@ public class FirstVisitPolicyEvaluation implements EpisodeVsEstimator {
     for (StepRecord stepRecord : trajectory) {
       Tensor stateP = stepRecord.prevState();
       if (!map.containsKey(stateP))
-        map.put(stateP, new AverageTracker());
-      map.get(stateP).digest(gains.get(stateP));
+        map.put(stateP, new MeanSummaryStatistics());
+      map.get(stateP).accept(gains.get(stateP));
     }
   }
 
@@ -72,8 +72,8 @@ public class FirstVisitPolicyEvaluation implements EpisodeVsEstimator {
     Tensor states = discreteModel.states();
     Index index = Index.build(states);
     Tensor values = Array.zeros(index.size());
-    for (Entry<Tensor, AverageTracker> entry : map.entrySet())
-      values.set(entry.getValue().Get(), index.of(entry.getKey()));
+    for (Entry<Tensor, MeanSummaryStatistics> entry : map.entrySet())
+      values.set(entry.getValue().getMeanScalar(), index.of(entry.getKey()));
     return new DiscreteVs(index, values);
   }
 }

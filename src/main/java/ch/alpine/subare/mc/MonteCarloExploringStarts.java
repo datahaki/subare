@@ -10,7 +10,6 @@ import java.util.Map.Entry;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.epi.EpisodeQsaEstimator;
-import ch.alpine.subare.math.AverageTracker;
 import ch.alpine.subare.mod.DiscreteModel;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.pol.StateActionCounterSupplier;
@@ -23,6 +22,7 @@ import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Accumulate;
 import ch.alpine.tensor.alg.Last;
+import ch.alpine.tensor.red.MeanSummaryStatistics;
 import ch.alpine.tensor.sca.ply.Polynomial;
 
 /** Monte Carlo exploring starts improves an initial policy
@@ -33,7 +33,7 @@ public class MonteCarloExploringStarts implements EpisodeQsaEstimator, StateActi
   private final Scalar gamma;
   private final DiscreteQsa qsa;
   private final StateActionCounter sac;
-  private final Map<Tensor, AverageTracker> map = new HashMap<>();
+  private final Map<Tensor, MeanSummaryStatistics> map = new HashMap<>();
 
   /** @param discreteModel */
   public MonteCarloExploringStarts(DiscreteModel discreteModel) {
@@ -83,14 +83,14 @@ public class MonteCarloExploringStarts implements EpisodeQsaEstimator, StateActi
       Tensor key = StateAction.key(stepRecord);
       // if (!map.containsKey(key))
       // map.put(key, new AverageTracker());
-      map.computeIfAbsent(key, _ -> new AverageTracker()).digest(gains.get(key));
+      map.computeIfAbsent(key, _ -> new MeanSummaryStatistics()).accept(gains.get(key));
     }
     { // update
-      for (Entry<Tensor, AverageTracker> entry : map.entrySet()) {
+      for (Entry<Tensor, MeanSummaryStatistics> entry : map.entrySet()) {
         Tensor key = entry.getKey();
         Tensor state = key.get(0);
         Tensor action = key.get(1);
-        Scalar value = entry.getValue().Get();
+        Scalar value = entry.getValue().getMeanScalar();
         // System.out.println(value);
         qsa.assign(state, action, value);
       }

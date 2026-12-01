@@ -3,14 +3,11 @@ package ch.alpine.subare.net.lay;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 
 import ch.alpine.subare.net.reg.NetRegularization;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
-import ch.alpine.tensor.pdf.Distribution;
-import ch.alpine.tensor.pdf.c.NormalDistribution;
 
 public enum NetChains {
   ;
@@ -41,12 +38,5 @@ public enum NetChains {
       list.add(linearLayer);
     }
     return new NetChain(list);
-  }
-
-  public static NetLayer cnnRelu(int kernelSize) {
-    Distribution distribution = NormalDistribution.of(0, 0.1);
-    return NetChain.join( //
-        Conv1DLayer.of(distribution, ThreadLocalRandom.current(), kernelSize), //
-        ElementwiseLayers.RELU.get());
   }
 }

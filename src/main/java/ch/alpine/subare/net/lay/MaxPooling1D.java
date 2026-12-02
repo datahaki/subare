@@ -39,9 +39,8 @@ public class MaxPooling1D implements NetLayer, Serializable {
   private final int padding;
   private transient Tensor inputCache;
   private transient int[][] argmaxCache;
-  transient Tensor outputCache;
 
-  protected MaxPooling1D(int poolSize, int stride, int padding) {
+  public MaxPooling1D(int poolSize, int stride, int padding) {
     this.poolSize = Integers.requirePositive(poolSize);
     this.stride = Integers.requirePositive(stride);
     this.padding = Integers.requirePositiveOrZero(padding);
@@ -65,6 +64,7 @@ public class MaxPooling1D implements NetLayer, Serializable {
   }
 
   private int argmaxWindow(Tensor xp, OptionalInt channel, int start) {
+    // return start + ArgMax.of(xp.block(List.of(start), List.of(poolSize)));
     int bestIdx = start;
     Scalar best = channel.isPresent() //
         ? xp.Get(start, channel.getAsInt())
@@ -141,12 +141,12 @@ public class MaxPooling1D implements NetLayer, Serializable {
 
   @Override // from NetLayer
   public Tensor forward(Tensor x) {
-    return outputCache = forwardSingle(inputCache = x);
+    return forwardSingle(inputCache = x);
   }
 
   @Override // from NetLayer
   public Tensor forwardBatch(Tensor X) {
-    return outputCache = Slash.of(inputCache = X, this::forwardSingle);
+    return Slash.of(inputCache = X, this::forwardSingle);
   }
 
   @Override // from NetLayer

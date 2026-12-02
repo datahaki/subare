@@ -24,7 +24,7 @@ class MaxPooling1DLayerTest {
     // new double[] { 1, 2, 10, 9, -3, -2 };
     maxPooling1D.forward(input);
     Tensor maxInd1 = Tensors.vectorInt(maxPooling1D.lastMaxIndices);
-    MaxPooling1DLayer mp1dl = new MaxPooling1DLayer(k);
+    MaxPooling1DLayerOld mp1dl = new MaxPooling1DLayerOld(k);
     // Tensor forward =
     mp1dl.forward(Tensors.vectorDouble(input));
     Tensor maxInd2 = Tensors.vectorInt(mp1dl.lastMaxIndices);

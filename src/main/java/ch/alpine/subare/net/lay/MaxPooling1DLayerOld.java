@@ -9,11 +9,11 @@ import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.io.MathematicaFormat;
 
 // TODO UNFINISHED UNTESTED WORK IN PROGRESS !!!
-public class MaxPooling1DLayer implements NetLayer {
+public class MaxPooling1DLayerOld implements NetLayer {
   final int poolSize;
   int[] lastMaxIndices;
 
-  public MaxPooling1DLayer(int poolSize) {
+  public MaxPooling1DLayerOld(int poolSize) {
     this.poolSize = poolSize;
   }
 

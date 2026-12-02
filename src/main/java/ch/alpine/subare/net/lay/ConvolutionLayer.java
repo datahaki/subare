@@ -1,8 +1,10 @@
 // code by gemini
+// adapted by jph
 package ch.alpine.subare.net.lay;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.function.IntFunction;
 import java.util.random.RandomGenerator;
 
 import ch.alpine.subare.net.reg.L2Regularization;
@@ -35,6 +37,19 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
       ? a.multiply(scalar)
       : a.dot(b);
   private static final Scalar _0 = RealScalar.of(0.0);
+
+  public static ConvolutionLayer of(int kernelSize, int d_in, int d_out) {
+    return new ConvolutionLayer(kernelSize, d_in, d_out);
+  }
+
+  public static ConvolutionLayer toScalar(int kernelSize, int d_in) {
+    return new ConvolutionLayer(kernelSize, d_in);
+  }
+
+  public static ConvolutionLayer scalar2scalar(int kernelSize) {
+    return new ConvolutionLayer(kernelSize);
+  }
+
   private final List<Integer> dimsW;
   /** Dimensions: kernelSize x d_in x d_out */
   @PackageTestAccess
@@ -42,26 +57,26 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
   // ---
   public NetRegularization netRegularization = new L2Regularization(RealScalar.of(0.001));
   private final int kernelSize;
-  /** Dimensions: length x d_in, or batch_size x length x d_in */
+  /** Dimensions: {length [, d_in]}, or {batch_size, length [, d_in]} */
   private transient Tensor inputCache;
-  /** Dimensions: out_length x d_out, or batch_size x out_length x d_out */
+  /** Dimensions: {out_length [, d_out]}, or {batch_size, out_length [, d_out]} */
   transient Tensor outputCache;
-  /** Dimensions: kernelSize x d_in x d_out */
+  /** Dimensions: {kernelSize}, or {kernelSize, d_in}, or {kernelSize, d_in, d_out} */
   private transient Tensor gW;
 
-  /** @param kernelSize
-   * @param d_in
-   * @param d_out */
-  public ConvolutionLayer(int... dims) {
-    this.kernelSize = Integers.requirePositive(dims[0]);
+  /** @param [dims[0]==kernelSize [, dims[1]==d_in [, dims[2]==d_out]]] */
+  protected ConvolutionLayer(int... dims) {
+    this.kernelSize = dims[0];
     dimsW = Integers.asList(dims);
+    dimsW.forEach(Integers::requirePositive);
     W = ConstantArray.of(DoubleScalar.INDETERMINATE, dimsW);
   }
 
   private Tensor convolveSingle(Tensor x) {
-    return Tensors.vector( //
-        t -> Slash.sum2(DOT_INNER, x.block(List.of(t), List.of(kernelSize)), W), //
-        Integers.requirePositive(x.length() - kernelSize + 1));
+    IntFunction<? extends Tensor> function = dimsW.size() == 1 //
+        ? t -> x.block(List.of(t), List.of(kernelSize)).dot(W)
+        : t -> Slash.sum2(Tensor::dot, x.block(List.of(t), List.of(kernelSize)), W);
+    return Tensors.vector(function, Integers.requirePositive(x.length() - kernelSize + 1));
   }
 
   private Tensor backSingle(Tensor x, Tensor gradOutput) {
@@ -82,29 +97,29 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
     return gradInput;
   }
 
-  @Override
+  @Override // from NetLayer
   public Tensor forward(Tensor x) {
     return outputCache = convolveSingle(inputCache = x);
   }
 
-  @Override
+  @Override // from NetLayer
   public Tensor forwardBatch(Tensor X) {
     return outputCache = Slash.of(inputCache = X, this::convolveSingle);
   }
 
-  @Override
+  @Override // from NetLayer
   public Tensor back(Tensor gradOutput) {
     gW = Array.same(_0, dimsW);
     return backSingle(inputCache, gradOutput);
   }
 
-  @Override
+  @Override // from NetLayer
   public Tensor backBatch(Tensor gradOutput) {
     gW = Array.same(_0, dimsW);
     return Slash.of(this::backSingle, inputCache, gradOutput);
   }
 
-  @Override
+  @Override // from TrainableNetLayer
   public void initialize(RandomGenerator randomGenerator) {
     int fanIn = dimsW.stream().limit(2).reduce(Math::multiplyExact).orElseThrow();
     Scalar sigma = Sqrt.FUNCTION.apply(Rational.of(2, fanIn));
@@ -112,26 +127,26 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
     W = RandomVariate.of(distribution, randomGenerator, dimsW);
   }
 
-  @Override // from ParametricLayer
+  @Override // from TrainableNetLayer
   public Tensor parameters() {
     return W;
   }
 
-  @Override // from ParametricLayer
+  @Override // from TrainableNetLayer
+  public final Scalar reg_loss(boolean weightDecay) {
+    return netRegularization.penalty(weightDecay, W);
+  }
+
+  @Override // from NetOptimizable
   public Tensor gradient(boolean decayInLoss) {
     return gW.add(netRegularization.gradient(decayInLoss, W));
   }
 
-  @Override // from ParametricLayer
+  @Override // from NetOptimizable
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
     Scalar eta_negate = eta.negate();
     Tensor dW = delta.add(netRegularization.sneakDecay(decayInLoss, W));
     W = W.add(dW.multiply(eta_negate));
-  }
-
-  @Override
-  public final Scalar reg_loss(boolean weightDecay) {
-    return netRegularization.penalty(weightDecay, W);
   }
 
   @Override

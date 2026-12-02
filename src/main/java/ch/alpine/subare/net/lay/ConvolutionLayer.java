@@ -11,10 +11,11 @@ import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
+import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
+import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
-import ch.alpine.tensor.alg.Dimensions;
 import ch.alpine.tensor.ext.Integers;
 import ch.alpine.tensor.ext.PackageTestAccess;
 import ch.alpine.tensor.io.MathematicaFormat;
@@ -29,6 +30,8 @@ import ch.alpine.tensor.sca.pow.Sqrt;
  * <p>inspired by
  * <a href="https://reference.wolfram.com/language/ref/ConvolutionLayer.html">ConvolutionLayer</a> */
 public class ConvolutionLayer implements TrainableNetLayer, Serializable {
+  private static final Scalar _0 = RealScalar.of(0.0);
+  private final List<Integer> dimsW;
   /** Dimensions: kernelSize x d_in x d_out */
   @PackageTestAccess
   Tensor W;
@@ -36,7 +39,6 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
   public NetRegularization netRegularization = new L2Regularization(RealScalar.of(0.001));
   private final int kernelSize;
   private final int d_in;
-  private final int d_out;
   /** Dimensions: length x d_in, or batch_size x length x d_in */
   private transient Tensor inputCache;
   /** Dimensions: out_length x d_out, or batch_size x out_length x d_out */
@@ -44,46 +46,35 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
   /** Dimensions: kernelSize x d_in x d_out */
   private transient Tensor gW;
 
+  /** @param kernelSize
+   * @param d_in
+   * @param d_out */
   public ConvolutionLayer(int kernelSize, int d_in, int d_out) {
     Integers.requirePositive(kernelSize);
     Integers.requirePositive(d_in);
     Integers.requirePositive(d_out);
     this.kernelSize = kernelSize;
     this.d_in = d_in;
-    this.d_out = d_out;
-    W = ConstantArray.of(DoubleScalar.INDETERMINATE, kernelSize, d_in, d_out);
-  }
-
-  private int outLength(int inputLength) {
-    int outLen = inputLength - kernelSize + 1;
-    if (outLen <= 0) {
-      throw new IllegalArgumentException("Input length " + inputLength + " < kernelSize " + kernelSize);
-    }
-    return outLen;
+    dimsW = List.of(kernelSize, d_in, d_out);
+    W = ConstantArray.of(DoubleScalar.INDETERMINATE, dimsW);
   }
 
   private Tensor convolveSingle(Tensor x) {
-    int outLen = outLength(x.length());
-    Tensor out = Tensors.empty();
-    for (int t = 0; t < outLen; t++) {
-      Tensor acc = ConstantArray.of(RealScalar.ZERO, d_out);
-      for (int k = 0; k < kernelSize; k++) {
-        acc = acc.add(x.get(t + k).dot(W.get(k)));
-      }
-      out.append(acc);
-    }
-    return out;
+    return Tensors.vector( //
+        t -> Slash.sum(Tensor::dot, x.block(List.of(t), List.of(kernelSize)), W), //
+        Integers.requirePositive(x.length() - kernelSize + 1));
   }
 
-  private Tensor backSingle(Tensor x, Tensor gradOutput, Tensor gradWeightAcc) {
+  private Tensor backSingle(Tensor x, Tensor gradOutput) {
     int length = x.length();
     int outLen = gradOutput.length();
-    Tensor gradInput = ConstantArray.of(RealScalar.ZERO, length, d_in).copy();
+    Tensor gradInput = Array.same(_0, length, d_in);
     for (int t = 0; t < outLen; t++) {
-      Tensor go = gradOutput.get(t);
+      Tensor go = gradOutput.byRef(t);
       for (int k = 0; k < kernelSize; k++) {
-        gradWeightAcc.set(gradWeightAcc.get(k).add(TensorProduct.of(x.get(t + k), go)), k);
-        gradInput.set(gradInput.get(t + k).add(W.get(k).dot(go)), t + k);
+        int tk = t + k;
+        gW.set(TensorProduct.of(x.byRef(tk), go)::add, k);
+        gradInput.set(W.byRef(k).dot(go)::add, tk);
       }
     }
     return gradInput;
@@ -91,44 +82,32 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
 
   @Override
   public Tensor forward(Tensor x) {
-    inputCache = x;
-    return outputCache = convolveSingle(x);
+    return outputCache = convolveSingle(inputCache = x);
   }
 
   @Override
   public Tensor forwardBatch(Tensor X) {
-    inputCache = X;
-    Tensor out = Tensors.empty();
-    for (Tensor x : X) {
-      out.append(convolveSingle(x));
-    }
-    return outputCache = out;
+    return outputCache = Slash.of(inputCache = X, this::convolveSingle);
   }
 
   @Override
   public Tensor back(Tensor gradOutput) {
-    gW = ConstantArray.of(RealScalar.ZERO, Dimensions.of(W)).copy();
-    return backSingle(inputCache, gradOutput, gW);
+    gW = Array.same(_0, dimsW);
+    return backSingle(inputCache, gradOutput);
   }
 
   @Override
   public Tensor backBatch(Tensor gradOutput) {
-    int batchSize = inputCache.length();
-    gW = ConstantArray.of(RealScalar.ZERO, Dimensions.of(W)).copy();
-    Tensor gradBatch = Tensors.empty();
-    for (int b = 0; b < batchSize; b++) {
-      gradBatch.append(backSingle(inputCache.get(b), gradOutput.get(b), gW));
-    }
-    return gradBatch;
+    gW = Array.same(_0, dimsW);
+    return Slash.of(this::backSingle, inputCache, gradOutput);
   }
 
   @Override
   public void initialize(RandomGenerator randomGenerator) {
-    List<Integer> dims = Dimensions.of(W);
     int fanIn = kernelSize * d_in;
     Scalar sigma = Sqrt.FUNCTION.apply(Rational.of(2, fanIn));
-    Distribution distribution = NormalDistribution.of(RealScalar.ZERO, sigma);
-    W = RandomVariate.of(distribution, randomGenerator, dims);
+    Distribution distribution = NormalDistribution.of(sigma.zero(), sigma);
+    W = RandomVariate.of(distribution, randomGenerator, dimsW);
   }
 
   @Override // from ParametricLayer
@@ -155,6 +134,6 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise("ConvolutionLayer", Dimensions.of(W), netRegularization);
+    return MathematicaFormat.concise("ConvolutionLayer", dimsW, netRegularization);
   }
 }

@@ -61,10 +61,7 @@ public class MatrixLayer implements TrainableNetLayer, Serializable {
 
   @Override
   public Tensor forwardBatch(Tensor X) {
-    inputCache = X;
-    // Dimensions: batch_size x d_out
-    return outputCache = Parallelize.dot(X, W);
-    // return outputCache = X.dot(W);
+    return outputCache = Parallelize.dot(inputCache = X, W);
   }
 
   @Override

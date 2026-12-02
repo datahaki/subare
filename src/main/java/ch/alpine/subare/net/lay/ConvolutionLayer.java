@@ -49,13 +49,10 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
   /** @param kernelSize
    * @param d_in
    * @param d_out */
-  public ConvolutionLayer(int kernelSize, int d_in, int d_out) {
-    Integers.requirePositive(kernelSize);
-    Integers.requirePositive(d_in);
-    Integers.requirePositive(d_out);
-    this.kernelSize = kernelSize;
-    this.d_in = d_in;
-    dimsW = List.of(kernelSize, d_in, d_out);
+  public ConvolutionLayer(int... dims) {
+    this.kernelSize = Integers.requirePositive(dims[0]);
+    this.d_in = Integers.requirePositive(dims[1]);
+    dimsW = Integers.asList(dims);
     W = ConstantArray.of(DoubleScalar.INDETERMINATE, dimsW);
   }
 
@@ -74,7 +71,11 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
       for (int k = 0; k < kernelSize; k++) {
         int tk = t + k;
         gW.set(TensorProduct.of(x.byRef(tk), go)::add, k);
-        gradInput.set(W.byRef(k).dot(go)::add, tk);
+        if (dimsW.size() == 3)
+          gradInput.set(W.byRef(k).dot(go)::add, tk);
+        else {
+          gradInput.set(W.byRef(k).multiply((Scalar) go)::add, tk);
+        }
       }
     }
     return gradInput;

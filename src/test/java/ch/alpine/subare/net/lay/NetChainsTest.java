@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 
 import ch.alpine.subare.net.mod.NetModel;
 import ch.alpine.subare.net.mod.NetModels;
-import ch.alpine.subare.net.run.NetTrainableQ;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.ext.Serialization;
@@ -42,7 +41,7 @@ class NetChainsTest {
   void testTrainable() {
     int[] dims = new int[] { 1, 7, 1 };
     NetLayer netLayer = NetChains.linear(ElementwiseLayers.GELU, dims);
-    NetTrainableQ.check(netLayer, dims[0]);
+    NetLayers.initialize(netLayer);
   }
 
   @Test
@@ -51,6 +50,7 @@ class NetChainsTest {
     NetLayer netLayer = netModel.netLayer();
     NetLayers.initialize(netLayer);
     Serialization.copy(netLayer);
-    NetLayers.trainableLayers(netLayer).forEach(IO::println);
+    long count = NetLayers.trainableLayers(netLayer).count();
+    assertEquals(count, 2);
   }
 }

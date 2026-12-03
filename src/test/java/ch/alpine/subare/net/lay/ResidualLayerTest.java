@@ -1,6 +1,8 @@
 // code by jph
 package ch.alpine.subare.net.lay;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -27,10 +29,7 @@ class ResidualLayerTest {
         new ResidualLayer(NetChains.linear(ElementwiseLayers.GELU, 2, 7, 3)));
     NetLayer netLayer = netModel.netLayer();
     NetLayers.initialize(netLayer);
-    IO.println(netLayer);
     List<TrainableNetLayer> list = NetLayers.trainableLayers(netLayer).toList();
-    for (TrainableNetLayer nl : list) {
-      IO.println(nl);
-    }
+    assertEquals(list.size(), 2);
   }
 }

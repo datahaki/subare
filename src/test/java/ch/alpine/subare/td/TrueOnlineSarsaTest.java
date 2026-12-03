@@ -11,7 +11,6 @@ import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.rate.ConstantLearningRate;
 import ch.alpine.subare.rate.LearningRate;
 import ch.alpine.subare.util.DiscreteStateActionCounter;
-import ch.alpine.subare.util.DiscreteUtils;
 import ch.alpine.subare.util.ExactFeatureMapper;
 import ch.alpine.subare.util.ExploringStarts;
 import ch.alpine.subare.util.FeatureWeight;
@@ -22,6 +21,10 @@ import ch.alpine.subare.val.FeatureMapper;
 import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
+import ch.alpine.tensor.Scalar;
+import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.Tensors;
+import ch.alpine.tensor.sca.Chop;
 
 class TrueOnlineSarsaTest {
   @ParameterizedTest
@@ -56,7 +59,13 @@ class TrueOnlineSarsaTest {
     for (int index = 0; index < 10; ++index) {
       ExploringStarts.batch(monteCarloInterface, policy, trueOnlineSarsa);
     }
-    DiscreteUtils.print(trueOnlineSarsa.qsa());
+    DiscreteQsa discreteQsa = trueOnlineSarsa.qsa();
+    // DiscreteUtils.print(trueOnlineSarsa.qsa());
+    String s = "{{0,1,3},{1,1,1},{2,0,0},{0,1,3},{1,1,1},{2,0,0},{0,1,3},{1,1,1},{2,0,0}}";
+    for (Tensor kyv : Tensors.fromString(s)) {
+      Scalar value = discreteQsa.value(kyv.get(0), kyv.get(1));
+      Chop._03.requireClose(value, kyv.get(2));
+    }
     // TODO doesn't work
     // SimpleTestModels._checkClose(qsa);
   }

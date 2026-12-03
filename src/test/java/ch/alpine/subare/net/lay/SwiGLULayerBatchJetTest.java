@@ -16,6 +16,7 @@ import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.Flatten;
 import ch.alpine.tensor.jet.Jet;
+import ch.alpine.tensor.mat.Tolerance;
 import ch.alpine.tensor.sca.exp.LogisticSigmoid;
 
 class SwiGLULayerBatchJetTest {
@@ -113,8 +114,7 @@ class SwiGLULayerBatchJetTest {
         expectedGradGate.set(RealScalar.of(d1(lossJet)), i, j);
       }
     }
-    IO.println("actualGrads.get(0)" + actualGrads.get(0));
-    IO.println("expectedGradGate=" + expectedGradGate);
+    Tolerance.CHOP.requireClose(actualGrads.get(0), expectedGradGate);
     assertEquals(0.0, maxAbsDiff(actualGrads.get(0), expectedGradGate), 1e-11);
     // 4. Check W_val gradients [D_IN, D_HIDDEN]
     Tensor expectedGradVal = Array.zeros(D_IN, D_HIDDEN);

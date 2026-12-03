@@ -87,11 +87,11 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
         : List.of(length, dimsW.get(1));
     Tensor gradInput = Array.same(_0, dgradIn);
     for (int t = 0; t < outLen; t++) {
-      Tensor go = gradOutput.byRef(t);
+      Tensor go = gradOutput.ref(t);
       for (int k = 0; k < kernelSize; k++) {
         int tk = t + k;
-        gW.set(TensorProduct.of(x.byRef(tk), go)::add, k);
-        gradInput.set(DOT_INNER.apply(W.byRef(k), go)::add, tk);
+        gW.set(TensorProduct.of(x.ref(tk), go)::add, k);
+        gradInput.set(DOT_INNER.apply(W.ref(k), go)::add, tk);
       }
     }
     return gradInput;

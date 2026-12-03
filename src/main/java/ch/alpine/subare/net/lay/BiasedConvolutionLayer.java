@@ -21,7 +21,6 @@ import ch.alpine.tensor.red.Total;
  * <p>inspired by
  * <a href="https://reference.wolfram.com/language/ref/ConvolutionLayer.html">ConvolutionLayer</a> */
 public class BiasedConvolutionLayer extends ConvolutionLayer {
-  // String tempDir = System.getProperty("java.io.tmpdir");
   // TODO more constructors
   /** Dimensions: d_out */
   @PackageTestAccess

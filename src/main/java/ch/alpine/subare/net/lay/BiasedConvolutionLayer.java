@@ -1,14 +1,13 @@
 // code by gemini
 package ch.alpine.subare.net.lay;
 
+import java.util.List;
 import java.util.random.RandomGenerator;
 
 import ch.alpine.tensor.DoubleScalar;
-import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.Unprotect;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Dimensions;
@@ -20,8 +19,7 @@ import ch.alpine.tensor.red.Total;
  *
  * <p>inspired by
  * <a href="https://reference.wolfram.com/language/ref/ConvolutionLayer.html">ConvolutionLayer</a> */
-public class BiasedConvolutionLayer extends ConvolutionLayer {
-  // TODO more constructors
+class BiasedConvolutionLayer extends ConvolutionLayer {
   /** Dimensions: d_out */
   @PackageTestAccess
   Tensor b;
@@ -29,8 +27,11 @@ public class BiasedConvolutionLayer extends ConvolutionLayer {
   /** Dimensions: d_out */
   private transient Tensor gb;
 
-  public BiasedConvolutionLayer(int kernelSize, int d_in, int d_out) {
-    super(kernelSize, d_in, d_out);
+  protected BiasedConvolutionLayer(int... dims) {
+    super(dims);
+    List<Integer> d_out = dims.length <= 2 //
+        ? List.of()
+        : List.of(dims[2]);
     b = ConstantArray.of(DoubleScalar.INDETERMINATE, d_out);
   }
 
@@ -40,17 +41,12 @@ public class BiasedConvolutionLayer extends ConvolutionLayer {
 
   @Override
   public Tensor forward(Tensor x) {
-    return outputCache = addBias(super.forward(x));
+    return addBias(super.forward(x));
   }
 
   @Override
   public Tensor forwardBatch(Tensor X) {
-    // TODO refactor
-    Tensor out = Tensors.empty();
-    for (Tensor seq : super.forwardBatch(X)) {
-      out.append(addBias(seq));
-    }
-    return outputCache = out;
+    return Slash.of(super.forwardBatch(X), this::addBias);
   }
 
   @Override
@@ -61,11 +57,10 @@ public class BiasedConvolutionLayer extends ConvolutionLayer {
 
   @Override
   public Tensor backBatch(Tensor gradOutput) {
-    Tensor acc = ConstantArray.of(RealScalar.ZERO, b.length());
-    for (Tensor seqGrad : gradOutput) {
-      acc = acc.add(Total.of(seqGrad));
-    }
-    gb = acc;
+    gb = gradOutput.stream() //
+        .map(Total::of) //
+        .reduce(Tensor::add) //
+        .orElseThrow();
     return super.backBatch(gradOutput);
   }
 

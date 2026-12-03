@@ -34,7 +34,7 @@ public interface TrainableNetLayer extends NetLayer, NetOptimizable {
     // TODO term "inference" !?
   }
 
-  /** @return */
+  /** @return may also be of type Scalar */
   Tensor parameters();
 
   /** note:

@@ -11,6 +11,7 @@ import java.util.stream.Stream;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.Throw;
 import ch.alpine.tensor.Unprotect;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.Dimensions;
@@ -67,6 +68,10 @@ public enum NetLayers {
     List<Dimensions> dims = list.stream() //
         .map(Dimensions::new) //
         .toList();
+    { // sanity check!
+      for (Dimensions dim : dims)
+        Throw.unless(dim.isArray() && dim.rank() == 2);
+    }
     int max = dims.stream() //
         .mapToInt(d -> d.list().get(1)) //
         .max() //
@@ -94,6 +99,11 @@ public enum NetLayers {
       if (dimensions.rank() == 1 && 0 < dims.get(0)) {
         // promote vector to row matrix
         list.add(Unprotect.byRef(tensor));
+        return;
+      }
+      if (dimensions.rank() == 0) {
+        // promote scalar to 1x1 matrix
+        list.add(Unprotect.byRef(Unprotect.byRef(tensor)));
         return;
       }
     }

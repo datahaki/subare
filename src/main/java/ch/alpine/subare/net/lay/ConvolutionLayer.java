@@ -38,16 +38,22 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
       : a.dot(b);
   private static final Scalar _0 = RealScalar.of(0.0);
 
-  public static ConvolutionLayer of(int kernelSize, int d_in, int d_out) {
-    return new ConvolutionLayer(kernelSize, d_in, d_out);
+  public static ConvolutionLayer of(boolean bias, int kernelSize, int d_in, int d_out) {
+    return bias //
+        ? new BiasedConvolutionLayer(kernelSize, d_in, d_out)
+        : new ConvolutionLayer(kernelSize, d_in, d_out);
   }
 
-  public static ConvolutionLayer toScalar(int kernelSize, int d_in) {
-    return new ConvolutionLayer(kernelSize, d_in);
+  public static ConvolutionLayer toScalar(boolean bias, int kernelSize, int d_in) {
+    return bias //
+        ? new BiasedConvolutionLayer(kernelSize, d_in)
+        : new ConvolutionLayer(kernelSize, d_in);
   }
 
-  public static ConvolutionLayer scalar2scalar(int kernelSize) {
-    return new ConvolutionLayer(kernelSize);
+  public static ConvolutionLayer scalar2scalar(boolean bias, int kernelSize) {
+    return bias //
+        ? new BiasedConvolutionLayer(kernelSize)
+        : new ConvolutionLayer(kernelSize);
   }
 
   private final List<Integer> dimsW;
@@ -59,8 +65,6 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
   private final int kernelSize;
   /** Dimensions: {length [, d_in]}, or {batch_size, length [, d_in]} */
   private transient Tensor inputCache;
-  /** Dimensions: {out_length [, d_out]}, or {batch_size, out_length [, d_out]} */
-  transient Tensor outputCache;
   /** Dimensions: {kernelSize}, or {kernelSize, d_in}, or {kernelSize, d_in, d_out} */
   private transient Tensor gW;
 
@@ -99,12 +103,12 @@ public class ConvolutionLayer implements TrainableNetLayer, Serializable {
 
   @Override // from NetLayer
   public Tensor forward(Tensor x) {
-    return outputCache = convolveSingle(inputCache = x);
+    return convolveSingle(inputCache = x);
   }
 
   @Override // from NetLayer
   public Tensor forwardBatch(Tensor X) {
-    return outputCache = Slash.of(inputCache = X, this::convolveSingle);
+    return Slash.of(inputCache = X, this::convolveSingle);
   }
 
   @Override // from NetLayer

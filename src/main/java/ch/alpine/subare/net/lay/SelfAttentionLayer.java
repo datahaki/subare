@@ -13,13 +13,13 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.Tensors;
+import ch.alpine.tensor.Unprotect;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
-import ch.alpine.tensor.alg.Dot;
 import ch.alpine.tensor.alg.Transpose;
 import ch.alpine.tensor.ext.PackageTestAccess;
 import ch.alpine.tensor.io.MathematicaFormat;
+import ch.alpine.tensor.mat.MatrixDotTranspose;
 import ch.alpine.tensor.nrm.SoftmaxVector;
 import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.RandomVariate;
@@ -71,8 +71,7 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
     Tensor q = x.dot(Wq);
     Tensor k = x.dot(Wk);
     Tensor v = x.dot(Wv);
-    // TODO use MatrixDotTranspose
-    Tensor scores = q.dot(Transpose.of(k)).multiply(scale);
+    Tensor scores = MatrixDotTranspose.of(q, k).multiply(scale);
     if (causal) {
       for (int i = 0; i < tLen; i++) {
         for (int j = i + 1; j < tLen; j++) {
@@ -88,14 +87,13 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
   private Tensor backSingle(Tensor gradOutput, int slot) {
     StepCache cache = caches.get(slot);
     int tLen = cache.x().length();
-    // TODO use MatrixDotTranspose
-    Tensor dP = gradOutput.dot(Transpose.of(cache.v()));
+    Tensor dP = MatrixDotTranspose.of(gradOutput, cache.v());
     Tensor dV = Transpose.of(cache.p()).dot(gradOutput);
     Tensor dS = Array.same(_0, List.of(tLen, tLen));
     for (int i = 0; i < tLen; i++) {
       Tensor pRow = cache.p().get(i);
       Tensor dpRow = dP.get(i);
-      Scalar dotPdp = (Scalar) Dot.of(pRow, dpRow);
+      Scalar dotPdp = (Scalar) pRow.dot(dpRow);
       for (int j = 0; j < tLen; j++) {
         if (!causal || j <= i) {
           Scalar diff = dpRow.Get(j).subtract(dotPdp);
@@ -110,9 +108,10 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
     gWq = gWq.add(xT.dot(dQ));
     gWk = gWk.add(xT.dot(dK));
     gWv = gWv.add(xT.dot(dV));
-    return dQ.dot(Transpose.of(Wq)) //
-        .add(dK.dot(Transpose.of(Wk))) //
-        .add(dV.dot(Transpose.of(Wv)));
+    Tensor dQTWq = MatrixDotTranspose.of(dQ, Wq);
+    Tensor dKTWk = MatrixDotTranspose.of(dK, Wk);
+    Tensor dVTWv = MatrixDotTranspose.of(dV, Wv);
+    return dQTWq.add(dKTWk).add(dVTWv);
   }
 
   private void resetGradients() {
@@ -172,7 +171,7 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
 
   @Override // from TrainableNetLayer
   public Tensor parameters() {
-    return Tensors.of(Wq, Wk, Wv);
+    return Unprotect.byRef(Wq, Wk, Wv);
   }
 
   @Override // from TrainableNetLayer
@@ -183,7 +182,7 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
   @Override // from NetOptimizable
   public Tensor gradient(boolean decayInLoss) {
     Tensor regGrad = netRegularization.gradient(decayInLoss, parameters());
-    return Tensors.of( //
+    return Unprotect.byRef( //
         gWq.add(regGrad.get(0)), //
         gWk.add(regGrad.get(1)), //
         gWv.add(regGrad.get(2)));

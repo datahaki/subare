@@ -11,21 +11,19 @@ import ch.alpine.subare.net.reg.NetRegularization;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
+import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Dot;
 import ch.alpine.tensor.alg.Transpose;
-import ch.alpine.tensor.api.ScalarUnaryOperator;
 import ch.alpine.tensor.ext.PackageTestAccess;
 import ch.alpine.tensor.io.MathematicaFormat;
-import ch.alpine.tensor.nrm.Vector1Norm;
+import ch.alpine.tensor.nrm.SoftmaxVector;
 import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
-import ch.alpine.tensor.red.Max;
-import ch.alpine.tensor.sca.exp.Exp;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 /** Scaled dot-product self-attention layer without bias. */
@@ -33,7 +31,7 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
   private static final Scalar _0 = RealScalar.of(0.0);
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
-  private record StepCache(Tensor x, Tensor q, Tensor k, Tensor v, Tensor p) {
+  record StepCache(Tensor x, Tensor q, Tensor k, Tensor v, Tensor p) {
   }
 
   public static SelfAttentionLayer of(int d_model, int d_k, boolean causal) {
@@ -51,7 +49,7 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
   @PackageTestAccess
   Tensor Wv;
   public NetRegularization netRegularization = new L2Regularization(RealScalar.of(0.001));
-  private transient List<StepCache> caches;
+  transient List<StepCache> caches;
   transient Tensor outputCache;
   private transient Tensor gWq;
   private transient Tensor gWk;
@@ -68,19 +66,12 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
     Wv = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
   }
 
-  private static Tensor softmaxRow(Tensor row) {
-    Scalar first = row.Get(0);
-    Scalar maxVal = row.stream().skip(1).map(Scalar.class::cast).reduce(first, Max::of);
-    ScalarUnaryOperator expShift = s -> Exp.FUNCTION.apply(s.subtract(maxVal));
-    Tensor expRow = row.maps(expShift);
-    return expRow.divide(Vector1Norm.of(expRow));
-  }
-
   private Tensor attendSingle(Tensor x, int slot) {
     int tLen = x.length();
     Tensor q = x.dot(Wq);
     Tensor k = x.dot(Wk);
     Tensor v = x.dot(Wv);
+    // TODO use MatrixDotTranspose
     Tensor scores = q.dot(Transpose.of(k)).multiply(scale);
     if (causal) {
       for (int i = 0; i < tLen; i++) {
@@ -89,7 +80,7 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
         }
       }
     }
-    Tensor p = Tensor.of(scores.stream().map(SelfAttentionLayer::softmaxRow));
+    Tensor p = Slash.of(scores, SoftmaxVector::of);
     caches.set(slot, new StepCache(x, q, k, v, p));
     return p.dot(v);
   }
@@ -97,6 +88,7 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
   private Tensor backSingle(Tensor gradOutput, int slot) {
     StepCache cache = caches.get(slot);
     int tLen = cache.x().length();
+    // TODO use MatrixDotTranspose
     Tensor dP = gradOutput.dot(Transpose.of(cache.v()));
     Tensor dV = Transpose.of(cache.p()).dot(gradOutput);
     Tensor dS = Array.same(_0, List.of(tLen, tLen));
@@ -132,7 +124,8 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
 
   @Override // from NetLayer
   public Tensor forward(Tensor x) {
-    caches = new ArrayList<>(List.of(null));
+    caches = new ArrayList<>(1);
+    caches.add(null);
     return outputCache = attendSingle(x, 0);
   }
 

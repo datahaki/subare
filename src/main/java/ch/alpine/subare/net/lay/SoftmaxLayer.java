@@ -1,6 +1,7 @@
 // code by jph
 package ch.alpine.subare.net.lay;
 
+import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.nrm.SoftmaxVector;
 
@@ -16,7 +17,7 @@ public enum SoftmaxLayer implements NetLayer {
 
   @Override
   public Tensor forwardBatch(Tensor logits) {
-    return Tensor.of(logits.stream().map(SoftmaxVector::of));
+    return Slash.of(logits, SoftmaxVector::of);
   }
 
   @Override

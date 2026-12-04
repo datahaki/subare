@@ -5,7 +5,6 @@ import java.io.Serializable;
 
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.ConstantArray;
@@ -19,20 +18,25 @@ import ch.alpine.tensor.mat.IdentityMatrix;
 public class UnitVectorLayer implements NetLayer, Serializable {
   private final Tensor[] id;
 
+  /** @param v vocabulary size */
   public UnitVectorLayer(int v) {
     id = IdentityMatrix.stream(v) //
         .map(Tensor::unmodifiable) //
         .toArray(Tensor[]::new);
   }
 
+  private Tensor pointwise(Scalar s) {
+    return id[Scalars.intValueExact(s)];
+  }
+
   @Override
   public Tensor forward(Tensor x) {
-    return id[Scalars.intValueExact((Scalar) x)];
+    return x.maps(this::pointwise);
   }
 
   @Override
   public Tensor forwardBatch(Tensor X) {
-    return Slash.of(X, this::forward);
+    return X.maps(this::pointwise);
   }
 
   @Override

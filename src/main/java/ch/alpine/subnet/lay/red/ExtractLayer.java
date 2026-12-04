@@ -23,7 +23,7 @@ public class ExtractLayer implements NetLayer, Serializable {
 
   @Override
   public Tensor forward(Tensor x) {
-    return (inputCache = x).get(index);
+    return (inputCache = x).ref(index);
   }
 
   @Override

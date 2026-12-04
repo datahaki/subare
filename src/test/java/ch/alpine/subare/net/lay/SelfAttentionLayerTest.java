@@ -8,6 +8,7 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
+import ch.alpine.subare.net.lay.SelfAttentionLayer.StepCache;
 import ch.alpine.subare.net.los.SquaredErrorLoss;
 import ch.alpine.subare.net.mod.NetModel;
 import ch.alpine.subare.net.opt.NetOptimizers;
@@ -35,26 +36,26 @@ class SelfAttentionLayerTest {
     netTrain.setMaxEpochs(10000);
     netTrain.runAsBatches(trainingData, 1);
     {
-      Tensor p = selfAttentionLayer.forward(x);
-      Chop._02.requireClose(p, y);
-      Tensor attentionWeights = selfAttentionLayer.caches.get(0).p();
+      StepCache stepCache = selfAttentionLayer.attendSingle(x);
+      Chop._02.requireClose(stepCache.pv(), y);
+      Tensor attentionWeights = stepCache.p();
       Chop._03.requireClose(attentionWeights, IdentityMatrix.of(3));
     }
     {
       Tensor t = Tensors.fromString("{{1,0},{0,1},{0,0}}");
-      Tensor p = selfAttentionLayer.forward(t);
+      StepCache stepCache = selfAttentionLayer.attendSingle(t);
       Tensor e = Tensors.fromString("{{0,1},{1,0},{1/3,1/3}}");
-      Chop._02.requireClose(p, e);
-      Tensor attentionWeights = selfAttentionLayer.caches.get(0).p();
+      Chop._02.requireClose(stepCache.pv(), e);
+      Tensor attentionWeights = stepCache.p();
       Tensor aw = Tensors.fromString("{{1,0,0},{0,1,0},{1/3,1/3,1/3}}");
       Chop._03.requireClose(aw, attentionWeights);
     }
     {
       Tensor t = Tensors.fromString("{{1,0},{0,1},{0.001,0}}");
-      Tensor p = selfAttentionLayer.forward(t);
+      StepCache stepCache = selfAttentionLayer.attendSingle(t);
       Tensor e = Tensors.fromString("{{0,1}, {1,0}, {0.3272852713125344, 0.3408699389467586}}");
-      Chop._02.requireClose(p, e);
-      Tensor attentionWeights = selfAttentionLayer.caches.get(0).p();
+      Chop._02.requireClose(stepCache.pv(), e);
+      Tensor attentionWeights = stepCache.p();
       // IO.println(MatrixForm.of(attentionWeights.maps(Round._4)));
       // Tensor aw = Tensors.fromString("{{1,0,0},{0,1,0},{1/3,1/3,1/3}}");
       // Chop._03.requireClose(aw, attentionWeights);

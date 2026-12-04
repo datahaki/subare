@@ -2,7 +2,6 @@
 package ch.alpine.subare.net.lay;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
@@ -17,7 +16,6 @@ import ch.alpine.tensor.Unprotect;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Transpose;
-import ch.alpine.tensor.ext.Int;
 import ch.alpine.tensor.ext.PackageTestAccess;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.mat.MatrixDotTranspose;
@@ -32,7 +30,7 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
   private static final Scalar _0 = RealScalar.of(0.0);
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
-  record StepCache(Tensor x, Tensor q, Tensor k, Tensor v, Tensor p) {
+  record StepCache(Tensor x, Tensor q, Tensor k, Tensor v, Tensor p, Tensor pv) {
   }
 
   public static SelfAttentionLayer of(int d_model, int d_k, boolean causal) {
@@ -43,14 +41,11 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
   private final int d_k;
   private final boolean causal;
   private final Scalar scale;
-  @PackageTestAccess
-  Tensor Wq;
-  @PackageTestAccess
-  Tensor Wk;
-  @PackageTestAccess
-  Tensor Wv;
   public NetRegularization netRegularization = new L2Regularization(RealScalar.of(0.001));
-  transient List<StepCache> caches;
+  private Tensor Wq;
+  private Tensor Wk;
+  private Tensor Wv;
+  private transient List<StepCache> caches;
   private transient Tensor gWq;
   private transient Tensor gWk;
   private transient Tensor gWv;
@@ -66,7 +61,8 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
     Wv = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
   }
 
-  private Tensor attendSingle(Tensor x, int slot) {
+  @PackageTestAccess
+  StepCache attendSingle(Tensor x) {
     int tLen = x.length();
     Tensor q = x.dot(Wq);
     Tensor k = x.dot(Wk);
@@ -77,12 +73,10 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
         for (int j = i + 1; j < tLen; j++)
           scores.set(NEG_INF, i, j);
     Tensor p = Slash.of(scores, SoftmaxVector::of);
-    caches.set(slot, new StepCache(x, q, k, v, p));
-    return p.dot(v);
+    return new StepCache(x, q, k, v, p, p.dot(v));
   }
 
-  private Tensor backSingle(Tensor gradOutput, int slot) {
-    StepCache cache = caches.get(slot);
+  private Tensor backSingle(Tensor gradOutput, StepCache cache) {
     int tLen = cache.x().length();
     Tensor dP = MatrixDotTranspose.of(gradOutput, cache.v());
     Tensor dV = Transpose.of(cache.p()).dot(gradOutput);
@@ -119,32 +113,27 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
 
   @Override // from NetLayer
   public Tensor forward(Tensor x) {
-    caches = new ArrayList<>(1);
-    caches.add(null);
-    return attendSingle(x, 0);
+    StepCache stepCache = attendSingle(x);
+    caches = List.of(stepCache);
+    return stepCache.pv;
   }
 
   @Override // from NetLayer
   public Tensor forwardBatch(Tensor X) {
-    int batchSize = X.length();
-    caches = new ArrayList<>(batchSize);
-    for (int b = 0; b < batchSize; b++)
-      caches.add(null);
-    Int myI = new Int();
-    return Slash.of(X, x -> attendSingle(x, myI.getAndIncrement()));
+    caches = X.stream().map(this::attendSingle).toList();
+    return Tensor.of(caches.stream().map(StepCache::pv), caches.size());
   }
 
   @Override // from NetLayer
   public Tensor back(Tensor gradOutput) {
     resetGradients();
-    return backSingle(gradOutput, 0);
+    return backSingle(gradOutput, caches.get(0));
   }
 
   @Override // from NetLayer
   public Tensor backBatch(Tensor gradOutput) {
     resetGradients();
-    Int myI = new Int();
-    return Slash.of(gradOutput, gO -> backSingle(gO, myI.getAndIncrement()));
+    return Slash.of(this::backSingle, gradOutput, caches);
   }
 
   @Override // from TrainableNetLayer

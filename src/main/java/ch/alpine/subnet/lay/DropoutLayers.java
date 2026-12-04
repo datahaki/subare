@@ -1,0 +1,12 @@
+// code by jph
+package ch.alpine.subnet.lay;
+
+public enum DropoutLayers {
+  ;
+  public static void setEnabled(NetLayer netLayer, boolean enabled) {
+    NetExtract.flatten(netLayer) //
+        .filter(DropoutLayer.class::isInstance) //
+        .map(DropoutLayer.class::cast) //
+        .forEach(dropoutLayer -> dropoutLayer.setEnabled(enabled));
+  }
+}

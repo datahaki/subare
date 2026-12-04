@@ -24,7 +24,7 @@ import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.red.Total;
 import ch.alpine.tensor.sca.Abs;
 
-class ConvolutionLayerTest {
+class Convolution1DLayerTest {
   private static final double EPS = 1e-6;
   private static final double TOL = 1e-4;
 

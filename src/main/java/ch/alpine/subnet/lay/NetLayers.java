@@ -22,11 +22,20 @@ import ch.alpine.tensor.ext.PackageTestAccess;
 public enum NetLayers {
   ;
   /** @param netLayer
-   * @return */
+   * @return all {@link TrainableNetLayer}s including given netLayer and recursively
+   * nested in given netLayer */
   public static Stream<TrainableNetLayer> trainableLayers(NetLayer netLayer) {
-    return NetExtract.flatten(netLayer) //
+    return flatten(netLayer) //
         .filter(TrainableNetLayer.class::isInstance) //
         .map(TrainableNetLayer.class::cast);
+  }
+
+  /** @param netLayer
+   * @return recursively discovers given netlayer and all netlayers nested in given netlayer */
+  public static Stream<NetLayer> flatten(NetLayer netLayer) {
+    return Stream.concat( //
+        Stream.of(netLayer), //
+        netLayer.nested().flatMap(NetLayers::flatten));
   }
 
   /** @param netLayer

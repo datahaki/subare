@@ -75,7 +75,7 @@ public class NetTrain {
         System.err.println("warning batch_size: " + rem + " != " + batch_size + " total=" + n);
     }
     // 6. Repeat until the loss becomes sufficiently small.
-    boolean allMatch = true;
+    boolean allMatch = !list.isEmpty();
     while (allMatch) {
       Timing timing = Timing.started();
       // 0. Shuffle dataset indices at the beginning of every epoch
@@ -116,7 +116,7 @@ public class NetTrain {
       allMatch &= list.stream() //
           .map(ntl -> ntl.epoch(this)) //
           .reduce(Boolean::logicalAnd) //
-          .orElse(true);
+          .orElseThrow();
     }
     DropoutLayers.setEnabled(netLayer, false);
   }

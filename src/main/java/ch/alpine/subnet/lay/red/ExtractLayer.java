@@ -11,7 +11,10 @@ import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.Dimensions;
 import ch.alpine.tensor.io.MathematicaFormat;
 
-/** used in attention */
+/** used in attention
+ * 
+ * inspired by
+ * <a href="https://reference.wolfram.com/language/ref/ExtractLayer.html">ExtractLayer</a> */
 public class ExtractLayer implements NetLayer, Serializable {
   private static final Scalar _0 = RealScalar.of(0.0);
   private final int index;

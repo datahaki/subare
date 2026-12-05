@@ -11,6 +11,7 @@ import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.mat.IdentityMatrix;
+import ch.alpine.tensor.sca.N;
 
 /** Embeds an integer between 0 and (v-1) as a unit vector
  * 
@@ -22,6 +23,7 @@ public class UnitVectorLayer implements NetLayer, Serializable {
   /** @param v vocabulary size */
   public UnitVectorLayer(int v) {
     id = IdentityMatrix.stream(v) //
+        .map(row -> row.maps(N.DOUBLE)) //
         .map(Tensor::unmodifiable) //
         .toArray(Tensor[]::new);
   }

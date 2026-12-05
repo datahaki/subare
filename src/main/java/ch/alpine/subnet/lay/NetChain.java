@@ -2,21 +2,17 @@
 package ch.alpine.subnet.lay;
 
 import java.io.Serializable;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.Throw;
 import ch.alpine.tensor.ext.MergeIllegal;
 import ch.alpine.tensor.io.MathematicaFormat;
 
 /** inspired by
  * <a href="https://reference.wolfram.com/language/ref/NetChain.html">NetChain</a> */
 public record NetChain(List<NetLayer> list) implements NetLayer, Serializable {
-  public NetChain(NetLayer... netLayers) {
-    this(Arrays.asList(netLayers));
-  }
-
   /** join all given net layers in the order given.
    * if any of the given net layers are instances of NetChain
    * the sequence of that net chain are brought down onto the first level
@@ -29,11 +25,18 @@ public record NetChain(List<NetLayer> list) implements NetLayer, Serializable {
   }
 
   public static NetLayer join(Stream<NetLayer> stream) {
-    return new NetChain(stream //
+    List<NetLayer> list = stream //
         .flatMap(netLayer -> netLayer instanceof NetChain netChain //
             ? netChain.list().stream()
             : Stream.of(netLayer))
-        .toList());
+        .toList();
+    return list.size() == 1 //
+        ? list.get(0)
+        : new NetChain(list);
+  }
+
+  public NetChain {
+    Throw.unless(!list.isEmpty());
   }
 
   @Override

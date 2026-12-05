@@ -3,7 +3,6 @@ package ch.alpine.subnet.lay.att;
 
 import java.io.Serializable;
 import java.util.List;
-import java.util.function.Function;
 import java.util.random.RandomGenerator;
 
 import ch.alpine.subnet.lay.TrainableNetLayer;
@@ -21,14 +20,11 @@ import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Transpose;
 import ch.alpine.tensor.ext.Cache;
 import ch.alpine.tensor.io.MathematicaFormat;
-import ch.alpine.tensor.lie.rot.AngleVector;
 import ch.alpine.tensor.mat.MatrixDotTranspose;
 import ch.alpine.tensor.nrm.SoftmaxVector;
-import ch.alpine.tensor.num.Pi;
 import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
-import ch.alpine.tensor.sca.pow.Power;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 public class RopeSelfAttentionLayer implements TrainableNetLayer, Serializable {
@@ -49,7 +45,6 @@ public class RopeSelfAttentionLayer implements TrainableNetLayer, Serializable {
   private final int d_model;
   private final int d_k;
   private final boolean causal;
-  private final double base;
   private final Scalar scale;
   private final Cache<Integer, Tensor> cosSinCache;
   public NetRegularization netRegularization = new L2Regularization(RealScalar.of(0.001));
@@ -67,32 +62,12 @@ public class RopeSelfAttentionLayer implements TrainableNetLayer, Serializable {
     this.d_model = d_model;
     this.d_k = d_k;
     this.causal = causal;
-    this.base = base;
     this.scale = Sqrt.FUNCTION.apply(DoubleScalar.of(d_k)).reciprocal();
-    this.cosSinCache = Cache.of((Function<Integer, Tensor> & Serializable) this::computeCosSin, 64);
+    this.cosSinCache = Cache.of(new CosSinTable(d_k, base), 64);
     List<Integer> dims = List.of(d_model, d_k);
     Wq = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
     Wk = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
     Wv = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
-  }
-
-  private Tensor computeCosSin(int tLen) {
-    int half = d_k / 2;
-    Scalar baseScalar = RealScalar.of(base);
-    Tensor invFreqs = Tensors.reserve(half);
-    for (int m = 0; m < half; ++m) {
-      Scalar exponent = RealScalar.of((-2.0 * m) / d_k);
-      invFreqs.append(Power.of(baseScalar, exponent).divide(Pi.TWO));
-    }
-    Tensor table = Tensors.reserve(tLen);
-    for (int pos = 0; pos < tLen; ++pos) {
-      Scalar posScalar = RealScalar.of(pos);
-      Tensor row = Tensors.reserve(half);
-      for (int m = 0; m < half; ++m)
-        row.append(AngleVector.turns(posScalar.multiply(invFreqs.Get(m))));
-      table.append(row);
-    }
-    return table;
   }
 
   private Tensor applyRope(Tensor qk, Tensor cosSin, boolean transpose) {
@@ -238,6 +213,6 @@ public class RopeSelfAttentionLayer implements TrainableNetLayer, Serializable {
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise("RopeSelfAttentionLayer", d_model, d_k, causal, netRegularization);
+    return MathematicaFormat.concise("RopeSelfAttention", d_model, d_k, causal, netRegularization);
   }
 }

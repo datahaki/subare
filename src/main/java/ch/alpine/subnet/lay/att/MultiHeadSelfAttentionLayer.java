@@ -214,6 +214,6 @@ public class MultiHeadSelfAttentionLayer implements TrainableNetLayer, Serializa
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise("MultiHeadSelfAttentionLayer", d_model, numHeads, d_head, causal, netRegularization);
+    return MathematicaFormat.concise("MultiHeadSelfAttention", d_model, numHeads, d_head, causal, netRegularization);
   }
 }

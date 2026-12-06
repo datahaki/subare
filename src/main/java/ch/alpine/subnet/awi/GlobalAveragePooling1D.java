@@ -6,8 +6,9 @@ import java.io.Serializable;
 
 import ch.alpine.subnet.lay.NetLayer;
 import ch.alpine.tensor.RealScalar;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorMap;
+import ch.alpine.tensor.TensorZip;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.ext.Integers;
 import ch.alpine.tensor.io.MathematicaFormat;
@@ -31,7 +32,7 @@ public class GlobalAveragePooling1D implements NetLayer, Serializable {
 
   @Override // from NetLayer
   public Tensor forwardBatch(Tensor X) {
-    return Slash.of(inputCache = X, Mean::of);
+    return TensorMap.of(Mean::of, inputCache = X);
   }
 
   /** if x is tensor -> gradOut is with one less rank than x
@@ -52,7 +53,7 @@ public class GlobalAveragePooling1D implements NetLayer, Serializable {
 
   @Override // from NetLayer
   public Tensor backBatch(Tensor gradOutput) {
-    return Slash.of(this::backSingle, inputCache, gradOutput);
+    return TensorZip.of(this::backSingle, inputCache, gradOutput);
   }
 
   @Override

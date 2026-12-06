@@ -3,7 +3,7 @@ package ch.alpine.subare.util;
 
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.Unprotect;
+import ch.alpine.tensor.Tensors;
 
 public enum StateAction {
   ;
@@ -11,7 +11,7 @@ public enum StateAction {
    * @param action
    * @return */
   public static Tensor key(Tensor state, Tensor action) {
-    return Unprotect.byRef(state, action).unmodifiable();
+    return Tensors.byRef(state, action).unmodifiable();
   }
 
   /** @param stepRecord

@@ -5,6 +5,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -15,9 +16,10 @@ import ch.alpine.subnet.reg.NetRegularization;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.Unprotect;
+import ch.alpine.tensor.TensorMap;
+import ch.alpine.tensor.TensorZip;
+import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Join;
@@ -86,7 +88,7 @@ public class MultiHeadSelfAttentionLayer implements TrainableNetLayer, Serializa
         for (int i = 0; i < tLen; ++i)
           for (int j = i + 1; j < tLen; ++j)
             scores.set(NEG_INF, i, j);
-      Tensor p = Slash.of(scores, SoftmaxVector::of);
+      Tensor p = TensorMap.of(SoftmaxVector::of, scores);
       Tensor pv = p.dot(v);
       headCaches.add(new HeadCache(q, k, v, p, pv));
       pvs.add(pv);
@@ -149,8 +151,11 @@ public class MultiHeadSelfAttentionLayer implements TrainableNetLayer, Serializa
 
   @Override
   public Tensor forwardBatch(Tensor X) {
-    caches = X.stream().map(this::attendSingle).toList();
-    return Tensor.of(caches.stream().map(c -> c.concat().dot(Wo)), caches.size());
+    int length = X.length();
+    caches = X.stream() //
+        .map(this::attendSingle) //
+        .collect(Collectors.toCollection(() -> new ArrayList<>(length)));
+    return TensorMap.of(stepCache -> stepCache.concat().dot(Wo), caches, length);
   }
 
   @Override
@@ -162,7 +167,7 @@ public class MultiHeadSelfAttentionLayer implements TrainableNetLayer, Serializa
   @Override
   public Tensor backBatch(Tensor gradOutput) {
     resetGradients();
-    return Slash.of(this::backSingle, gradOutput, caches);
+    return TensorZip.of(this::backSingle, gradOutput, caches);
   }
 
   @Override
@@ -184,7 +189,7 @@ public class MultiHeadSelfAttentionLayer implements TrainableNetLayer, Serializa
 
   @Override
   public Tensor parameters() {
-    return Unprotect.byRef(Wq, Wk, Wv, Wo);
+    return Tensors.byRef(Wq, Wk, Wv, Wo);
   }
 
   @Override
@@ -195,7 +200,7 @@ public class MultiHeadSelfAttentionLayer implements TrainableNetLayer, Serializa
   @Override
   public Tensor gradient(boolean decayInLoss) {
     Tensor regGrad = netRegularization.gradient(decayInLoss, parameters());
-    return Unprotect.byRef( //
+    return Tensors.byRef( //
         gWq.add(regGrad.ref(0)), //
         gWk.add(regGrad.ref(1)), //
         gWv.add(regGrad.ref(2)), //

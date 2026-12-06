@@ -5,8 +5,8 @@ import java.io.Serializable;
 import java.util.stream.IntStream;
 
 import ch.alpine.subnet.lay.NetLayer;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.alg.Flatten;
 import ch.alpine.tensor.alg.TakeList;
 import ch.alpine.tensor.ext.Integers;
@@ -28,7 +28,7 @@ public class TakeListLayer implements NetLayer, Serializable {
 
   @Override
   public Tensor forwardBatch(Tensor X) {
-    return Slash.of(X, this::forward);
+    return TensorMap.of(this::forward, X);
   }
 
   @Override
@@ -38,7 +38,7 @@ public class TakeListLayer implements NetLayer, Serializable {
 
   @Override
   public Tensor backBatch(Tensor gradOutput) {
-    return Slash.of(gradOutput, this::back);
+    return TensorMap.of(this::back, gradOutput);
   }
 
   @Override

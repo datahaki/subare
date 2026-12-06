@@ -11,10 +11,10 @@ import ch.alpine.subnet.reg.NetRegularization;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorMap;
+import ch.alpine.tensor.TensorZip;
 import ch.alpine.tensor.Tensors;
-import ch.alpine.tensor.Unprotect;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Transpose;
@@ -109,7 +109,7 @@ public class RopeSelfAttentionLayer implements TrainableNetLayer, Serializable {
       for (int i = 0; i < tLen; ++i)
         for (int j = i + 1; j < tLen; ++j)
           scores.set(NEG_INF, i, j);
-    Tensor p = Slash.of(scores, SoftmaxVector::of);
+    Tensor p = TensorMap.of(SoftmaxVector::of, scores);
     return new StepCache(x, q, k, qRot, kRot, v, p, p.dot(v));
   }
 
@@ -170,7 +170,7 @@ public class RopeSelfAttentionLayer implements TrainableNetLayer, Serializable {
   @Override
   public Tensor backBatch(Tensor gradOutput) {
     resetGradients();
-    return Slash.of(this::backSingle, gradOutput, caches);
+    return TensorZip.of(this::backSingle, gradOutput, caches);
   }
 
   @Override
@@ -185,7 +185,7 @@ public class RopeSelfAttentionLayer implements TrainableNetLayer, Serializable {
 
   @Override
   public Tensor parameters() {
-    return Unprotect.byRef(Wq, Wk, Wv);
+    return Tensors.byRef(Wq, Wk, Wv);
   }
 
   @Override
@@ -196,7 +196,7 @@ public class RopeSelfAttentionLayer implements TrainableNetLayer, Serializable {
   @Override
   public Tensor gradient(boolean decayInLoss) {
     Tensor regGrad = netRegularization.gradient(decayInLoss, parameters());
-    return Unprotect.byRef( //
+    return Tensors.byRef( //
         gWq.add(regGrad.ref(0)), //
         gWk.add(regGrad.ref(1)), //
         gWv.add(regGrad.ref(2)));

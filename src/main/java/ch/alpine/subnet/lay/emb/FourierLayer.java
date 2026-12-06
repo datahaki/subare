@@ -11,8 +11,9 @@ import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Parallelize;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorMap;
+import ch.alpine.tensor.TensorZip;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Dimensions;
@@ -72,7 +73,7 @@ public class FourierLayer implements TrainableNetLayer, Serializable {
   public Tensor forwardBatch(Tensor X) {
     inputCache = X;
     phaseCache = Parallelize.dot(X, B);
-    return Slash.of(phaseCache, row -> Flatten.of(row.maps(AngleVector::of)));
+    return TensorMap.of(row -> Flatten.of(row.maps(AngleVector::of)), phaseCache);
   }
 
   @Override
@@ -85,7 +86,7 @@ public class FourierLayer implements TrainableNetLayer, Serializable {
 
   @Override
   public Tensor backBatch(Tensor gradOutput) {
-    Tensor deltas = Slash.of(FourierLayer::phaseDelta, phaseCache, gradOutput);
+    Tensor deltas = TensorZip.of(FourierLayer::phaseDelta, phaseCache, gradOutput);
     gB = TransposeMatrixDot.of(inputCache, deltas);
     return MatrixDotTranspose.of(deltas, B);
   }

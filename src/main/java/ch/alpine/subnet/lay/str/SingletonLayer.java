@@ -4,9 +4,8 @@ package ch.alpine.subnet.lay.str;
 import java.util.List;
 
 import ch.alpine.subnet.lay.NetLayer;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.Unprotect;
+import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.alg.VectorQ;
 
 public enum SingletonLayer implements NetLayer {
@@ -19,13 +18,13 @@ public enum SingletonLayer implements NetLayer {
 
     @Override
     public Tensor back(Tensor gradOutput) {
-      return Unprotect.using(List.of(gradOutput));
+      return Tensor.wrap(List.of(gradOutput));
     }
   },
   ScalarToVector {
     @Override
     public Tensor forward(Tensor x) {
-      return Unprotect.using(List.of(x));
+      return Tensor.wrap(List.of(x));
     }
 
     @Override
@@ -36,11 +35,11 @@ public enum SingletonLayer implements NetLayer {
 
   @Override
   public final Tensor forwardBatch(Tensor X) {
-    return Slash.of(X, this::forward);
+    return TensorMap.of(this::forward, X);
   }
 
   @Override
   public final Tensor backBatch(Tensor gradOutput) {
-    return Slash.of(gradOutput, this::back);
+    return TensorMap.of(this::back, gradOutput);
   }
 }

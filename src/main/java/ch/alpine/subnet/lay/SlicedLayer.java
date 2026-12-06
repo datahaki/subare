@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.Unprotect;
 import ch.alpine.tensor.alg.Transpose;
 import ch.alpine.tensor.io.MathematicaFormat;
 
@@ -36,7 +35,7 @@ public class SlicedLayer implements NetLayer, Serializable {
       outs.add(netLayer.forward(x.get(beg)));
       ++beg;
     }
-    return Unprotect.using(outs);
+    return Tensor.wrap(outs);
   }
 
   @Override
@@ -47,7 +46,7 @@ public class SlicedLayer implements NetLayer, Serializable {
       outs.add(netLayer.forwardBatch(X.get(Tensor.ALL, beg)));
       ++beg;
     }
-    return Transpose.of(Unprotect.using(outs));
+    return Transpose.of(Tensor.wrap(outs));
   }
 
   @Override
@@ -59,7 +58,7 @@ public class SlicedLayer implements NetLayer, Serializable {
       gW.add(netLayer.back(array[beg]));
       ++beg;
     }
-    return Unprotect.using(gW);
+    return Tensor.wrap(gW);
   }
 
   @Override
@@ -70,7 +69,7 @@ public class SlicedLayer implements NetLayer, Serializable {
       gW.add(netLayer.backBatch(gradOutput.get(Tensor.ALL, beg)));
       ++beg;
     }
-    return Transpose.of(Unprotect.using(gW));
+    return Transpose.of(Tensor.wrap(gW));
   }
 
   @Override

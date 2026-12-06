@@ -7,8 +7,8 @@ import ch.alpine.subnet.lay.SpecialTerminalLayer;
 import ch.alpine.subnet.los.AbstractCrossEntropyLoss;
 import ch.alpine.subnet.los.LossFunction;
 import ch.alpine.tensor.RealScalar;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.api.TensorUnaryOperator;
 import ch.alpine.tensor.ext.ArgMax;
 
@@ -28,7 +28,7 @@ public class ArgMaxLayer implements SpecialTerminalLayer, Serializable {
 
   @Override
   public Tensor forwardBatch(Tensor X) {
-    return Slash.of(probabilities = X, FORWARD);
+    return TensorMap.of(FORWARD, probabilities = X);
   }
 
   /** @return crossEntropyLoss */

@@ -14,8 +14,10 @@ import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorMap;
+import ch.alpine.tensor.TensorSum;
+import ch.alpine.tensor.TensorZip;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
@@ -80,7 +82,7 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
   private Tensor convolveSingle(Tensor x) {
     IntFunction<? extends Tensor> function = dimsW.size() == 1 //
         ? t -> x.block(List.of(t), List.of(kernelSize)).dot(W)
-        : t -> Slash.sum2(Tensor::dot, x.block(List.of(t), List.of(kernelSize)), W);
+        : t -> TensorSum.sum(Tensor::dot, x.block(List.of(t), List.of(kernelSize)), W);
     return Tensors.vector(function, Integers.requirePositive(x.length() - kernelSize + 1));
   }
 
@@ -109,7 +111,7 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
 
   @Override // from NetLayer
   public Tensor forwardBatch(Tensor X) {
-    return Slash.of(inputCache = X, this::convolveSingle);
+    return TensorMap.of(this::convolveSingle, inputCache = X);
   }
 
   @Override // from NetLayer
@@ -121,7 +123,7 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
   @Override // from NetLayer
   public Tensor backBatch(Tensor gradOutput) {
     gW = Array.same(_0, dimsW);
-    return Slash.of(this::backSingle, inputCache, gradOutput);
+    return TensorZip.of(this::backSingle, inputCache, gradOutput);
   }
 
   @Override // from TrainableNetLayer

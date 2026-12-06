@@ -14,7 +14,6 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
-import ch.alpine.tensor.Unprotect;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Dimensions;
 import ch.alpine.tensor.alg.VectorQ;
@@ -137,7 +136,7 @@ public class SwiGLULayer implements TrainableNetLayer, Serializable {
 
   @Override // from ParametricLayer
   public Tensor parameters() {
-    return Unprotect.byRef(W_gate, W_val, W_out);
+    return Tensors.byRef(W_gate, W_val, W_out);
   }
 
   @Override // from ParametricLayer

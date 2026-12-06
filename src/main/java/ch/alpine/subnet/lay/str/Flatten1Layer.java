@@ -4,8 +4,8 @@ package ch.alpine.subnet.lay.str;
 import java.io.Serializable;
 
 import ch.alpine.subnet.lay.NetLayer;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.alg.Flatten;
 import ch.alpine.tensor.alg.TakeList;
 import ch.alpine.tensor.ext.Integers;
@@ -27,7 +27,7 @@ public class Flatten1Layer implements NetLayer, Serializable {
   @Override
   public Tensor forwardBatch(Tensor X) {
     update(X.get(0));
-    return Slash.of(X, Flatten1Layer::_forward);
+    return TensorMap.of(Flatten1Layer::_forward, X);
   }
 
   public static Tensor _forward(Tensor x) {
@@ -41,7 +41,7 @@ public class Flatten1Layer implements NetLayer, Serializable {
 
   @Override
   public Tensor backBatch(Tensor gradOutput) {
-    return Slash.of(gradOutput, this::back);
+    return TensorMap.of(this::back, gradOutput);
   }
 
   private void update(Tensor x) {

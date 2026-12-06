@@ -14,8 +14,8 @@ import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
@@ -65,7 +65,7 @@ public class EmbeddingLayer implements TrainableNetLayer, Serializable {
 
   @Override
   public Tensor forwardBatch(Tensor X) {
-    Tensor Y = Slash.of(X, this::forward);
+    Tensor Y = TensorMap.of(this::forward, X);
     inputCache = X; // override
     return Y;
   }

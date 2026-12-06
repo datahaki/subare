@@ -9,7 +9,7 @@ import ch.alpine.subare.pol.StepDigest;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.Unprotect;
+import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.red.MeanSummaryStatistics;
 
 /** tracks rewards and statistics of next states for a fixed (state, action) pair
@@ -38,7 +38,7 @@ class TransitionTracker implements StepDigest {
   }
 
   public Tensor transitions() {
-    return Unprotect.collect(map.keySet());
+    return TensorMap.id(map.keySet());
   }
 
   public Scalar transitionProbability(Tensor next) {

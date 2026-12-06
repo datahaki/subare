@@ -6,9 +6,9 @@ import java.util.random.RandomGenerator;
 
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.Unprotect;
+import ch.alpine.tensor.TensorMap;
+import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Dimensions;
 import ch.alpine.tensor.ext.PackageTestAccess;
@@ -36,7 +36,7 @@ class BiasedConvolution1DLayer extends Convolution1DLayer {
   }
 
   private Tensor addBias(Tensor seq) {
-    return Slash.of(seq, b::add);
+    return TensorMap.of(b::add, seq);
   }
 
   @Override
@@ -46,7 +46,7 @@ class BiasedConvolution1DLayer extends Convolution1DLayer {
 
   @Override
   public Tensor forwardBatch(Tensor X) {
-    return Slash.of(super.forwardBatch(X), this::addBias);
+    return TensorMap.of(this::addBias, super.forwardBatch(X));
   }
 
   @Override
@@ -72,12 +72,12 @@ class BiasedConvolution1DLayer extends Convolution1DLayer {
 
   @Override // from ParametricLayer
   public Tensor parameters() {
-    return Unprotect.byRef(super.parameters(), b);
+    return Tensors.byRef(super.parameters(), b);
   }
 
   @Override // from ParametricLayer
   public Tensor gradient(boolean decayInLoss) {
-    return Unprotect.byRef(super.gradient(decayInLoss), gb);
+    return Tensors.byRef(super.gradient(decayInLoss), gb);
   }
 
   @Override // from ParametricLayer

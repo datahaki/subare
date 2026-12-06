@@ -7,8 +7,8 @@ import java.util.stream.Collectors;
 import ch.alpine.subare.mod.DiscreteModel;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.num.Boole;
 import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.RandomChoice;
@@ -32,7 +32,7 @@ public class FixedRandomPolicy implements Policy {
 
   @Override // from Policy
   public Distribution getDistribution(Tensor state) {
-    Tensor pdf = Slash.of(discreteModel.actions(state), action -> probability(state, action));
+    Tensor pdf = TensorMap.of(action -> probability(state, action), discreteModel.actions(state));
     return CategoricalDistribution.fromUnscaledPDF(pdf);
   }
 }

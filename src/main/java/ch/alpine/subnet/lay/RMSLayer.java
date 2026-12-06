@@ -7,8 +7,8 @@ import java.util.random.RandomGenerator;
 
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.alg.VectorQ;
 import ch.alpine.tensor.ext.Int;
 import ch.alpine.tensor.nrm.Vector2NormSquared;
@@ -38,9 +38,9 @@ public class RMSLayer implements TrainableNetLayer, Serializable {
   public Tensor forwardBatch(Tensor X) {
     if (Objects.isNull(gamma))
       gamma = VectorQ.require(X.get(0)).maps(Scalar::one);
-    rmsx = Slash.of(X, RMSLayer::rms);
+    rmsx = TensorMap.of(RMSLayer::rms, X);
     xhat = Times.of(rmsx.maps(Scalar::reciprocal), X);
-    return Slash.of(xhat, Entrywise.mul().operator(gamma));
+    return TensorMap.of(Entrywise.mul().operator(gamma), xhat);
   }
 
   private static Scalar rms(Tensor x) {
@@ -60,12 +60,13 @@ public class RMSLayer implements TrainableNetLayer, Serializable {
     gG = Total.of(Entrywise.mul().apply(gradOutput, xhat));
     Scalar d = d();
     Int myI = new Int();
-    return Slash.of(gradOutput, grad -> {
+    // TODO Use zip!
+    return TensorMap.of(grad -> {
       Tensor u = Entrywise.mul().apply(grad, gamma);
       int i = myI.getAndIncrement();
       Tensor xhati = xhat.get(i);
       return u.subtract(xhati.multiply((Scalar) u.dot(xhati).divide(d))).divide(rmsx.Get(i));
-    });
+    }, gradOutput);
   }
 
   @Override

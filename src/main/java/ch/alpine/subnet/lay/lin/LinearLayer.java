@@ -5,9 +5,9 @@ import java.util.random.RandomGenerator;
 
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.Unprotect;
+import ch.alpine.tensor.TensorMap;
+import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Dimensions;
 import ch.alpine.tensor.ext.PackageTestAccess;
@@ -36,7 +36,7 @@ public class LinearLayer extends MatrixLayer {
 
   @Override
   public Tensor forwardBatch(Tensor X) {
-    return outputCache = Slash.of(super.forwardBatch(X), b::add);
+    return outputCache = TensorMap.of(b::add, super.forwardBatch(X));
   }
 
   /** Backward pass: computes gradients with respect to weights, bias, and i[...]
@@ -62,12 +62,12 @@ public class LinearLayer extends MatrixLayer {
 
   @Override // from ParametricLayer
   public Tensor parameters() {
-    return Unprotect.byRef(super.parameters(), b);
+    return Tensors.byRef(super.parameters(), b);
   }
 
   @Override // from ParametricLayer
   public Tensor gradient(boolean decayInLoss) {
-    return Unprotect.byRef(super.gradient(decayInLoss), gb);
+    return Tensors.byRef(super.gradient(decayInLoss), gb);
   }
 
   @Override // from ParametricLayer

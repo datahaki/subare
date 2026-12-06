@@ -9,8 +9,8 @@ import ch.alpine.subare.math.Index;
 import ch.alpine.subare.mod.DiscreteModel;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.Throw;
 import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.d.CategoricalDistribution;
@@ -46,7 +46,7 @@ public class EquiprobablePolicy implements Policy {
 
   @Override
   public Distribution getDistribution(Tensor state) {
-    Tensor pdf = Slash.of(discreteModel.actions(state), action -> probability(state, action));
+    Tensor pdf = TensorMap.of(action -> probability(state, action), discreteModel.actions(state));
     return CategoricalDistribution.fromUnscaledPDF(pdf);
   }
 }

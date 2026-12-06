@@ -10,8 +10,9 @@ import ch.alpine.subnet.lay.NetLayer;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.Slash;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorMap;
+import ch.alpine.tensor.TensorZip;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.Join;
@@ -138,7 +139,7 @@ public class AveragePooling1D implements NetLayer, Serializable {
 
   @Override // from NetLayer
   public Tensor forwardBatch(Tensor X) {
-    return outputCache = Slash.of(inputCache = X, this::forwardSingle);
+    return outputCache = TensorMap.of(this::forwardSingle, inputCache = X);
   }
 
   @Override // from NetLayer
@@ -148,7 +149,7 @@ public class AveragePooling1D implements NetLayer, Serializable {
 
   @Override // from NetLayer
   public Tensor backBatch(Tensor gradOutput) {
-    return Slash.of(this::backSingle, inputCache, gradOutput);
+    return TensorZip.of(this::backSingle, inputCache, gradOutput);
   }
 
   @Override

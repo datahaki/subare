@@ -141,7 +141,7 @@ public class SwiGLULayer implements TrainableNetLayer, Serializable {
 
   @Override // from ParametricLayer
   public Tensor gradient(boolean decayInLoss) {
-    return Tensors.of( //
+    return Tensors.byRef( //
         gW_gate.add(netRegularization.gradient(decayInLoss, W_gate)), //
         gW_val.add(netRegularization.gradient(decayInLoss, W_val)), //
         gW_out.add(netRegularization.gradient(decayInLoss, W_out)));

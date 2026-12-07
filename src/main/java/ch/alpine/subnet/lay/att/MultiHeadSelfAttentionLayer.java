@@ -1,4 +1,4 @@
-// code by jph
+// code by gemini
 package ch.alpine.subnet.lay.att;
 
 import java.io.Serializable;

@@ -121,7 +121,7 @@ public class GRULayer implements TrainableNetLayer, Serializable {
     int seqLen = x.length();
     Tensor h = Array.zeros(U_z.length());
     caches = new ArrayList<>(seqLen);
-    Tensor out = Tensors.empty();
+    Tensor out = Tensors.reserve(seqLen);
     for (int t = 0; t < seqLen; ++t) {
       h = stepForward(x.get(t), h);
       out.append(h);
@@ -209,7 +209,7 @@ public class GRULayer implements TrainableNetLayer, Serializable {
       gradHRec = res.nextGradHRec();
       gradInputs[t] = res.gradInput();
     }
-    return Tensors.of(gradInputs);
+    return Tensors.byRef(gradInputs);
   }
 
   @Override
@@ -232,12 +232,10 @@ public class GRULayer implements TrainableNetLayer, Serializable {
       gradHRec = res.nextGradHRec();
       stepGradX[t] = res.gradInput();
     }
-    for (int t = 0; t < seqLen; ++t) {
-      for (int b = 0; b < batchSize; ++b) {
+    for (int t = 0; t < seqLen; ++t)
+      for (int b = 0; b < batchSize; ++b)
         seqGradBuilders.get(b).append(stepGradX[t].get(b));
-      }
-    }
-    return Tensor.of(seqGradBuilders.stream());
+    return Tensor.wrap(seqGradBuilders);
   }
 
   private static Tensor sampleNormal(RandomGenerator randomGenerator, List<Integer> dims) {
@@ -260,19 +258,16 @@ public class GRULayer implements TrainableNetLayer, Serializable {
 
   @Override
   public Tensor parameters() {
-    ParamSet p = currentWeights();
-    return Tensors.byRef(p.wz(), p.wr(), p.wh(), p.uz(), p.ur(), p.uh());
+    return Tensor.wrap(currentWeights().asList());
   }
 
   @Override
   public Tensor gradient(boolean decayInLoss) {
-    ParamSet p = currentWeights();
-    List<Tensor> wList = p.asList();
+    List<Tensor> wList = currentWeights().asList();
     List<Tensor> gList = grads.asList();
     Tensor[] regGrads = new Tensor[wList.size()];
-    for (int i = 0; i < wList.size(); ++i) {
+    for (int i = 0; i < wList.size(); ++i)
       regGrads[i] = gList.get(i).add(netRegularization.gradient(decayInLoss, wList.get(i)));
-    }
     return Tensors.byRef(regGrads);
   }
 
@@ -297,11 +292,10 @@ public class GRULayer implements TrainableNetLayer, Serializable {
 
   @Override
   public final Scalar reg_loss(boolean weightDecay) {
-    Scalar total = RealScalar.ZERO;
-    for (Tensor w : currentWeights().asList()) {
-      total = total.add(netRegularization.penalty(weightDecay, w));
-    }
-    return total;
+    return currentWeights().asList().stream() //
+        .map(w -> netRegularization.penalty(weightDecay, w)) //
+        .reduce(Scalar::add) //
+        .orElseThrow();
   }
 
   @Override

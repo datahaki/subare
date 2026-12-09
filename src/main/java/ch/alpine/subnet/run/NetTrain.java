@@ -37,6 +37,7 @@ public class NetTrain {
   private final NetOptimizer netOptimizer;
   private final MeanSummaryStatistics mss = new MeanSummaryStatistics();
   public final TableBuilder tloss = new TableBuilder();
+  private boolean fuse = true;
 
   /** @param netChain
    * @param trainingData output */
@@ -79,8 +80,10 @@ public class NetTrain {
       }
       if (batch_size < n) {
         int rem = n % batch_size;
-        if (rem != 0)
+        if (rem != 0 && fuse) {
           System.err.println("warning batch_size: " + rem + " != " + batch_size + " total=" + n);
+          fuse = false;
+        }
       }
       // 6. Repeat until the loss becomes sufficiently small.
       Timing timing = Timing.started();

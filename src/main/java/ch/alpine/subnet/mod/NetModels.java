@@ -34,7 +34,7 @@ public enum NetModels {
   }
 
   // TODO not tested yet
-  public static NetModel softtarget(NetLayer... netLayers) {
+  public static NetModel softTarget(NetLayer... netLayers) {
     SoftmaxLayer softmaxLayer = new SoftmaxLayer();
     return new NetModel( //
         NetChain.join(Stream.concat( //

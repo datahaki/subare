@@ -26,6 +26,11 @@ public enum SoftTargetLoss {
           .orElse(RealScalar.ZERO);
       return new NetLoss(dot.negate(), probabilities.subtract(target));
     }
+
+    @Override
+    public String toString() {
+      return "SoftTargetLoss";
+    }
   };
   public static final LossFunction KL_DIVERGENCE = new AverageLossFunction() {
     @Override
@@ -41,6 +46,11 @@ public enum SoftTargetLoss {
                   .orElseThrow()))))) //
           .reduce(RealScalar.ZERO, Scalar::add);
       return new NetLoss(divergence, probabilities.subtract(target));
+    }
+
+    @Override
+    public String toString() {
+      return "KLDivergenceLoss";
     }
   };
 }

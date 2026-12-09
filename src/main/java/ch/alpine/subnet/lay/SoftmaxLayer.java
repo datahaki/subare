@@ -12,7 +12,7 @@ import ch.alpine.tensor.nrm.SoftmaxVector;
 
 /** inspired by
  * <a href="https://reference.wolfram.com/language/ref/SoftmaxLayer.html">SoftmaxLayer</a> */
-public class SoftmaxLayer implements SpecialTerminalLayer, NetLayer, Serializable {
+public class SoftmaxLayer implements SpecialTerminalLayer, Serializable {
   private transient Tensor probabilities;
 
   @Override
@@ -22,7 +22,7 @@ public class SoftmaxLayer implements SpecialTerminalLayer, NetLayer, Serializabl
 
   @Override
   public Tensor forwardBatch(Tensor logits) {
-    return TensorMap.of(SoftmaxVector::of, logits);
+    return probabilities = TensorMap.of(SoftmaxVector::of, logits);
   }
 
   @Override

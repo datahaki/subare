@@ -87,6 +87,6 @@ public class DropoutLayer implements NetLayer, Serializable {
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise("DropoutLayer", p, enabled);
+    return MathematicaFormat.concise("DropoutLayer", p);
   }
 }

@@ -11,8 +11,8 @@ import java.util.stream.Stream;
 
 import ch.alpine.subnet.lay.NetLayer;
 import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.L2Regularization;
 import ch.alpine.subnet.reg.NetRegularization;
+import ch.alpine.subnet.reg.NetRegularizations;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -62,7 +62,7 @@ public class RopeGroupedQueryAttentionLayer implements TrainableNetLayer, Serial
   private final boolean causal;
   private final Scalar scale;
   private final Cache<Integer, Tensor> cosSinCache;
-  public NetRegularization netRegularization = new L2Regularization(RealScalar.of(0.001));
+  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   private Tensor Wq;
   private Tensor Wk;
   private Tensor Wv;

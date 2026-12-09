@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.random.RandomGenerator;
 
 import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.L2Regularization;
 import ch.alpine.subnet.reg.NetRegularization;
+import ch.alpine.subnet.reg.NetRegularizations;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
@@ -43,7 +43,7 @@ public class SwiGLULayer implements TrainableNetLayer, Serializable {
   @PackageTestAccess
   Tensor W_out;
   // ---
-  public NetRegularization netRegularization = new L2Regularization(RealScalar.of(0.001));
+  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   // ---
   private transient Tensor inputCache;
   private transient Tensor gateCache;

@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import ch.alpine.subnet.lay.NetLayers;
 import ch.alpine.subnet.opt.NetOptimizer;
 import ch.alpine.subnet.opt.NetOptimizers;
-import ch.alpine.subnet.reg.L2Regularization;
 import ch.alpine.subnet.reg.NoRegularization;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -240,7 +239,7 @@ class SwiGLULayerTest {
     RandomGenerator rng = RandomGeneratorFactory.of("L64X256MixRandom").create(99L);
     int batchSize = 5, dIn = 4, dHidden = 6, dOut = 3;
     SwiGLULayer layer = new SwiGLULayer(dIn, dHidden, dOut);
-    layer.netRegularization = new L2Regularization(RealScalar.ZERO);
+    layer.netRegularization = NoRegularization.INSTANCE;
     layer.initialize(rng);
     Distribution dist = NormalDistribution.of(0.0, 0.5);
     Tensor X = RandomVariate.of(dist, rng, batchSize, dIn);

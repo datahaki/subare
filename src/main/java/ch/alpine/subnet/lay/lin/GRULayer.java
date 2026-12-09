@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.random.RandomGenerator;
 
 import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.L2Regularization;
 import ch.alpine.subnet.reg.NetRegularization;
+import ch.alpine.subnet.reg.NetRegularizations;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Parallelize;
 import ch.alpine.tensor.Rational;
@@ -75,7 +75,7 @@ public class GRULayer implements TrainableNetLayer, Serializable {
   @PackageTestAccess
   Tensor U_h;
   // ---
-  public NetRegularization netRegularization = new L2Regularization(RealScalar.of(0.001));
+  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   // ---
   private transient List<StepCache> caches;
   private transient ParamSet grads;

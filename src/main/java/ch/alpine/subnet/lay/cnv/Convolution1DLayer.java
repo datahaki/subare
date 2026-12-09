@@ -8,8 +8,8 @@ import java.util.function.IntFunction;
 import java.util.random.RandomGenerator;
 
 import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.L2Regularization;
 import ch.alpine.subnet.reg.NetRegularization;
+import ch.alpine.subnet.reg.NetRegularizations;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
@@ -64,7 +64,7 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
   @PackageTestAccess
   Tensor W;
   // ---
-  public NetRegularization netRegularization = new L2Regularization(RealScalar.of(0.001));
+  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   private final int kernelSize;
   /** Dimensions: {length [, d_in]}, or {batch_size, length [, d_in]} */
   private transient Tensor inputCache;

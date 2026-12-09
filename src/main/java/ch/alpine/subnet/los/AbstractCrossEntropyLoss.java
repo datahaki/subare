@@ -7,12 +7,18 @@ import ch.alpine.subnet.lay.red.ArgMaxLayer;
 import ch.alpine.tensor.Tensor;
 
 public abstract class AbstractCrossEntropyLoss implements LossFunction, Serializable {
+  final CrossEntropyLoss crossEntropyLoss;
+
+  protected AbstractCrossEntropyLoss(CrossEntropyLoss crossEntropyLoss) {
+    this.crossEntropyLoss = crossEntropyLoss;
+  }
+
   /** @param _p is discarded, probabilities() will be queried instead
    * @param target is a scalar of integer value between 0, 1, 2, and "number of classes"
    * @return */
   @Override
   public NetLoss compute(Tensor _p, Tensor target) {
-    return CrossEntropyLoss.SCALAR.compute(probabilities(), target);
+    return crossEntropyLoss.compute(probabilities(), target);
   }
 
   /** @param _p is discarded, probabilities() will be queried instead
@@ -20,14 +26,14 @@ public abstract class AbstractCrossEntropyLoss implements LossFunction, Serializ
    * @return */
   @Override
   public NetLoss computeBatch(Tensor _p, Tensor target) {
-    return CrossEntropyLoss.SCALAR.computeBatch(probabilities(), target);
+    return crossEntropyLoss.computeBatch(probabilities(), target);
   }
 
-  /** @return logits provided by {@link ArgMaxLayer} */
+  /** @return probabilities = SoftmaxVector.of(logits) provided by {@link ArgMaxLayer} */
   protected abstract Tensor probabilities();
 
   @Override
   public String toString() {
-    return CrossEntropyLoss.SCALAR.toString();
+    return crossEntropyLoss.toString();
   }
 }

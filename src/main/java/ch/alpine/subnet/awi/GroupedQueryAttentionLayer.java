@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.random.RandomGenerator;
 
 import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.L2Regularization;
 import ch.alpine.subnet.reg.NetRegularization;
+import ch.alpine.subnet.reg.NetRegularizations;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -66,7 +66,7 @@ public class GroupedQueryAttentionLayer implements TrainableNetLayer, Serializab
   Tensor Wv;
   @PackageTestAccess
   Tensor Wo;
-  public NetRegularization netRegularization = new L2Regularization(RealScalar.of(0.001));
+  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   private transient List<StepCache> caches;
   transient Tensor outputCache;
   private transient Tensor gWq;

@@ -24,8 +24,7 @@ public enum MeanAbsoluteError implements LossFunction {
 
   @Override
   public NetLoss computeBatch(Tensor prediction, Tensor target) {
-    // intenional
-    return compute(prediction, target);
+    return compute(prediction, target); // intentional
   }
 
   @Override

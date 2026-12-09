@@ -26,7 +26,18 @@ public enum NetChains {
     return new NetChain(list);
   }
 
-  public static NetLayer linearWith(List<Integer> dims, Supplier<NetLayer> supplier, NetRegularization netRegularization, Scalar dropout_p) {
+  /** Standard placement: Linear -> Activation -> Dropout
+   * 
+   * @param dims
+   * @param supplier
+   * @param netRegularization
+   * @param dropout_p
+   * @return */
+  public static NetLayer linearWithDropout( //
+      List<Integer> dims, //
+      Supplier<NetLayer> supplier, //
+      NetRegularization netRegularization, //
+      Scalar dropout_p) {
     List<NetLayer> list = new ArrayList<>();
     for (int i = 0; i < dims.size() - 1; ++i) {
       if (0 < i) {

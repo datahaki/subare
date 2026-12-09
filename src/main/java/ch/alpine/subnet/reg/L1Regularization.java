@@ -11,7 +11,7 @@ import ch.alpine.tensor.sca.Abs;
 import ch.alpine.tensor.sca.Sign;
 
 /** always in gradient */
-public record L1Regularization(Scalar lambda) implements NetRegularization, Serializable {
+record L1Regularization(Scalar lambda) implements NetRegularization, Serializable {
   public L1Regularization {
     Sign.requirePositiveOrZero(lambda);
   }

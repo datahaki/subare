@@ -28,9 +28,19 @@ public enum NetModels {
         NetChain.join(Stream.concat( //
             Stream.of(netLayers), //
             Stream.of( //
-                SoftmaxLayer.INSTANCE, //
+                new SoftmaxLayer(), //
                 argMaxLayer))), //
         argMaxLayer.lossFunction());
+  }
+
+  // TODO not tested yet
+  public static NetModel softtarget(NetLayer... netLayers) {
+    SoftmaxLayer softmaxLayer = new SoftmaxLayer();
+    return new NetModel( //
+        NetChain.join(Stream.concat( //
+            Stream.of(netLayers), //
+            Stream.of(softmaxLayer))), //
+        softmaxLayer.lossFunction());
   }
 
   /** intended for binary classification tasks

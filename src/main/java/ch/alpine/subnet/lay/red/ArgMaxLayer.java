@@ -5,6 +5,7 @@ import java.io.Serializable;
 
 import ch.alpine.subnet.lay.SpecialTerminalLayer;
 import ch.alpine.subnet.los.AbstractCrossEntropyLoss;
+import ch.alpine.subnet.los.CrossEntropyLoss;
 import ch.alpine.subnet.los.LossFunction;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Tensor;
@@ -31,10 +32,9 @@ public class ArgMaxLayer implements SpecialTerminalLayer, Serializable {
     return TensorMap.of(FORWARD, probabilities = X);
   }
 
-  /** @return crossEntropyLoss */
   @Override
   public LossFunction lossFunction() {
-    return new AbstractCrossEntropyLoss() {
+    return new AbstractCrossEntropyLoss(CrossEntropyLoss.SCALAR) {
       @Override
       protected Tensor probabilities() {
         return probabilities;

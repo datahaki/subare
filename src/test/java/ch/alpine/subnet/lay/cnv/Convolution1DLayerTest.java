@@ -12,7 +12,7 @@ import java.util.random.RandomGenerator;
 
 import org.junit.jupiter.api.Test;
 
-import ch.alpine.subnet.reg.L2Regularization;
+import ch.alpine.subnet.reg.NetRegularizations;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
@@ -81,7 +81,7 @@ class Convolution1DLayerTest {
     int d_out = 4;
     int length = 6;
     Convolution1DLayer layer = new Convolution1DLayer(kernelSize, d_in, d_out);
-    layer.netRegularization = new L2Regularization(RealScalar.of(0.05));
+    layer.netRegularization = NetRegularizations.l2(0.05);
     layer.initialize(rng);
     Tensor x = RandomVariate.of(NormalDistribution.standard(), rng, length, d_in);
     Tensor y = layer.forward(x);
@@ -108,7 +108,7 @@ class Convolution1DLayerTest {
     int batchSize = 3;
     int length = 5;
     Convolution1DLayer layer = new Convolution1DLayer(kernelSize, d_in, d_out);
-    layer.netRegularization = new L2Regularization(RealScalar.of(0.02));
+    layer.netRegularization = NetRegularizations.l2(0.02);
     layer.initialize(rng);
     Tensor X = RandomVariate.of(NormalDistribution.standard(), rng, batchSize, length, d_in);
     Tensor Y = layer.forwardBatch(X);
@@ -134,7 +134,7 @@ class Convolution1DLayerTest {
     int d_out = 3;
     int length = 6;
     BiasedConvolution1DLayer layer = new BiasedConvolution1DLayer(kernelSize, d_in, d_out);
-    layer.netRegularization = new L2Regularization(RealScalar.of(0.01));
+    layer.netRegularization = NetRegularizations.l2(0.01);
     layer.initialize(rng);
     layer.b = RandomVariate.of(NormalDistribution.standard(), rng, d_out);
     Tensor x = RandomVariate.of(NormalDistribution.standard(), rng, length, d_in);
@@ -168,7 +168,7 @@ class Convolution1DLayerTest {
     int batchSize = 2;
     int length = 6;
     BiasedConvolution1DLayer layer = new BiasedConvolution1DLayer(kernelSize, d_in, d_out);
-    layer.netRegularization = new L2Regularization(RealScalar.of(0.01));
+    layer.netRegularization = NetRegularizations.l2(0.01);
     layer.initialize(rng);
     layer.b = RandomVariate.of(NormalDistribution.standard(), rng, d_out);
     Tensor X = RandomVariate.of(NormalDistribution.standard(), rng, batchSize, length, d_in);

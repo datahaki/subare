@@ -10,14 +10,18 @@ import ch.alpine.subnet.lay.TrainableNetLayer;
 import ch.alpine.subnet.reg.L2Regularization;
 import ch.alpine.subnet.reg.NetRegularization;
 import ch.alpine.tensor.DoubleScalar;
+import ch.alpine.tensor.Parallelize;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.TensorZip;
 import ch.alpine.tensor.Tensors;
+import ch.alpine.tensor.Unprotect;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Dimensions;
+import ch.alpine.tensor.alg.FoldList;
 import ch.alpine.tensor.alg.VectorQ;
 import ch.alpine.tensor.ext.Integers;
 import ch.alpine.tensor.ext.PackageTestAccess;
@@ -101,14 +105,14 @@ public class GRULayer implements TrainableNetLayer, Serializable {
   }
 
   private static Tensor complement(Tensor t) {
-    return t.maps(s -> RealScalar.ONE.subtract(s));
+    return t.maps(RealScalar.ONE::subtract);
   }
 
-  private Tensor stepForward(Tensor xOrBatch, Tensor hPrev) {
-    Tensor z = xOrBatch.dot(W_z).add(hPrev.dot(U_z)).maps(LogisticSigmoid.FUNCTION);
-    Tensor r = xOrBatch.dot(W_r).add(hPrev.dot(U_r)).maps(LogisticSigmoid.FUNCTION);
+  private Tensor stepForward(Tensor hPrev, Tensor xOrBatch) {
+    Tensor z = Parallelize.dot(xOrBatch, W_z).add(Parallelize.dot(hPrev, U_z)).maps(LogisticSigmoid.FUNCTION);
+    Tensor r = Parallelize.dot(xOrBatch, W_r).add(Parallelize.dot(hPrev, U_r)).maps(LogisticSigmoid.FUNCTION);
     Tensor rMaskedHPrev = Entrywise.mul().apply(r, hPrev);
-    Tensor hCand = xOrBatch.dot(W_h).add(rMaskedHPrev.dot(U_h)).maps(Tanh.FUNCTION);
+    Tensor hCand = Parallelize.dot(xOrBatch, W_h).add(Parallelize.dot(rMaskedHPrev, U_h)).maps(Tanh.FUNCTION);
     Tensor oneMinusZ = complement(z);
     Tensor hNext = Entrywise.mul().apply(oneMinusZ, hPrev).add(Entrywise.mul().apply(z, hCand));
     caches.add(new StepCache(xOrBatch, hPrev, z, oneMinusZ, r, hCand, rMaskedHPrev));
@@ -117,39 +121,28 @@ public class GRULayer implements TrainableNetLayer, Serializable {
 
   @Override
   public Tensor forward(Tensor x) {
-    VectorQ.require(x.get(0));
-    int seqLen = x.length();
+    VectorQ.require(x.ref(0));
     Tensor h = Array.zeros(U_z.length());
+    int seqLen = x.length();
     caches = new ArrayList<>(seqLen);
-    Tensor out = Tensors.reserve(seqLen);
-    for (int t = 0; t < seqLen; ++t) {
-      h = stepForward(x.get(t), h);
-      out.append(h);
-    }
-    return out;
+    return FoldList.of(this::stepForward, h, x);
   }
 
   @Override
   public Tensor forwardBatch(Tensor X) {
     int batchSize = X.length();
-    int seqLen = X.get(0).length();
-    Tensor H = Array.zeros(batchSize, U_z.length());
+    int seqLen = Unprotect.dimension1Hint(X);
     caches = new ArrayList<>(seqLen);
     List<Tensor> seqBuilders = new ArrayList<>(batchSize);
-    for (int b = 0; b < batchSize; ++b) {
-      seqBuilders.add(Tensors.empty());
-    }
+    for (int b = 0; b < batchSize; ++b)
+      seqBuilders.add(Tensors.reserve(seqLen));
+    Tensor H = Array.zeros(batchSize, U_z.length());
     for (int t = 0; t < seqLen; ++t) {
-      Tensor X_t = Tensors.empty();
-      for (int b = 0; b < batchSize; ++b) {
-        X_t.append(X.get(b).get(t));
-      }
-      H = stepForward(X_t, H);
-      for (int b = 0; b < batchSize; ++b) {
-        seqBuilders.get(b).append(H.get(b));
-      }
+      H = stepForward(H, X.get(Tensor.ALL, t));
+      for (int b = 0; b < batchSize; ++b)
+        seqBuilders.get(b).append(H.ref(b));
     }
-    return Tensor.of(seqBuilders.stream());
+    return Tensor.wrap(seqBuilders);
   }
 
   private void initZeroGrads() {
@@ -205,7 +198,7 @@ public class GRULayer implements TrainableNetLayer, Serializable {
     Tensor gradHRec = Array.zeros(U_z.length());
     Tensor[] gradInputs = new Tensor[seqLen];
     for (int t = seqLen - 1; t >= 0; --t) {
-      StepBackResult res = backStep(caches.get(t), gradOutput.get(t), gradHRec, false);
+      StepBackResult res = backStep(caches.get(t), gradOutput.ref(t), gradHRec, false);
       gradHRec = res.nextGradHRec();
       gradInputs[t] = res.gradInput();
     }
@@ -218,30 +211,22 @@ public class GRULayer implements TrainableNetLayer, Serializable {
     int batchSize = gradOutput.length();
     int seqLen = caches.size();
     Tensor gradHRec = Array.zeros(batchSize, U_z.length());
-    List<Tensor> seqGradBuilders = new ArrayList<>(batchSize);
-    for (int b = 0; b < batchSize; ++b) {
-      seqGradBuilders.add(Tensors.empty());
-    }
     Tensor[] stepGradX = new Tensor[seqLen];
     for (int t = seqLen - 1; t >= 0; --t) {
       Tensor gradExt = Tensors.empty();
-      for (int b = 0; b < batchSize; ++b) {
-        gradExt.append(gradOutput.get(b).get(t));
-      }
+      for (int b = 0; b < batchSize; ++b)
+        gradExt.append(gradOutput.get(b, t));
       StepBackResult res = backStep(caches.get(t), gradExt, gradHRec, true);
       gradHRec = res.nextGradHRec();
       stepGradX[t] = res.gradInput();
     }
-    for (int t = 0; t < seqLen; ++t)
-      for (int b = 0; b < batchSize; ++b)
-        seqGradBuilders.get(b).append(stepGradX[t].get(b));
-    return Tensor.wrap(seqGradBuilders);
+    return Tensors.matrix((b, t) -> stepGradX[t].ref(b), batchSize, seqLen);
   }
 
   private static Tensor sampleNormal(RandomGenerator randomGenerator, List<Integer> dims) {
     int fanIn = dims.get(0);
     Scalar sigma = Sqrt.FUNCTION.apply(Rational.of(2, fanIn));
-    Distribution distribution = NormalDistribution.of(RealScalar.ZERO, sigma);
+    Distribution distribution = NormalDistribution.of(sigma.zero(), sigma);
     return RandomVariate.of(distribution, randomGenerator, dims);
   }
 
@@ -263,12 +248,9 @@ public class GRULayer implements TrainableNetLayer, Serializable {
 
   @Override
   public Tensor gradient(boolean decayInLoss) {
-    List<Tensor> wList = currentWeights().asList();
-    List<Tensor> gList = grads.asList();
-    Tensor[] regGrads = new Tensor[wList.size()];
-    for (int i = 0; i < wList.size(); ++i)
-      regGrads[i] = gList.get(i).add(netRegularization.gradient(decayInLoss, wList.get(i)));
-    return Tensors.byRef(regGrads);
+    return TensorZip.of((g, w) -> g.add(netRegularization.gradient(decayInLoss, w)), //
+        grads.asList(), //
+        currentWeights().asList());
   }
 
   private Tensor applyWeightStep(Tensor weight, Tensor deltaSlice, Scalar etaNegate, boolean decayInLoss) {

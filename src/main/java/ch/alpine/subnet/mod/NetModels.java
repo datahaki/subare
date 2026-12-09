@@ -33,6 +33,10 @@ public enum NetModels {
         argMaxLayer.lossFunction());
   }
 
+  /** intended for binary classification tasks
+   * 
+   * @param netLayers
+   * @return */
   public static NetModel logits(NetLayer... netLayers) {
     UnitStepLayer unitStepLayer = new UnitStepLayer();
     return new NetModel( //

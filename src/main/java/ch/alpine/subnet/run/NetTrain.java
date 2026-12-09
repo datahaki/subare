@@ -4,6 +4,7 @@ package ch.alpine.subnet.run;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import ch.alpine.subnet.lay.DropoutLayers;
 import ch.alpine.subnet.lay.NetLayer;
@@ -58,25 +59,30 @@ public class NetTrain {
    * @param max_epochs
    * @param timeout */
   public void runAsBatches(TrainingData trainingData, int batch_size) {
+    runAsBatches(() -> trainingData, batch_size);
+  }
+
+  public void runAsBatches(Supplier<TrainingData> supplier, int batch_size) {
     NetLayer netLayer = netModel.netLayer();
     LossFunction lossFunction = netModel.lossFunction();
     DropoutLayers.setEnabled(netLayer, true);
     // NetLayers.toString(netLayer).forEach(IO::println);
-    Tensor xdata = trainingData.xdata();
-    Tensor ydata = trainingData.ydata();
-    final int n = xdata.length();
-    if (n == 0) {
-      System.err.println("trainingData is empty");
-      return;
-    }
-    if (batch_size < n) {
-      int rem = n % batch_size;
-      if (rem != 0)
-        System.err.println("warning batch_size: " + rem + " != " + batch_size + " total=" + n);
-    }
-    // 6. Repeat until the loss becomes sufficiently small.
     boolean allMatch = !list.isEmpty();
     while (allMatch) {
+      TrainingData trainingData = supplier.get();
+      Tensor xdata = trainingData.xdata();
+      Tensor ydata = trainingData.ydata();
+      final int n = xdata.length();
+      if (n == 0) {
+        System.err.println("trainingData is empty");
+        return;
+      }
+      if (batch_size < n) {
+        int rem = n % batch_size;
+        if (rem != 0)
+          System.err.println("warning batch_size: " + rem + " != " + batch_size + " total=" + n);
+      }
+      // 6. Repeat until the loss becomes sufficiently small.
       Timing timing = Timing.started();
       // 0. Shuffle dataset indices at the beginning of every epoch
       // (Crucial for preventing the model from memorizing batch order)

@@ -4,8 +4,9 @@ package ch.alpine.subnet.lay.sca;
 import java.io.Serializable;
 
 import ch.alpine.subnet.lay.SpecialTerminalLayer;
-import ch.alpine.subnet.los.AbstractBinaryCrossEntropy;
+import ch.alpine.subnet.los.BinaryCrossEntropy;
 import ch.alpine.subnet.los.LossFunction;
+import ch.alpine.subnet.los.ModifiedPredictionLoss;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.sca.UnitStep;
 
@@ -27,9 +28,9 @@ public class UnitStepLayer implements SpecialTerminalLayer, Serializable {
 
   @Override
   public LossFunction lossFunction() {
-    return new AbstractBinaryCrossEntropy() {
+    return new ModifiedPredictionLoss(BinaryCrossEntropy.SCALAR) {
       @Override
-      protected Tensor logits() {
+      protected Tensor prediction() {
         return logits;
       }
     };

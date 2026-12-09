@@ -3,9 +3,9 @@ package ch.alpine.subnet.lay;
 
 import java.io.Serializable;
 
-import ch.alpine.subnet.los.AbstractCrossEntropyLoss;
-import ch.alpine.subnet.los.CrossEntropyLoss;
 import ch.alpine.subnet.los.LossFunction;
+import ch.alpine.subnet.los.ModifiedPredictionLoss;
+import ch.alpine.subnet.los.SoftTargetLoss;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.nrm.SoftmaxVector;
@@ -27,9 +27,9 @@ public class SoftmaxLayer implements SpecialTerminalLayer, NetLayer, Serializabl
 
   @Override
   public LossFunction lossFunction() {
-    return new AbstractCrossEntropyLoss(CrossEntropyLoss.VECTOR) {
+    return new ModifiedPredictionLoss(SoftTargetLoss.VECTOR) {
       @Override
-      protected Tensor probabilities() {
+      protected Tensor prediction() {
         return probabilities;
       }
     };

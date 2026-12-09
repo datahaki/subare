@@ -4,9 +4,9 @@ package ch.alpine.subnet.lay.red;
 import java.io.Serializable;
 
 import ch.alpine.subnet.lay.SpecialTerminalLayer;
-import ch.alpine.subnet.los.AbstractCrossEntropyLoss;
 import ch.alpine.subnet.los.CrossEntropyLoss;
 import ch.alpine.subnet.los.LossFunction;
+import ch.alpine.subnet.los.ModifiedPredictionLoss;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
@@ -34,9 +34,9 @@ public class ArgMaxLayer implements SpecialTerminalLayer, Serializable {
 
   @Override
   public LossFunction lossFunction() {
-    return new AbstractCrossEntropyLoss(CrossEntropyLoss.SCALAR) {
+    return new ModifiedPredictionLoss(CrossEntropyLoss.SCALAR) {
       @Override
-      protected Tensor probabilities() {
+      protected Tensor prediction() {
         return probabilities;
       }
     };

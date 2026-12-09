@@ -17,14 +17,9 @@ public enum SoftTargetLoss {
   public static final LossFunction VECTOR = new AverageLossFunction() {
     @Override
     public NetLoss compute(Tensor probabilities, Tensor target) {
-      int length = Integers.requireEquals(probabilities.length(), target.length());
-      // TODO simplify to: target.dot( probabilities.maps(CrossEntropyLoss::safeLog)).negate() (!);
-      Scalar dot = IntStream.range(0, length) //
-          .mapToObj(i -> Sign.requirePositiveOrZero(target.Get(i)) //
-              .multiply(SafeLog.FUNCTION.apply(probabilities.Get(i)))) //
-          .reduce(Scalar::add) //
-          .orElse(RealScalar.ZERO);
-      return new NetLoss(dot.negate(), probabilities.subtract(target));
+      probabilities.maps(Sign::requirePositiveOrZero);
+      Scalar loss = (Scalar) target.dot(probabilities.maps(SafeLog.FUNCTION)).negate();
+      return new NetLoss(loss, probabilities.subtract(target));
     }
 
     @Override

@@ -4,8 +4,6 @@ package ch.alpine.subnet.lay.red;
 import java.io.Serializable;
 
 import ch.alpine.subnet.lay.NetLayer;
-import ch.alpine.tensor.RealScalar;
-import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.Dimensions;
@@ -16,7 +14,6 @@ import ch.alpine.tensor.io.MathematicaFormat;
  * inspired by
  * <a href="https://reference.wolfram.com/language/ref/ExtractLayer.html">ExtractLayer</a> */
 public class ExtractLayer implements NetLayer, Serializable {
-  private static final Scalar _0 = RealScalar.of(0.0);
   private final int index;
   private transient Tensor inputCache;
 
@@ -36,14 +33,14 @@ public class ExtractLayer implements NetLayer, Serializable {
 
   @Override
   public Tensor back(Tensor gradOutput) {
-    Tensor gradIn = Array.same(_0, Dimensions.of(inputCache));
+    Tensor gradIn = Array.numericZeros(Dimensions.of(inputCache));
     gradIn.set(gradOutput, index);
     return gradIn;
   }
 
   @Override
   public Tensor backBatch(Tensor gradOutput) {
-    Tensor gradIn = Array.same(_0, Dimensions.of(inputCache));
+    Tensor gradIn = Array.numericZeros(Dimensions.of(inputCache));
     gradIn.set(gradOutput, Tensor.ALL, index);
     return gradIn;
   }

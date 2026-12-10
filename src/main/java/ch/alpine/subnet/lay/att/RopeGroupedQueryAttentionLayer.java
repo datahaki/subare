@@ -34,7 +34,6 @@ import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 public class RopeGroupedQueryAttentionLayer implements TrainableNetLayer, Serializable {
-  private static final Scalar _0 = RealScalar.of(0.0);
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
   record KvCache(Tensor k, Tensor kRot, Tensor v) {
@@ -127,7 +126,7 @@ public class RopeGroupedQueryAttentionLayer implements TrainableNetLayer, Serial
   }
 
   private Tensor softmaxBackward(Tensor probs, Tensor dProbs, int tLen) {
-    Tensor dS = Array.same(_0, List.of(tLen, tLen));
+    Tensor dS = Array.numericZeros(tLen, tLen);
     for (int i = 0; i < tLen; ++i) {
       Tensor pRow = probs.ref(i);
       Tensor dpRow = dProbs.ref(i);
@@ -143,7 +142,7 @@ public class RopeGroupedQueryAttentionLayer implements TrainableNetLayer, Serial
     List<Tensor> list = new ArrayList<>(count);
     List<Integer> shape = List.of(tLen, d_head);
     for (int i = 0; i < count; ++i)
-      list.add(Array.same(_0, shape));
+      list.add(Array.numericZeros(shape));
     return list;
   }
 
@@ -184,7 +183,7 @@ public class RopeGroupedQueryAttentionLayer implements TrainableNetLayer, Serial
     Tensor cosSin = cosSinCache.apply(tLen);
     gWo = gWo.add(Transpose.of(cache.concat()).dot(gradOutput));
     Tensor dConcat = MatrixDotTranspose.of(gradOutput, Wo);
-    Tensor dX = Array.same(_0, List.of(tLen, d_model));
+    Tensor dX = Array.numericZeros(tLen, d_model);
     Tensor xT = Transpose.of(cache.x());
     List<Tensor> dKByKv = zeroSliceList(numKvHeads, tLen);
     List<Tensor> dVByKv = zeroSliceList(numKvHeads, tLen);
@@ -216,10 +215,10 @@ public class RopeGroupedQueryAttentionLayer implements TrainableNetLayer, Serial
   }
 
   private void resetGradients() {
-    gWq = Array.same(_0, List.of(numQueryHeads, d_model, d_head));
-    gWk = Array.same(_0, List.of(numKvHeads, d_model, d_head));
-    gWv = Array.same(_0, List.of(numKvHeads, d_model, d_head));
-    gWo = Array.same(_0, List.of(numQueryHeads * d_head, d_model));
+    gWq = Array.numericZeros(numQueryHeads, d_model, d_head);
+    gWk = Array.numericZeros(numKvHeads, d_model, d_head);
+    gWv = Array.numericZeros(numKvHeads, d_model, d_head);
+    gWo = Array.numericZeros(numQueryHeads * d_head, d_model);
   }
 
   private static Tensor updateWeight(Tensor w, Tensor delta, Tensor sneak, Scalar etaNegate) {

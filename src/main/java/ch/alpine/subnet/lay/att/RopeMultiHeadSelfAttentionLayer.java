@@ -34,7 +34,6 @@ import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 public class RopeMultiHeadSelfAttentionLayer implements TrainableNetLayer, Serializable {
-  private static final Scalar _0 = RealScalar.of(0.0);
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
   record HeadCache(Tensor q, Tensor k, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
@@ -111,7 +110,7 @@ public class RopeMultiHeadSelfAttentionLayer implements TrainableNetLayer, Seria
   }
 
   private Tensor softmaxBackward(Tensor probs, Tensor dProbs, int tLen) {
-    Tensor dS = Array.same(_0, List.of(tLen, tLen));
+    Tensor dS = Array.numericZeros(tLen, tLen);
     for (int i = 0; i < tLen; ++i) {
       Tensor pRow = probs.ref(i);
       Tensor dpRow = dProbs.ref(i);
@@ -155,7 +154,7 @@ public class RopeMultiHeadSelfAttentionLayer implements TrainableNetLayer, Seria
     Tensor cosSin = cosSinCache.apply(tLen);
     gWo = gWo.add(Transpose.of(cache.concat()).dot(gradOutput));
     Tensor dConcat = MatrixDotTranspose.of(gradOutput, Wo);
-    Tensor dX = Array.same(_0, List.of(tLen, d_model));
+    Tensor dX = Array.numericZeros(tLen, d_model);
     Tensor xT = Transpose.of(cache.x());
     for (int h = 0; h < numHeads; ++h) {
       HeadCache hc = cache.heads().get(h);
@@ -178,10 +177,10 @@ public class RopeMultiHeadSelfAttentionLayer implements TrainableNetLayer, Seria
 
   private void resetGradients() {
     List<Integer> qkvDims = List.of(numHeads, d_model, d_head);
-    gWq = Array.same(_0, qkvDims);
-    gWk = Array.same(_0, qkvDims);
-    gWv = Array.same(_0, qkvDims);
-    gWo = Array.same(_0, List.of(numHeads * d_head, d_model));
+    gWq = Array.numericZeros(qkvDims);
+    gWk = Array.numericZeros(qkvDims);
+    gWv = Array.numericZeros(qkvDims);
+    gWo = Array.numericZeros(numHeads * d_head, d_model);
   }
 
   private static Tensor updateWeight(Tensor w, Tensor delta, Tensor sneak, Scalar etaNegate) {

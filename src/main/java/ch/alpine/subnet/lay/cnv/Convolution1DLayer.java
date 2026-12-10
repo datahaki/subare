@@ -39,7 +39,6 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
   private static final TensorBinaryOperator DOT_INNER = (a, b) -> b instanceof Scalar scalar //
       ? a.multiply(scalar)
       : a.dot(b);
-  private static final Scalar _0 = RealScalar.of(0.0);
 
   public static Convolution1DLayer of(boolean bias, int kernelSize, int d_in, int d_out) {
     return bias //
@@ -92,7 +91,7 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
     List<Integer> dgradIn = dimsW.size() == 1 //
         ? List.of(length)
         : List.of(length, dimsW.get(1));
-    Tensor gradInput = Array.same(_0, dgradIn);
+    Tensor gradInput = Array.numericZeros(dgradIn);
     for (int t = 0; t < outLen; t++) {
       Tensor go = gradOutput.ref(t);
       for (int k = 0; k < kernelSize; k++) {
@@ -116,13 +115,13 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
 
   @Override // from NetLayer
   public Tensor back(Tensor gradOutput) {
-    gW = Array.same(_0, dimsW);
+    gW = Array.numericZeros(dimsW);
     return backSingle(inputCache, gradOutput);
   }
 
   @Override // from NetLayer
   public Tensor backBatch(Tensor gradOutput) {
-    gW = Array.same(_0, dimsW);
+    gW = Array.numericZeros(dimsW);
     return TensorZip.of(this::backSingle, inputCache, gradOutput);
   }
 

@@ -29,7 +29,6 @@ import ch.alpine.tensor.sca.pow.Sqrt;
 
 /** Scaled dot-product self-attention layer without bias. */
 public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
-  private static final Scalar _0 = RealScalar.of(0.0);
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
   record StepCache(Tensor x, Tensor q, Tensor k, Tensor v, Tensor p, Tensor pv) {
@@ -82,7 +81,7 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
     int tLen = cache.x().length();
     Tensor dP = MatrixDotTranspose.of(gradOutput, cache.v());
     Tensor dV = Transpose.of(cache.p()).dot(gradOutput);
-    Tensor dS = Array.same(_0, List.of(tLen, tLen));
+    Tensor dS = Array.numericZeros(tLen, tLen);
     for (int i = 0; i < tLen; i++) {
       Tensor pRow = cache.p().ref(i);
       Tensor dpRow = dP.ref(i);
@@ -108,9 +107,9 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
 
   private void resetGradients() {
     List<Integer> dims = List.of(d_model, d_k);
-    gWq = Array.same(_0, dims);
-    gWk = Array.same(_0, dims);
-    gWv = Array.same(_0, dims);
+    gWq = Array.numericZeros(dims);
+    gWk = Array.numericZeros(dims);
+    gWv = Array.numericZeros(dims);
   }
 
   @Override // from NetLayer

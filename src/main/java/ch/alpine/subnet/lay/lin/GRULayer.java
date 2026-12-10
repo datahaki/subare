@@ -109,10 +109,14 @@ public class GRULayer implements TrainableNetLayer, Serializable {
   }
 
   private Tensor stepForward(Tensor hPrev, Tensor xOrBatch) {
+    // update gate
     Tensor z = Parallelize.dot(xOrBatch, W_z).add(Parallelize.dot(hPrev, U_z)).maps(LogisticSigmoid.FUNCTION);
+    // reset gate
     Tensor r = Parallelize.dot(xOrBatch, W_r).add(Parallelize.dot(hPrev, U_r)).maps(LogisticSigmoid.FUNCTION);
+    // candidate state
     Tensor rMaskedHPrev = Entrywise.mul().apply(r, hPrev);
     Tensor hCand = Parallelize.dot(xOrBatch, W_h).add(Parallelize.dot(rMaskedHPrev, U_h)).maps(Tanh.FUNCTION);
+    // next hidden state
     Tensor oneMinusZ = complement(z);
     Tensor hNext = Entrywise.mul().apply(oneMinusZ, hPrev).add(Entrywise.mul().apply(z, hCand));
     caches.add(new StepCache(xOrBatch, hPrev, z, oneMinusZ, r, hCand, rMaskedHPrev));
@@ -125,7 +129,7 @@ public class GRULayer implements TrainableNetLayer, Serializable {
     Tensor h = Array.zeros(U_z.length());
     int seqLen = x.length();
     caches = new ArrayList<>(seqLen);
-    return FoldList.of(this::stepForward, h, x);
+    return FoldList.digest(this::stepForward, h, x);
   }
 
   @Override
@@ -140,7 +144,7 @@ public class GRULayer implements TrainableNetLayer, Serializable {
     for (int t = 0; t < seqLen; ++t) {
       H = stepForward(H, X.get(Tensor.ALL, t));
       for (int b = 0; b < batchSize; ++b)
-        seqBuilders.get(b).append(H.ref(b));
+        seqBuilders.get(b).append(H.ref(b)); // TODO append to self
     }
     return Tensor.wrap(seqBuilders);
   }

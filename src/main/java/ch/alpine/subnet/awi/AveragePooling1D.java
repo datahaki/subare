@@ -8,7 +8,6 @@ import java.util.OptionalInt;
 
 import ch.alpine.subnet.lay.NetLayer;
 import ch.alpine.tensor.Rational;
-import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
@@ -21,7 +20,6 @@ import ch.alpine.tensor.io.MathematicaFormat;
 
 /** 1D average pooling layer without trainable parameters. */
 public class AveragePooling1D implements NetLayer, Serializable {
-  private static final Scalar _0 = RealScalar.of(0.0);
 
   public static AveragePooling1D of(int poolSize) {
     return of(poolSize, poolSize, 0);
@@ -62,7 +60,7 @@ public class AveragePooling1D implements NetLayer, Serializable {
     List<Integer> padShape = channels.isPresent() //
         ? List.of(padding, channels.getAsInt())
         : List.of(padding);
-    Tensor edge = Array.same(_0, padShape);
+    Tensor edge = Array.numericZeros(padShape);
     return Join.of(edge, x, edge);
   }
 
@@ -106,7 +104,7 @@ public class AveragePooling1D implements NetLayer, Serializable {
     int paddedLen = x.length() + 2 * padding;
     int outLen = gradOutput.length();
     if (channels.isEmpty()) {
-      Tensor gradPadded = Array.same(_0, paddedLen);
+      Tensor gradPadded = Array.numericZeros(paddedLen);
       for (int t = 0; t < outLen; t++) {
         Scalar share = gradOutput.Get(t).multiply(invPoolSize);
         int start = t * stride;
@@ -118,7 +116,7 @@ public class AveragePooling1D implements NetLayer, Serializable {
       return unpad(gradPadded, x.length());
     }
     int cCount = channels.getAsInt();
-    Tensor gradPadded = Array.same(_0, paddedLen, cCount);
+    Tensor gradPadded = Array.numericZeros(paddedLen, cCount);
     for (int t = 0; t < outLen; t++) {
       int start = t * stride;
       for (int c = 0; c < cCount; c++) {

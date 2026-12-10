@@ -31,7 +31,6 @@ import ch.alpine.tensor.sca.pow.Sqrt;
 
 /** Grouped-query self-attention layer without bias. */
 public class GroupedQueryAttentionLayer implements TrainableNetLayer, Serializable {
-  private static final Scalar _0 = RealScalar.of(0.0);
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
   private record KvCache(Tensor k, Tensor v) {
@@ -131,7 +130,7 @@ public class GroupedQueryAttentionLayer implements TrainableNetLayer, Serializab
     for (int h = 0; h < numHeads; h++) {
       headCaches.add(forwardHead(x, kvGroups.get(h / headsPerGroup), h));
     }
-    Tensor yCat = Array.same(_0, List.of(tLen, numHeads * d_k));
+    Tensor yCat = Array.numericZeros(tLen, numHeads * d_k);
     for (int i = 0; i < tLen; i++) {
       for (int h = 0; h < numHeads; h++) {
         Tensor yhRow = headCaches.get(h).y().get(i);
@@ -149,7 +148,7 @@ public class GroupedQueryAttentionLayer implements TrainableNetLayer, Serializab
     int tLen = x.length();
     Tensor dP = dYh.dot(Transpose.of(kv.v()));
     Tensor dV = Transpose.of(hc.p()).dot(dYh);
-    Tensor dS = Array.same(_0, List.of(tLen, tLen));
+    Tensor dS = Array.numericZeros(tLen, tLen);
     for (int i = 0; i < tLen; i++) {
       Tensor pRow = hc.p().get(i);
       Tensor dpRow = dP.get(i);
@@ -178,11 +177,11 @@ public class GroupedQueryAttentionLayer implements TrainableNetLayer, Serializab
     int tLen = x.length();
     gWo = gWo.add(Transpose.of(cache.yCat()).dot(gradOutput));
     Tensor dYCat = gradOutput.dot(Transpose.of(Wo));
-    Tensor gradInput = Array.same(_0, List.of(tLen, d_model));
+    Tensor gradInput = Array.numericZeros(tLen, d_model);
     for (int g = 0; g < numKvGroups; g++) {
       List<Integer> wDims = List.of(d_model, d_k);
-      Tensor groupGk = Array.same(_0, wDims);
-      Tensor groupGv = Array.same(_0, wDims);
+      Tensor groupGk = Array.numericZeros(wDims);
+      Tensor groupGv = Array.numericZeros(wDims);
       int hStart = g * headsPerGroup;
       int hEnd = hStart + headsPerGroup;
       for (int h = hStart; h < hEnd; h++) {
@@ -201,11 +200,11 @@ public class GroupedQueryAttentionLayer implements TrainableNetLayer, Serializab
   }
 
   private void resetGradients() {
-    gWq = Array.same(_0, List.of(numHeads, d_model, d_k));
+    gWq = Array.numericZeros(List.of(numHeads, d_model, d_k));
     List<Integer> kvDims = List.of(numKvGroups, d_model, d_k);
-    gWk = Array.same(_0, kvDims);
-    gWv = Array.same(_0, kvDims);
-    gWo = Array.same(_0, List.of(numHeads * d_k, d_model));
+    gWk = Array.numericZeros(kvDims);
+    gWv = Array.numericZeros( kvDims);
+    gWo = Array.numericZeros(List.of(numHeads * d_k, d_model));
   }
 
   @Override // from NetLayer
@@ -221,7 +220,7 @@ public class GroupedQueryAttentionLayer implements TrainableNetLayer, Serializab
     for (int b = 0; b < batchSize; b++) {
       caches.add(null);
     }
-    Tensor out = Array.same(_0, List.of(batchSize, X.get(0).length(), d_model));
+    Tensor out = Array.numericZeros(List.of(batchSize, X.get(0).length(), d_model));
     for (int b = 0; b < batchSize; b++) {
       out.set(attendSingle(X.get(b), b), b);
     }
@@ -238,7 +237,7 @@ public class GroupedQueryAttentionLayer implements TrainableNetLayer, Serializab
   public Tensor backBatch(Tensor gradOutput) {
     resetGradients();
     int batchSize = gradOutput.length();
-    Tensor gradInput = Array.same(_0, List.of(batchSize, gradOutput.get(0).length(), d_model));
+    Tensor gradInput = Array.numericZeros(List.of(batchSize, gradOutput.get(0).length(), d_model));
     for (int b = 0; b < batchSize; b++) {
       gradInput.set(backSingle(gradOutput.get(b), b), b);
     }

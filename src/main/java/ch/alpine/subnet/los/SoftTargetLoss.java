@@ -36,6 +36,7 @@ public enum SoftTargetLoss {
           .filter(Scalars::nonZero) //
           .map(t -> t.multiply(Log.FUNCTION.apply(t) //
               .subtract(SafeLog.FUNCTION.apply(probabilities.Get(IntStream.range(0, length) //
+                  // TODO ugly impl by gemini ... need to improve
                   .filter(idx -> target.Get(idx) == t) //
                   .findFirst() //
                   .orElseThrow()))))) //

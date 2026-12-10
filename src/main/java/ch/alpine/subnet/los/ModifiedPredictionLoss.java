@@ -13,8 +13,8 @@ public abstract class ModifiedPredictionLoss implements LossFunction, Serializab
     this.lossFunction = lossFunction;
   }
 
-  /** @param _p is discarded, probabilities() will be queried instead
-   * @param target is a scalar of integer value between 0, 1, 2, and "number of classes"
+  /** @param _p is discarded, prediction() will be queried instead
+   * @param target
    * @return */
   @Override
   public final NetLoss compute(Tensor _p, Tensor target) {

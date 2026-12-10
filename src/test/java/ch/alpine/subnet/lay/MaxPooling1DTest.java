@@ -3,6 +3,7 @@ package ch.alpine.subnet.lay;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
 import java.util.random.RandomGenerator;
 import java.util.random.RandomGeneratorFactory;
 
@@ -118,8 +119,9 @@ class MaxPooling1DTest {
     Tensor analyticGrad = layer.backBatch(gradOut);
     Tensor numGrad = numericalGradBatch(layer, X);
     layer.forwardBatch(X);
-    IO.println(Dimensions.of(analyticGrad));
-    IO.println(Dimensions.of(numGrad));
+    List<Integer> expect = List.of(3, 5, 2);
+    assertEquals(Dimensions.of(analyticGrad), expect);
+    assertEquals(Dimensions.of(numGrad), expect);
     Chop._04.requireClose(analyticGrad, numGrad);
   }
 }

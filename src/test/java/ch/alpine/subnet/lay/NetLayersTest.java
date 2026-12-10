@@ -2,7 +2,6 @@
 package ch.alpine.subnet.lay;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -22,7 +21,9 @@ class NetLayersTest {
   @Test
   void testScalar() {
     List<Tensor> list = new LinkedList<>();
-    assertThrows(Exception.class, () -> NetLayers.build(list, Tensors.fromString("1")));
+    NetLayers.build(list, Tensors.fromString("1"));
+    Tensor matrix = NetLayers.parametersAsMatrix(Tensors.fromString("1"));
+    assertEquals(matrix, Tensors.fromString("{{1}}"));
   }
 
   @Test

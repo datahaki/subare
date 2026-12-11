@@ -12,7 +12,6 @@ import ch.alpine.subnet.reg.NetRegularization;
 import ch.alpine.subnet.reg.NetRegularizations;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Rational;
-import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;

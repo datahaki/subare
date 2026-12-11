@@ -20,7 +20,6 @@ import ch.alpine.tensor.io.MathematicaFormat;
 
 /** 1D average pooling layer without trainable parameters. */
 public class AveragePooling1D implements NetLayer, Serializable {
-
   public static AveragePooling1D of(int poolSize) {
     return of(poolSize, poolSize, 0);
   }

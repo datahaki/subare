@@ -203,7 +203,7 @@ public class GroupedQueryAttentionLayer implements TrainableNetLayer, Serializab
     gWq = Array.numericZeros(List.of(numHeads, d_model, d_k));
     List<Integer> kvDims = List.of(numKvGroups, d_model, d_k);
     gWk = Array.numericZeros(kvDims);
-    gWv = Array.numericZeros( kvDims);
+    gWv = Array.numericZeros(kvDims);
     gWo = Array.numericZeros(List.of(numHeads * d_k, d_model));
   }
 

@@ -1,5 +1,5 @@
 // code by jph
-package ch.alpine.subnet.lay;
+package ch.alpine.subnet.lay.red;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -7,7 +7,6 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import ch.alpine.subnet.lay.red.ExtractLayer;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.ArrayQ;

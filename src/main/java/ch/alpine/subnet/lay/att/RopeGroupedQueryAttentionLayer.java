@@ -6,10 +6,9 @@ import java.util.List;
 import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
-import ch.alpine.subnet.lay.NetLayer;
+import ch.alpine.subnet.lay.TrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -42,11 +41,11 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   record StepCache(Tensor x, List<KvCache> kvs, List<QueryHeadCache> qHeads, Tensor concat) {
   }
 
-  public static RopeGroupedQueryAttentionLayer of(int d_model, int numQueryHeads, int numKvHeads, int d_head, boolean causal) {
+  public static TrainableNetLayer of(int d_model, int numQueryHeads, int numKvHeads, int d_head, boolean causal) {
     return new RopeGroupedQueryAttentionLayer(d_model, numQueryHeads, numKvHeads, d_head, causal, 10000.0);
   }
 
-  public static RopeGroupedQueryAttentionLayer of(int d_model, int numQueryHeads, int numKvHeads, int d_head, boolean causal, double base) {
+  public static TrainableNetLayer of(int d_model, int numQueryHeads, int numKvHeads, int d_head, boolean causal, double base) {
     return new RopeGroupedQueryAttentionLayer(d_model, numQueryHeads, numKvHeads, d_head, causal, base);
   }
 
@@ -171,6 +170,7 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
       qHeadCaches.add(new QueryHeadCache(q, qRot, p, pv));
       pvs.add(pv);
     }
+    // TODO simplify
     return new StepCache(x, kvCaches, qHeadCaches, concatHeads(pvs));
   }
 
@@ -246,11 +246,6 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   }
 
   @Override
-  public Stream<NetLayer> nested() {
-    return Stream.empty();
-  }
-
-  @Override
   public void initialize(RandomGenerator randomGenerator) {
     Scalar sigma = Sqrt.FUNCTION.apply(RealScalar.of(2.0 / d_model));
     Distribution distribution = NormalDistribution.of(sigma.zero(), sigma);
@@ -290,6 +285,6 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise("RopeGroupedQueryAttention", d_model, numQueryHeads, numKvHeads, d_head, causal, netRegularization);
+    return MathematicaFormat.concise("GroupedQueryAttention", d_model, numQueryHeads, numKvHeads, d_head, causal, netRegularization);
   }
 }

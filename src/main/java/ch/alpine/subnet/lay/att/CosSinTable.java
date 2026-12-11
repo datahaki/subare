@@ -11,7 +11,7 @@ import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.lie.rot.AngleVector;
 import ch.alpine.tensor.sca.pow.Power;
 
-public record CosSinTable(int d_k, double base) implements Function<Integer, Tensor>, Serializable {
+record CosSinTable(int d_k, double base) implements Function<Integer, Tensor>, Serializable {
   @Override
   public Tensor apply(Integer tLen) {
     int half = d_k / 2;

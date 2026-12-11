@@ -1,8 +1,10 @@
+// code by jph
 package ch.alpine.subnet.lay.att;
 
 import java.util.Random;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import ch.alpine.subnet.lay.NetLayers;
 import ch.alpine.subnet.lay.TrainableNetLayer;
@@ -12,14 +14,15 @@ import ch.alpine.tensor.mat.Tolerance;
 import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
 
-class RopeSelfAttentionLayerTest {
-  @Test
-  void test() {
-    TrainableNetLayer l1 = SelfAttentionLayer.of(7, 20, false, false);
-    TrainableNetLayer l2 = DeprSelfAttentionLayer.of(7, 20, false);
+class MultiHeadSelfAttentionLayerTest {
+  @ParameterizedTest
+  @ValueSource(booleans = { false, true })
+  void testInSync(boolean causal) {
+    TrainableNetLayer l1 = MultiHeadSelfAttentionLayer.of(9, 2, 8, causal, false);
+    TrainableNetLayer l2 = DeprMultiHeadSelfAttentionLayer.of(9, 2, 8, causal);
     NetLayers.initialize(l1, new Random(42));
     NetLayers.initialize(l2, new Random(42));
-    Tensor x = RandomVariate.of(NormalDistribution.standard(), 9, 7);
+    Tensor x = RandomVariate.of(NormalDistribution.standard(), 11, 9);
     Tensor y1 = l1.forward(x);
     Tensor y2 = l2.forward(x);
     Tolerance.CHOP.requireClose(y1, y2);

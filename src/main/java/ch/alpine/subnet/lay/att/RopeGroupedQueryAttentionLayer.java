@@ -279,7 +279,7 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   @Override
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
     Tensor W = parameters();
-    Tensor dW = delta.add(netRegularization.sneakDecay(decayInLoss, W));
+    Tensor dW = netRegularization.addSneakDecay(delta, decayInLoss, W);
     W = W.add(dW.multiply(eta.negate()));
     // ---
     Wq = W.ref(0);

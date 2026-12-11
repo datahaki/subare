@@ -9,7 +9,7 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 import ch.alpine.subnet.lay.NetLayers;
-import ch.alpine.subnet.lay.att.SelfAttentionLayer.StepCache;
+import ch.alpine.subnet.lay.att.DeprSelfAttentionLayer.StepCache;
 import ch.alpine.subnet.los.SquaredErrorLoss;
 import ch.alpine.subnet.mod.NetModel;
 import ch.alpine.subnet.opt.NetOptimizers;
@@ -27,7 +27,7 @@ class SelfAttentionLayerTest {
   @Test
   void test() {
     Random random = new Random(42);
-    SelfAttentionLayer selfAttentionLayer = new SelfAttentionLayer(2, 2, false);
+    DeprSelfAttentionLayer selfAttentionLayer = new DeprSelfAttentionLayer(2, 2, false);
     NetLayers.initialize(selfAttentionLayer, random);
     final Tensor x = Tensors.fromString("{{1,0},{0,1},{1,1}}");
     final Tensor y = Tensors.fromString("{{0,1},{1,0},{1,1}}");
@@ -65,7 +65,7 @@ class SelfAttentionLayerTest {
 
   @Test
   void testDims() {
-    SelfAttentionLayer selfAttentionLayer = new SelfAttentionLayer(8, 10, false);
+    DeprSelfAttentionLayer selfAttentionLayer = new DeprSelfAttentionLayer(8, 10, false);
     NetLayers.initialize(selfAttentionLayer);
     Tensor x = RandomVariate.of(NormalDistribution.standard(), 20, 8);
     Tensor y = selfAttentionLayer.forward(x);

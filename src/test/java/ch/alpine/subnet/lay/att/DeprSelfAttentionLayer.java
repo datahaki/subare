@@ -15,7 +15,7 @@ import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Transpose;
-import ch.alpine.tensor.ext.Cache;
+import ch.alpine.tensor.ext.PackageTestAccess;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.mat.MatrixDotTranspose;
 import ch.alpine.tensor.nrm.SoftmaxVector;
@@ -24,26 +24,21 @@ import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
-// TODO refactor common stuff with SALayer
-public class RopeSelfAttentionLayer extends AbstractTrainableNetLayer {
+/** Scaled dot-product self-attention layer without bias. */
+class DeprSelfAttentionLayer extends AbstractTrainableNetLayer {
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
-  private record StepCache(Tensor x, Tensor q, Tensor k, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
+  record StepCache(Tensor x, Tensor q, Tensor k, Tensor v, Tensor p, Tensor pv) {
   }
 
-  public static RopeSelfAttentionLayer of(int d_model, int d_k, boolean causal) {
-    return new RopeSelfAttentionLayer(d_model, d_k, causal, 10000.0);
-  }
-
-  public static RopeSelfAttentionLayer of(int d_model, int d_k, boolean causal, double base) {
-    return new RopeSelfAttentionLayer(d_model, d_k, causal, base);
+  public static DeprSelfAttentionLayer of(int d_model, int d_k, boolean causal) {
+    return new DeprSelfAttentionLayer(d_model, d_k, causal);
   }
 
   private final int d_model;
   private final int d_k;
   private final boolean causal;
   private final Scalar scale;
-  private final Cache<Integer, Tensor> cosSinCache;
   private Tensor Wq;
   private Tensor Wk;
   private Tensor Wv;
@@ -52,89 +47,58 @@ public class RopeSelfAttentionLayer extends AbstractTrainableNetLayer {
   private transient Tensor gWk;
   private transient Tensor gWv;
 
-  protected RopeSelfAttentionLayer(int d_model, int d_k, boolean causal, double base) {
-    if (d_k % 2 != 0)
-      throw new IllegalArgumentException("d_k must be even for RoPE: " + d_k);
+  protected DeprSelfAttentionLayer(int d_model, int d_k, boolean causal) {
     this.d_model = d_model;
     this.d_k = d_k;
     this.causal = causal;
     this.scale = Sqrt.FUNCTION.apply(DoubleScalar.of(d_k)).reciprocal();
-    this.cosSinCache = Cache.of(new CosSinTable(d_k, base), 64);
     List<Integer> dims = List.of(d_model, d_k);
     Wq = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
     Wk = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
     Wv = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
   }
 
-  private Tensor applyRope(Tensor qk, Tensor cosSin, boolean transpose) {
-    int tLen = qk.length();
-    int half = d_k / 2;
-    Tensor out = Tensors.reserve(tLen);
-    for (int pos = 0; pos < tLen; ++pos) {
-      Tensor vec = qk.ref(pos);
-      Tensor csRow = cosSin.ref(pos);
-      Tensor rot = Tensors.reserve(d_k);
-      for (int m = 0; m < half; ++m) {
-        Scalar a = vec.Get(2 * m);
-        Scalar b = vec.Get(2 * m + 1);
-        Scalar c = csRow.Get(m, 0);
-        Scalar s = csRow.Get(m, 1);
-        if (!transpose) {
-          rot.append(a.multiply(c).subtract(b.multiply(s)));
-          rot.append(a.multiply(s).add(b.multiply(c)));
-        } else {
-          rot.append(a.multiply(c).add(b.multiply(s)));
-          rot.append(b.multiply(c).subtract(a.multiply(s)));
-        }
-      }
-      out.append(rot);
-    }
-    return out;
-  }
-
-  private StepCache attendSingle(Tensor x) {
+  @PackageTestAccess
+  StepCache attendSingle(Tensor x) {
     int tLen = x.length();
-    Tensor cosSin = cosSinCache.apply(tLen);
     Tensor q = x.dot(Wq);
     Tensor k = x.dot(Wk);
     Tensor v = x.dot(Wv);
-    Tensor qRot = applyRope(q, cosSin, false);
-    Tensor kRot = applyRope(k, cosSin, false);
-    Tensor scores = MatrixDotTranspose.of(qRot, kRot).multiply(scale);
+    Tensor scores = MatrixDotTranspose.of(q, k).multiply(scale);
     if (causal)
-      for (int i = 0; i < tLen; ++i)
-        for (int j = i + 1; j < tLen; ++j)
+      for (int i = 0; i < tLen; i++)
+        for (int j = i + 1; j < tLen; j++)
           scores.set(NEG_INF, i, j);
     Tensor p = TensorMap.of(SoftmaxVector::of, scores);
-    return new StepCache(x, q, k, qRot, kRot, v, p, p.dot(v));
+    return new StepCache(x, q, k, v, p, p.dot(v));
   }
 
   private Tensor backSingle(Tensor gradOutput, StepCache cache) {
     int tLen = cache.x().length();
-    Tensor cosSin = cosSinCache.apply(tLen);
     Tensor dP = MatrixDotTranspose.of(gradOutput, cache.v());
     Tensor dV = Transpose.of(cache.p()).dot(gradOutput);
     Tensor dS = Array.numericZeros(tLen, tLen);
-    for (int i = 0; i < tLen; ++i) {
+    for (int i = 0; i < tLen; i++) {
       Tensor pRow = cache.p().ref(i);
       Tensor dpRow = dP.ref(i);
       Scalar dotPdp = (Scalar) pRow.dot(dpRow);
-      for (int j = 0; j < tLen; ++j)
-        if (!causal || j <= i)
-          dS.set(pRow.Get(j).multiply(dpRow.Get(j).subtract(dotPdp)), i, j);
+      for (int j = 0; j < tLen; j++)
+        if (!causal || j <= i) {
+          Scalar diff = dpRow.Get(j).subtract(dotPdp);
+          dS.set(pRow.Get(j).multiply(diff), i, j);
+        }
     }
     Tensor scaledDs = dS.multiply(scale);
-    Tensor dQRot = scaledDs.dot(cache.kRot());
-    Tensor dKRot = Transpose.of(scaledDs).dot(cache.qRot());
-    Tensor dQ = applyRope(dQRot, cosSin, true);
-    Tensor dK = applyRope(dKRot, cosSin, true);
+    Tensor dQ = scaledDs.dot(cache.k());
+    Tensor dK = Transpose.of(scaledDs).dot(cache.q());
     Tensor xT = Transpose.of(cache.x());
     gWq = gWq.add(xT.dot(dQ));
     gWk = gWk.add(xT.dot(dK));
     gWv = gWv.add(xT.dot(dV));
-    return MatrixDotTranspose.of(dQ, Wq) //
-        .add(MatrixDotTranspose.of(dK, Wk)) //
-        .add(MatrixDotTranspose.of(dV, Wv));
+    Tensor dQTWq = MatrixDotTranspose.of(dQ, Wq);
+    Tensor dKTWk = MatrixDotTranspose.of(dK, Wk);
+    Tensor dVTWv = MatrixDotTranspose.of(dV, Wv);
+    return dQTWq.add(dKTWk).add(dVTWv);
   }
 
   private void resetGradients() {
@@ -144,32 +108,32 @@ public class RopeSelfAttentionLayer extends AbstractTrainableNetLayer {
     gWv = Array.numericZeros(dims);
   }
 
-  @Override
+  @Override // from NetLayer
   public Tensor forward(Tensor x) {
     StepCache stepCache = attendSingle(x);
     caches = List.of(stepCache);
     return stepCache.pv;
   }
 
-  @Override
+  @Override // from NetLayer
   public Tensor forwardBatch(Tensor X) {
     caches = X.stream().map(this::attendSingle).toList();
     return Tensor.of(caches.stream().map(StepCache::pv), caches.size());
   }
 
-  @Override
+  @Override // from NetLayer
   public Tensor back(Tensor gradOutput) {
     resetGradients();
     return backSingle(gradOutput, caches.get(0));
   }
 
-  @Override
+  @Override // from NetLayer
   public Tensor backBatch(Tensor gradOutput) {
     resetGradients();
     return TensorZip.of(this::backSingle, gradOutput, caches);
   }
 
-  @Override
+  @Override // from TrainableNetLayer
   public void initialize(RandomGenerator randomGenerator) {
     Scalar sigma = Sqrt.FUNCTION.apply(RealScalar.of(2.0 / d_model));
     Distribution distribution = NormalDistribution.of(sigma.zero(), sigma);
@@ -179,12 +143,12 @@ public class RopeSelfAttentionLayer extends AbstractTrainableNetLayer {
     Wv = RandomVariate.of(distribution, randomGenerator, dims);
   }
 
-  @Override
+  @Override // from TrainableNetLayer
   public Tensor parameters() {
     return Tensors.byRef(Wq, Wk, Wv);
   }
 
-  @Override
+  @Override // from NetOptimizable
   public Tensor gradient(boolean decayInLoss) {
     Tensor regGrad = netRegularization.gradient(decayInLoss, parameters());
     return Tensors.byRef( //
@@ -193,7 +157,7 @@ public class RopeSelfAttentionLayer extends AbstractTrainableNetLayer {
         gWv.add(regGrad.ref(2)));
   }
 
-  @Override
+  @Override // from NetOptimizable
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
     Tensor W = parameters();
     Tensor dW = netRegularization.addSneakDecay(delta, decayInLoss, W);
@@ -206,6 +170,6 @@ public class RopeSelfAttentionLayer extends AbstractTrainableNetLayer {
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise("RopeSelfAttention", d_model, d_k, causal, netRegularization);
+    return MathematicaFormat.concise("SelfAttentionLayer", d_model, d_k, causal, netRegularization);
   }
 }

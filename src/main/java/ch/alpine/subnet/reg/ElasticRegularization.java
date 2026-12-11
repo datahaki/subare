@@ -29,4 +29,9 @@ class ElasticRegularization implements NetRegularization, Serializable {
   public Tensor sneakDecay(boolean decayInLoss, Tensor weights) {
     return l1Regularization.sneakDecay(decayInLoss, weights).add(l2Regularization.sneakDecay(decayInLoss, weights));
   }
+
+  @Override
+  public Tensor addSneakDecay(Tensor delta, boolean decayInLoss, Tensor weights) {
+    return delta.add(sneakDecay(decayInLoss, weights));
+  }
 }

@@ -195,11 +195,13 @@ public class RopeSelfAttentionLayer extends AbstractTrainableNetLayer {
 
   @Override
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
-    Tensor dW = delta.add(netRegularization.sneakDecay(decayInLoss, parameters()));
-    Scalar eta_negate = eta.negate();
-    Wq = Wq.add(dW.ref(0).multiply(eta_negate));
-    Wk = Wk.add(dW.ref(1).multiply(eta_negate));
-    Wv = Wv.add(dW.ref(2).multiply(eta_negate));
+    Tensor W = parameters();
+    Tensor dW = netRegularization.addSneakDecay(delta, decayInLoss, W);
+    W = W.add(dW.multiply(eta.negate()));
+    // ---
+    Wq = W.ref(0);
+    Wk = W.ref(1);
+    Wv = W.ref(2);
   }
 
   @Override

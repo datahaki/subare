@@ -36,6 +36,11 @@ record L1Regularization(Scalar lambda) implements NetRegularization, Serializabl
   }
 
   @Override
+  public Tensor addSneakDecay(Tensor delta, boolean decayInLoss, Tensor weights) {
+    return delta;
+  }
+
+  @Override
   public String toString() {
     return MathematicaFormat.concise("L1", lambda);
   }

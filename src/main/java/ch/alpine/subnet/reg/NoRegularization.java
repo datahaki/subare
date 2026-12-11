@@ -24,6 +24,11 @@ public enum NoRegularization implements NetRegularization {
   }
 
   @Override
+  public Tensor addSneakDecay(Tensor delta, boolean decayInLoss, Tensor weights) {
+    return delta;
+  }
+
+  @Override
   public String toString() {
     return "NoReg";
   }

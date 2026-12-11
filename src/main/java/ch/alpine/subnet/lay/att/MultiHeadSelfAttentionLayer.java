@@ -199,12 +199,14 @@ public class MultiHeadSelfAttentionLayer extends AbstractTrainableNetLayer {
 
   @Override
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
-    Scalar etaNegate = eta.negate();
-    Tensor regSneak = netRegularization.sneakDecay(decayInLoss, parameters());
-    Wq = Wq.add(delta.ref(0).add(regSneak.ref(0)).multiply(etaNegate));
-    Wk = Wk.add(delta.ref(1).add(regSneak.ref(1)).multiply(etaNegate));
-    Wv = Wv.add(delta.ref(2).add(regSneak.ref(2)).multiply(etaNegate));
-    Wo = Wo.add(delta.ref(3).add(regSneak.ref(3)).multiply(etaNegate));
+    Tensor W = parameters();
+    Tensor dW = delta.add(netRegularization.sneakDecay(decayInLoss, W));
+    W = W.add(dW.multiply(eta.negate()));
+    // ---
+    Wq = W.ref(0);
+    Wk = W.ref(1);
+    Wv = W.ref(2);
+    Wo = W.ref(3);
   }
 
   @Override

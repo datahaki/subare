@@ -2,14 +2,11 @@
 // adapted by jph
 package ch.alpine.subnet.lay.cnv;
 
-import java.io.Serializable;
 import java.util.List;
 import java.util.function.IntFunction;
 import java.util.random.RandomGenerator;
 
-import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.NetRegularization;
-import ch.alpine.subnet.reg.NetRegularizations;
+import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.Scalar;
@@ -34,7 +31,7 @@ import ch.alpine.tensor.sca.pow.Sqrt;
  *
  * <p>inspired by
  * <a href="https://reference.wolfram.com/language/ref/ConvolutionLayer.html">ConvolutionLayer</a> */
-public class Convolution1DLayer implements TrainableNetLayer, Serializable {
+public class Convolution1DLayer extends AbstractTrainableNetLayer {
   private static final TensorBinaryOperator DOT_INNER = (a, b) -> b instanceof Scalar scalar //
       ? a.multiply(scalar)
       : a.dot(b);
@@ -63,7 +60,6 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
   Tensor W;
   // ---
   private final int kernelSize;
-  NetRegularization netRegularization = NetRegularizations.l2(0.001);
   /** Dimensions: {length [, d_in]}, or {batch_size, length [, d_in]} */
   private transient Tensor inputCache;
   /** Dimensions: {kernelSize}, or {kernelSize, d_in}, or {kernelSize, d_in, d_out} */
@@ -124,11 +120,6 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
     return TensorZip.of(this::backSingle, inputCache, gradOutput);
   }
 
-  @Override
-  public void setRegularization(NetRegularization netRegularization) {
-    this.netRegularization = netRegularization;
-  }
-
   @Override // from TrainableNetLayer
   public void initialize(RandomGenerator randomGenerator) {
     int fanIn = dimsW.stream().limit(2).reduce(Math::multiplyExact).orElseThrow();
@@ -149,15 +140,15 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
 
   @Override // from NetOptimizable
   public Tensor gradient(boolean decayInLoss) {
-    Tensor regGrad = netRegularization.gradient(decayInLoss, parameters());
+    // do not use parameters() here dues to bias
+    Tensor regGrad = netRegularization.gradient(decayInLoss, W);
     return gW.add(regGrad);
   }
 
   @Override // from NetOptimizable
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
-    Scalar eta_negate = eta.negate();
     Tensor dW = delta.add(netRegularization.sneakDecay(decayInLoss, W));
-    W = W.add(dW.multiply(eta_negate));
+    W = W.add(dW.multiply(eta.negate()));
   }
 
   @Override

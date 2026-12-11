@@ -143,18 +143,15 @@ public class SwiGLULayer extends AbstractTrainableNetLayer {
         gW_out.add(regGrad.ref(2)));
   }
 
-  private Tensor applyWeightStep(Tensor weight, Tensor deltaSlice, Scalar etaNegate, boolean decayInLoss) {
-    Tensor dw = deltaSlice.add(netRegularization.sneakDecay(decayInLoss, weight));
-    return weight.add(dw.multiply(etaNegate));
-  }
-
   @Override // from ParametricLayer
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
-    Tensor[] deltas = delta.stream().toArray(Tensor[]::new);
-    Scalar etaNegate = eta.negate();
-    W_gate = applyWeightStep(W_gate, deltas[0], etaNegate, decayInLoss);
-    W_val = applyWeightStep(W_val, deltas[1], etaNegate, decayInLoss);
-    W_out = applyWeightStep(W_out, deltas[2], etaNegate, decayInLoss);
+    Tensor W = parameters();
+    Tensor dW = delta.add(netRegularization.sneakDecay(decayInLoss, W));
+    W = W.add(dW.multiply(eta.negate()));
+    // ---
+    W_gate = W.ref(0);
+    W_val = W.ref(1);
+    W_out = W.ref(2);
   }
 
   @Override

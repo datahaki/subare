@@ -111,8 +111,8 @@ public class FourierLayer extends AbstractTrainableNetLayer {
 
   @Override
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
-    Scalar eta_negate = eta.multiply(ETA_SCALE).negate();
     Tensor dB = delta.add(netRegularization.sneakDecay(decayInLoss, B));
+    Scalar eta_negate = eta.multiply(ETA_SCALE).negate();
     B = B.add(dB.multiply(eta_negate));
   }
 

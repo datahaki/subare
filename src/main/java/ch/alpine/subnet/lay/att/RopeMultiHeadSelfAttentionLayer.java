@@ -245,12 +245,14 @@ public class RopeMultiHeadSelfAttentionLayer extends AbstractTrainableNetLayer {
 
   @Override
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
-    Scalar etaNegate = eta.negate();
-    Tensor regSneak = netRegularization.sneakDecay(decayInLoss, parameters());
-    Wq = updateWeight(Wq, delta.ref(0), regSneak.ref(0), etaNegate);
-    Wk = updateWeight(Wk, delta.ref(1), regSneak.ref(1), etaNegate);
-    Wv = updateWeight(Wv, delta.ref(2), regSneak.ref(2), etaNegate);
-    Wo = updateWeight(Wo, delta.ref(3), regSneak.ref(3), etaNegate);
+    Tensor W = parameters();
+    Tensor dW = delta.add(netRegularization.sneakDecay(decayInLoss, W));
+    W = W.add(dW.multiply(eta.negate()));
+    // ---
+    Wq = W.ref(0);
+    Wk = W.ref(1);
+    Wv = W.ref(2);
+    Wo = W.ref(3);
   }
 
   @Override

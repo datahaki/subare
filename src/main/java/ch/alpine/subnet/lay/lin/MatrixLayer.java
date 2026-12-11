@@ -104,20 +104,14 @@ public class MatrixLayer extends AbstractTrainableNetLayer {
 
   @Override // from ParametricLayer
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
-    // several cases:
-    // if decayInLoss == true and L1Regularization is used: only 0 is added
-    // if decayInLoss == true and L2Regularization is used: only 0 is added
-    // if decayInLoss = false and L1Regularization is used: only 0 is added
-    // if decayInLoss = false and L2Regularization is used: weight decay is added
-    Scalar eta_negate = eta.negate();
     Tensor dW = delta.add(netRegularization.sneakDecay(decayInLoss, W));
-    W = W.add(dW.multiply(eta_negate));
+    W = W.add(dW.multiply(eta.negate()));
   }
-  // FIXME
-  // @Override
-  // public final Scalar reg_loss(boolean weightDecay) {
-  // return netRegularization.penalty(weightDecay, W);
-  // }
+
+  @Override
+  public final Scalar reg_loss(boolean weightDecay) {
+    return netRegularization.penalty(weightDecay, W);
+  }
 
   @Override
   public String toString() {

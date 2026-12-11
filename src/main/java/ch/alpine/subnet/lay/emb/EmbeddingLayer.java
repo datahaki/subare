@@ -106,8 +106,8 @@ public class EmbeddingLayer extends AbstractTrainableNetLayer {
 
   @Override
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
-    Scalar eta_negate = eta.negate();
     Tensor dW = delta.add(netRegularization.sneakDecay(decayInLoss, W));
+    Scalar eta_negate = eta.negate();
     W = W.add(dW.multiply(eta_negate));
   }
 

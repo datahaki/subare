@@ -273,10 +273,10 @@ public class GroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
     Scalar etaNegate = eta.negate();
     Tensor regSneak = netRegularization.sneakDecay(decayInLoss, parameters());
-    Wq = Wq.add(delta.get(0).add(regSneak.get(0)).multiply(etaNegate));
-    Wk = Wk.add(delta.get(1).add(regSneak.get(1)).multiply(etaNegate));
-    Wv = Wv.add(delta.get(2).add(regSneak.get(2)).multiply(etaNegate));
-    Wo = Wo.add(delta.get(3).add(regSneak.get(3)).multiply(etaNegate));
+    Wq = Wq.add(delta.ref(0).add(regSneak.ref(0)).multiply(etaNegate));
+    Wk = Wk.add(delta.ref(1).add(regSneak.ref(1)).multiply(etaNegate));
+    Wv = Wv.add(delta.ref(2).add(regSneak.ref(2)).multiply(etaNegate));
+    Wo = Wo.add(delta.ref(3).add(regSneak.ref(3)).multiply(etaNegate));
   }
 
   @Override

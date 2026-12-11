@@ -1,3 +1,4 @@
+// code by jph
 package ch.alpine.subnet.lay;
 
 import java.io.Serializable;
@@ -16,7 +17,10 @@ public abstract class AbstractTrainableNetLayer implements TrainableNetLayer, Se
   }
 
   @Override // from TrainableNetLayer
-  public final Scalar reg_loss(boolean weightDecay) {
+  public Scalar reg_loss(boolean weightDecay) {
+    /** Careful:
+     * this implementation is usually only when parameters()
+     * does not contain bias */
     return netRegularization.penalty(weightDecay, parameters());
   }
 }

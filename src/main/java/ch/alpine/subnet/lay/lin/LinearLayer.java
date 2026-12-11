@@ -72,9 +72,9 @@ public class LinearLayer extends MatrixLayer {
 
   @Override // from ParametricLayer
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
-    Tensor[] deltas = delta.stream().toArray(Tensor[]::new);
-    super.step(decayInLoss, deltas[0], eta);
-    b = b.add(deltas[1].multiply(eta.negate()));
+    super.step(decayInLoss, delta.ref(0), eta);
+    Tensor db = delta.ref(1);
+    b = b.add(db.multiply(eta.negate()));
   }
 
   @Override

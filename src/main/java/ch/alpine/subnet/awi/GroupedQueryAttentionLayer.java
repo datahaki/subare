@@ -1,14 +1,11 @@
 // code by gemini
 package ch.alpine.subnet.awi;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
-import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.NetRegularization;
-import ch.alpine.subnet.reg.NetRegularizations;
+import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -30,7 +27,7 @@ import ch.alpine.tensor.sca.exp.Exp;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 /** Grouped-query self-attention layer without bias. */
-public class GroupedQueryAttentionLayer implements TrainableNetLayer, Serializable {
+public class GroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
   private record KvCache(Tensor k, Tensor v) {
@@ -65,7 +62,6 @@ public class GroupedQueryAttentionLayer implements TrainableNetLayer, Serializab
   Tensor Wv;
   @PackageTestAccess
   Tensor Wo;
-  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   private transient List<StepCache> caches;
   transient Tensor outputCache;
   private transient Tensor gWq;
@@ -260,22 +256,17 @@ public class GroupedQueryAttentionLayer implements TrainableNetLayer, Serializab
 
   @Override // from TrainableNetLayer
   public Tensor parameters() {
-    return Tensors.of(Wq, Wk, Wv, Wo);
-  }
-
-  @Override // from TrainableNetLayer
-  public final Scalar reg_loss(boolean weightDecay) {
-    return netRegularization.penalty(weightDecay, parameters());
+    return Tensors.byRef(Wq, Wk, Wv, Wo);
   }
 
   @Override // from NetOptimizable
   public Tensor gradient(boolean decayInLoss) {
     Tensor regGrad = netRegularization.gradient(decayInLoss, parameters());
     return Tensors.of( //
-        gWq.add(regGrad.get(0)), //
-        gWk.add(regGrad.get(1)), //
-        gWv.add(regGrad.get(2)), //
-        gWo.add(regGrad.get(3)));
+        gWq.add(regGrad.ref(0)), //
+        gWk.add(regGrad.ref(1)), //
+        gWv.add(regGrad.ref(2)), //
+        gWo.add(regGrad.ref(3)));
   }
 
   @Override // from NetOptimizable

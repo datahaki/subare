@@ -1,21 +1,17 @@
 // code by gemini
 package ch.alpine.subnet.lay.lin;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
-import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.NetRegularization;
-import ch.alpine.subnet.reg.NetRegularizations;
+import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Parallelize;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.TensorZip;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.Unprotect;
 import ch.alpine.tensor.alg.Array;
@@ -42,10 +38,14 @@ import ch.alpine.tensor.sca.tri.Tanh;
  * - r_t = sigmoid(x_t * W_r + h_{t-1} * U_r)
  * - h~_t = tanh(x_t * W_h + (r_t * h_{t-1}) * U_h)
  * - h_t = (1 - z_t) * h_{t-1} + z_t * h~_t */
-public class GRULayer implements TrainableNetLayer, Serializable {
+public class GRULayer extends AbstractTrainableNetLayer {
   private record ParamSet(Tensor wz, Tensor wr, Tensor wh, Tensor uz, Tensor ur, Tensor uh) {
     List<Tensor> asList() {
       return List.of(wz, wr, wh, uz, ur, uh);
+    }
+
+    Tensor asTensor() {
+      return Tensor.wrap(asList());
     }
   }
 
@@ -74,8 +74,6 @@ public class GRULayer implements TrainableNetLayer, Serializable {
   Tensor U_r;
   @PackageTestAccess
   Tensor U_h;
-  // ---
-  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   // ---
   private transient List<StepCache> caches;
   private transient ParamSet grads;
@@ -247,41 +245,27 @@ public class GRULayer implements TrainableNetLayer, Serializable {
 
   @Override
   public Tensor parameters() {
-    return Tensor.wrap(currentWeights().asList());
+    return currentWeights().asTensor();
   }
 
   @Override
   public Tensor gradient(boolean decayInLoss) {
-    return TensorZip.of((g, w) -> g.add(netRegularization.gradient(decayInLoss, w)), //
-        grads.asList(), //
-        currentWeights().asList());
-  }
-
-  private Tensor applyWeightStep(Tensor weight, Tensor deltaSlice, Scalar etaNegate, boolean decayInLoss) {
-    Tensor dw = deltaSlice.add(netRegularization.sneakDecay(decayInLoss, weight));
-    return weight.add(dw.multiply(etaNegate));
+    Tensor regGrad = netRegularization.gradient(decayInLoss, parameters());
+    return grads.asTensor().add(regGrad);
   }
 
   @Override
   public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
-    Tensor[] deltas = delta.stream().toArray(Tensor[]::new);
-    List<Tensor> wList = currentWeights().asList();
-    Scalar etaNegate = eta.negate();
+    Tensor weight = currentWeights().asTensor();
+    Tensor dw = delta.add(netRegularization.sneakDecay(decayInLoss, weight));
+    Tensor result = weight.add(dw.multiply(eta.negate()));
     setWeights(new ParamSet( //
-        applyWeightStep(wList.get(0), deltas[0], etaNegate, decayInLoss), //
-        applyWeightStep(wList.get(1), deltas[1], etaNegate, decayInLoss), //
-        applyWeightStep(wList.get(2), deltas[2], etaNegate, decayInLoss), //
-        applyWeightStep(wList.get(3), deltas[3], etaNegate, decayInLoss), //
-        applyWeightStep(wList.get(4), deltas[4], etaNegate, decayInLoss), //
-        applyWeightStep(wList.get(5), deltas[5], etaNegate, decayInLoss)));
-  }
-
-  @Override
-  public final Scalar reg_loss(boolean weightDecay) {
-    return currentWeights().asList().stream() //
-        .map(w -> netRegularization.penalty(weightDecay, w)) //
-        .reduce(Scalar::add) //
-        .orElseThrow();
+        result.ref(0), //
+        result.ref(1), //
+        result.ref(2), //
+        result.ref(3), //
+        result.ref(4), //
+        result.ref(5)));
   }
 
   @Override

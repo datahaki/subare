@@ -80,7 +80,7 @@ class SwiGLULayerBatchJetTest {
   void testBatchBackAndGradientTrueWithJetScalar() {
     RandomGenerator rng = RandomGeneratorFactory.of("L64X256MixRandom").create(7L);
     SwiGLULayer layer = new SwiGLULayer(D_IN, D_HIDDEN, D_OUT);
-    layer.netRegularization = NoRegularization.INSTANCE;
+    layer.setRegularization(NoRegularization.INSTANCE);
     layer.initialize(rng);
     Tensor xBatch = Tensors.matrixDouble(new double[][] { { 0.5, -0.3 }, { 0.0, 0.8 } });
     Tensor upstreamBatch = Tensors.matrixDouble(new double[][] { { 1.0, -0.5, 0.2 }, { -0.4, 0.7, -1.1 } });

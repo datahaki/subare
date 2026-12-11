@@ -1,12 +1,9 @@
 // code by gemini
 package ch.alpine.subnet.lay.emb;
 
-import java.io.Serializable;
 import java.util.random.RandomGenerator;
 
-import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.NetRegularization;
-import ch.alpine.subnet.reg.NoRegularization;
+import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Parallelize;
 import ch.alpine.tensor.RealScalar;
@@ -34,11 +31,10 @@ import ch.alpine.tensor.sca.tri.Cos;
 import ch.alpine.tensor.sca.tri.Sin;
 
 /** useful for instance when approximating an image */
-public class FourierLayer implements TrainableNetLayer, Serializable {
+public class FourierLayer extends AbstractTrainableNetLayer {
   /** reduction factor of learning rate */
   private static final Scalar ETA_SCALE = RealScalar.of(0.07);
   // ---
-  public NetRegularization netRegularization = NoRegularization.INSTANCE;
   private final Scalar sigma;
   /** Dimensions: d_in x numFreq */
   @PackageTestAccess
@@ -109,7 +105,8 @@ public class FourierLayer implements TrainableNetLayer, Serializable {
 
   @Override
   public Tensor gradient(boolean decayInLoss) {
-    return gB.add(netRegularization.gradient(decayInLoss, B));
+    Tensor regGrad = netRegularization.gradient(decayInLoss, parameters());
+    return gB.add(regGrad);
   }
 
   @Override
@@ -117,11 +114,6 @@ public class FourierLayer implements TrainableNetLayer, Serializable {
     Scalar eta_negate = eta.multiply(ETA_SCALE).negate();
     Tensor dB = delta.add(netRegularization.sneakDecay(decayInLoss, B));
     B = B.add(dB.multiply(eta_negate));
-  }
-
-  @Override
-  public final Scalar reg_loss(boolean weightDecay) {
-    return netRegularization.penalty(weightDecay, B);
   }
 
   @Override

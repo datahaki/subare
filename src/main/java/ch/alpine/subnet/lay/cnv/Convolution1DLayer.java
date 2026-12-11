@@ -62,8 +62,8 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
   @PackageTestAccess
   Tensor W;
   // ---
-  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   private final int kernelSize;
+  NetRegularization netRegularization = NetRegularizations.l2(0.001);
   /** Dimensions: {length [, d_in]}, or {batch_size, length [, d_in]} */
   private transient Tensor inputCache;
   /** Dimensions: {kernelSize}, or {kernelSize, d_in}, or {kernelSize, d_in, d_out} */
@@ -124,6 +124,11 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
     return TensorZip.of(this::backSingle, inputCache, gradOutput);
   }
 
+  @Override
+  public void setRegularization(NetRegularization netRegularization) {
+    this.netRegularization = netRegularization;
+  }
+
   @Override // from TrainableNetLayer
   public void initialize(RandomGenerator randomGenerator) {
     int fanIn = dimsW.stream().limit(2).reduce(Math::multiplyExact).orElseThrow();
@@ -144,7 +149,8 @@ public class Convolution1DLayer implements TrainableNetLayer, Serializable {
 
   @Override // from NetOptimizable
   public Tensor gradient(boolean decayInLoss) {
-    return gW.add(netRegularization.gradient(decayInLoss, W));
+    Tensor regGrad = netRegularization.gradient(decayInLoss, parameters());
+    return gW.add(regGrad);
   }
 
   @Override // from NetOptimizable

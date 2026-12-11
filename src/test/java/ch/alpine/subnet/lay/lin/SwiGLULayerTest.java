@@ -123,7 +123,7 @@ class SwiGLULayerTest {
     RandomGenerator rng = RandomGeneratorFactory.of("L64X256MixRandom").create(42L);
     int dIn = 4, dHidden = 6, dOut = 3;
     SwiGLULayer layer = newInitializedLayer(rng, dIn, dHidden, dOut);
-    layer.netRegularization = NoRegularization.INSTANCE;
+    layer.setRegularization(NoRegularization.INSTANCE);
     Distribution dist = NormalDistribution.of(0.0, 0.5);
     Tensor x = RandomVariate.of(dist, rng, dIn);
     Tensor gradOut = RandomVariate.of(dist, rng, dOut);
@@ -169,7 +169,7 @@ class SwiGLULayerTest {
     RandomGenerator rng = RandomGeneratorFactory.of("L64X256MixRandom").create(123L);
     int batchSize = 5, dIn = 4, dHidden = 6, dOut = 3;
     SwiGLULayer layer = newInitializedLayer(rng, dIn, dHidden, dOut);
-    layer.netRegularization = NoRegularization.INSTANCE;
+    layer.setRegularization(NoRegularization.INSTANCE);
     Distribution dist = NormalDistribution.of(0.0, 0.5);
     Tensor X = RandomVariate.of(dist, rng, batchSize, dIn);
     Tensor gradOutBatch = RandomVariate.of(dist, rng, batchSize, dOut);
@@ -239,7 +239,7 @@ class SwiGLULayerTest {
     RandomGenerator rng = RandomGeneratorFactory.of("L64X256MixRandom").create(99L);
     int batchSize = 5, dIn = 4, dHidden = 6, dOut = 3;
     SwiGLULayer layer = new SwiGLULayer(dIn, dHidden, dOut);
-    layer.netRegularization = NoRegularization.INSTANCE;
+    layer.setRegularization(NoRegularization.INSTANCE);
     layer.initialize(rng);
     Distribution dist = NormalDistribution.of(0.0, 0.5);
     Tensor X = RandomVariate.of(dist, rng, batchSize, dIn);

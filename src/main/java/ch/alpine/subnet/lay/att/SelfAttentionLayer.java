@@ -1,13 +1,10 @@
 // code by gemini
 package ch.alpine.subnet.lay.att;
 
-import java.io.Serializable;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
-import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.NetRegularization;
-import ch.alpine.subnet.reg.NetRegularizations;
+import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -28,7 +25,7 @@ import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 /** Scaled dot-product self-attention layer without bias. */
-public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
+public class SelfAttentionLayer extends AbstractTrainableNetLayer {
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
   record StepCache(Tensor x, Tensor q, Tensor k, Tensor v, Tensor p, Tensor pv) {
@@ -42,7 +39,6 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
   private final int d_k;
   private final boolean causal;
   private final Scalar scale;
-  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   private Tensor Wq;
   private Tensor Wk;
   private Tensor Wv;
@@ -150,11 +146,6 @@ public class SelfAttentionLayer implements TrainableNetLayer, Serializable {
   @Override // from TrainableNetLayer
   public Tensor parameters() {
     return Tensors.byRef(Wq, Wk, Wv);
-  }
-
-  @Override // from TrainableNetLayer
-  public final Scalar reg_loss(boolean weightDecay) {
-    return netRegularization.penalty(weightDecay, parameters());
   }
 
   @Override // from NetOptimizable

@@ -1,14 +1,11 @@
 // code by jph
 package ch.alpine.subnet.lay.emb;
 
-import java.io.Serializable;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
+import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.subnet.lay.SlicedLayer;
-import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.NetRegularization;
-import ch.alpine.subnet.reg.NetRegularizations;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
@@ -37,11 +34,10 @@ import ch.alpine.tensor.pdf.c.NormalDistribution;
  * 
  * <p>inspired by
  * <a href="https://reference.wolfram.com/language/ref/EmbeddingLayer.html">EmbeddingLayer</a> */
-public class EmbeddingLayer implements TrainableNetLayer, Serializable {
+public class EmbeddingLayer extends AbstractTrainableNetLayer {
   @PackageTestAccess
   Tensor W;
   // ---
-  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   /** Dimensions: d_in, or batch_size x d_in */
   private transient Tensor inputCache;
   /** Dimensions: d_in x d_out */
@@ -104,7 +100,8 @@ public class EmbeddingLayer implements TrainableNetLayer, Serializable {
 
   @Override
   public Tensor gradient(boolean decayInLoss) {
-    return gW.add(netRegularization.gradient(decayInLoss, W));
+    Tensor regGrad = netRegularization.gradient(decayInLoss, parameters());
+    return gW.add(regGrad);
   }
 
   @Override
@@ -112,11 +109,6 @@ public class EmbeddingLayer implements TrainableNetLayer, Serializable {
     Scalar eta_negate = eta.negate();
     Tensor dW = delta.add(netRegularization.sneakDecay(decayInLoss, W));
     W = W.add(dW.multiply(eta_negate));
-  }
-
-  @Override
-  public Scalar reg_loss(boolean weightDecay) {
-    return netRegularization.penalty(weightDecay, W);
   }
 
   @Override

@@ -6,7 +6,7 @@ import java.util.random.RandomGenerator;
 import ch.alpine.subnet.opt.NetOptimizable;
 import ch.alpine.subnet.opt.NetOptimizer;
 import ch.alpine.subnet.opt.NetOptimizers;
-import ch.alpine.tensor.RealScalar;
+import ch.alpine.subnet.reg.NetRegularization;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 
@@ -37,13 +37,13 @@ public interface TrainableNetLayer extends NetLayer, NetOptimizable {
   /** @return may also be of type Scalar */
   Tensor parameters();
 
+  void setRegularization(NetRegularization netRegularization);
+
   /** note:
    * for certain {@link NetOptimizer} the weight decay does not
    * show in the loss function
    * 
    * @return contribution to loss by weight regularization
    * @see NetOptimizers */
-  default Scalar reg_loss(boolean decayInLoss) {
-    return RealScalar.ZERO;
-  }
+  Scalar reg_loss(boolean decayInLoss);
 }

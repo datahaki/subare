@@ -1,13 +1,10 @@
 // code by gemini
 package ch.alpine.subnet.lay.att;
 
-import java.io.Serializable;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
-import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.NetRegularization;
-import ch.alpine.subnet.reg.NetRegularizations;
+import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -28,7 +25,7 @@ import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 // TODO refactor common stuff with SALayer
-public class RopeSelfAttentionLayer implements TrainableNetLayer, Serializable {
+public class RopeSelfAttentionLayer extends AbstractTrainableNetLayer {
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
   private record StepCache(Tensor x, Tensor q, Tensor k, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
@@ -47,7 +44,6 @@ public class RopeSelfAttentionLayer implements TrainableNetLayer, Serializable {
   private final boolean causal;
   private final Scalar scale;
   private final Cache<Integer, Tensor> cosSinCache;
-  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   private Tensor Wq;
   private Tensor Wk;
   private Tensor Wv;
@@ -186,11 +182,6 @@ public class RopeSelfAttentionLayer implements TrainableNetLayer, Serializable {
   @Override
   public Tensor parameters() {
     return Tensors.byRef(Wq, Wk, Wv);
-  }
-
-  @Override
-  public final Scalar reg_loss(boolean weightDecay) {
-    return netRegularization.penalty(weightDecay, parameters());
   }
 
   @Override

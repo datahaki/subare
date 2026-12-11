@@ -1,13 +1,10 @@
 // code by gemini
 package ch.alpine.subnet.lay.lin;
 
-import java.io.Serializable;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
-import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.NetRegularization;
-import ch.alpine.subnet.reg.NetRegularizations;
+import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
@@ -32,7 +29,7 @@ import ch.alpine.tensor.sca.pow.Sqrt;
 
 /** Swish-Gated Linear Unit layer without bias:
  * Y = (Swish(X * W_gate) * (X * W_val)) * W_out */
-public class SwiGLULayer implements TrainableNetLayer, Serializable {
+public class SwiGLULayer extends AbstractTrainableNetLayer {
   /** Dimensions: d_in x d_hidden */
   @PackageTestAccess
   Tensor W_gate;
@@ -42,8 +39,6 @@ public class SwiGLULayer implements TrainableNetLayer, Serializable {
   /** Dimensions: d_hidden x d_out */
   @PackageTestAccess
   Tensor W_out;
-  // ---
-  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   // ---
   private transient Tensor inputCache;
   private transient Tensor gateCache;
@@ -141,10 +136,11 @@ public class SwiGLULayer implements TrainableNetLayer, Serializable {
 
   @Override // from ParametricLayer
   public Tensor gradient(boolean decayInLoss) {
+    Tensor regGrad = netRegularization.gradient(decayInLoss, parameters());
     return Tensors.byRef( //
-        gW_gate.add(netRegularization.gradient(decayInLoss, W_gate)), //
-        gW_val.add(netRegularization.gradient(decayInLoss, W_val)), //
-        gW_out.add(netRegularization.gradient(decayInLoss, W_out)));
+        gW_gate.add(regGrad.ref(0)), //
+        gW_val.add(regGrad.ref(1)), //
+        gW_out.add(regGrad.ref(2)));
   }
 
   private Tensor applyWeightStep(Tensor weight, Tensor deltaSlice, Scalar etaNegate, boolean decayInLoss) {
@@ -159,13 +155,6 @@ public class SwiGLULayer implements TrainableNetLayer, Serializable {
     W_gate = applyWeightStep(W_gate, deltas[0], etaNegate, decayInLoss);
     W_val = applyWeightStep(W_val, deltas[1], etaNegate, decayInLoss);
     W_out = applyWeightStep(W_out, deltas[2], etaNegate, decayInLoss);
-  }
-
-  @Override
-  public final Scalar reg_loss(boolean weightDecay) {
-    return netRegularization.penalty(weightDecay, W_gate) //
-        .add(netRegularization.penalty(weightDecay, W_val)) //
-        .add(netRegularization.penalty(weightDecay, W_out));
   }
 
   @Override

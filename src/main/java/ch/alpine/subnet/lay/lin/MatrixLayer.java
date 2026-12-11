@@ -1,13 +1,10 @@
 // code by jph
 package ch.alpine.subnet.lay.lin;
 
-import java.io.Serializable;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
-import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.NetRegularization;
-import ch.alpine.subnet.reg.NetRegularizations;
+import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Parallelize;
 import ch.alpine.tensor.Rational;
@@ -32,8 +29,7 @@ import ch.alpine.tensor.sca.pow.Sqrt;
  * 
  * <p>inspired by
  * <a href="https://reference.wolfram.com/language/ref/LinearLayer.html">LinearLayer</a> */
-public class MatrixLayer implements TrainableNetLayer, Serializable {
-  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
+public class MatrixLayer extends AbstractTrainableNetLayer {
   /** Dimensions: d_in x d_out */
   @PackageTestAccess
   Tensor W;
@@ -117,11 +113,11 @@ public class MatrixLayer implements TrainableNetLayer, Serializable {
     Tensor dW = delta.add(netRegularization.sneakDecay(decayInLoss, W));
     W = W.add(dW.multiply(eta_negate));
   }
-
-  @Override
-  public final Scalar reg_loss(boolean weightDecay) {
-    return netRegularization.penalty(weightDecay, W);
-  }
+  // FIXME
+  // @Override
+  // public final Scalar reg_loss(boolean weightDecay) {
+  // return netRegularization.penalty(weightDecay, W);
+  // }
 
   @Override
   public String toString() {

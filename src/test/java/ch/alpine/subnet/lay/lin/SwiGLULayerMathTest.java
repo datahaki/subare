@@ -19,10 +19,10 @@ class SwiGLULayerMathTest {
     RandomGenerator rng = RandomGeneratorFactory.of("L64X256MixRandom").create(11L);
     int batchSize = 3;
     SwiGLULayer single = new SwiGLULayer(2, 4, 3);
-    single.netRegularization = NoRegularization.INSTANCE;
+    single.setRegularization(NoRegularization.INSTANCE);
     single.initialize(rng);
     SwiGLULayer batched = new SwiGLULayer(2, 4, 3);
-    batched.netRegularization = NoRegularization.INSTANCE;
+    batched.setRegularization(NoRegularization.INSTANCE);
     batched.W_gate = single.W_gate.copy();
     batched.W_val = single.W_val.copy();
     batched.W_out = single.W_out.copy();

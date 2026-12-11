@@ -5,6 +5,7 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
+import ch.alpine.subnet.reg.NetRegularization;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
@@ -82,6 +83,15 @@ public class RMSLayer implements TrainableNetLayer, Serializable {
   @Override
   public Tensor gradient(boolean decayInLoss) {
     return gG;
+  }
+
+  @Override
+  public void setRegularization(NetRegularization netRegularization) {
+  }
+
+  @Override
+  public Scalar reg_loss(boolean decayInLoss) {
+    return RealScalar.ZERO;
   }
 
   @Override

@@ -1,7 +1,6 @@
 // code by gemini
 package ch.alpine.subnet.lay.att;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -9,10 +8,8 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.subnet.lay.NetLayer;
-import ch.alpine.subnet.lay.TrainableNetLayer;
-import ch.alpine.subnet.reg.NetRegularization;
-import ch.alpine.subnet.reg.NetRegularizations;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -33,7 +30,7 @@ import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
-public class RopeGroupedQueryAttentionLayer implements TrainableNetLayer, Serializable {
+public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
   record KvCache(Tensor k, Tensor kRot, Tensor v) {
@@ -61,7 +58,6 @@ public class RopeGroupedQueryAttentionLayer implements TrainableNetLayer, Serial
   private final boolean causal;
   private final Scalar scale;
   private final Cache<Integer, Tensor> cosSinCache;
-  public NetRegularization netRegularization = NetRegularizations.l2(0.001);
   private Tensor Wq;
   private Tensor Wk;
   private Tensor Wv;
@@ -272,11 +268,6 @@ public class RopeGroupedQueryAttentionLayer implements TrainableNetLayer, Serial
   @Override
   public Tensor parameters() {
     return Tensors.byRef(Wq, Wk, Wv, Wo);
-  }
-
-  @Override
-  public final Scalar reg_loss(boolean weightDecay) {
-    return netRegularization.penalty(weightDecay, parameters());
   }
 
   @Override

@@ -19,7 +19,7 @@ class SwiGLULayerScalingAndOriginTest {
   void testZeroInputOriginBehavior() {
     RandomGenerator rng = RandomGeneratorFactory.of("L64X256MixRandom").create(17L);
     SwiGLULayer layer = new SwiGLULayer(2, 4, 3);
-    layer.netRegularization = NoRegularization.INSTANCE;
+    layer.setRegularization(NoRegularization.INSTANCE);
     layer.initialize(rng);
     Tensor zeroX = Array.zeros(2);
     Tensor gradOut = Tensors.vector(0.5, -1.2, 0.3);
@@ -37,10 +37,10 @@ class SwiGLULayerScalingAndOriginTest {
     RandomGenerator rng = RandomGeneratorFactory.of("L64X256MixRandom").create(23L);
     Scalar c = RealScalar.of(2.5);
     SwiGLULayer base = new SwiGLULayer(2, 4, 3);
-    base.netRegularization = NoRegularization.INSTANCE;
+    base.setRegularization(NoRegularization.INSTANCE);
     base.initialize(rng);
     SwiGLULayer scaled = new SwiGLULayer(2, 4, 3);
-    scaled.netRegularization = NoRegularization.INSTANCE;
+    scaled.setRegularization(NoRegularization.INSTANCE);
     scaled.W_gate = base.W_gate.copy();
     scaled.W_val = base.W_val.multiply(c);
     scaled.W_out = base.W_out.divide(c);

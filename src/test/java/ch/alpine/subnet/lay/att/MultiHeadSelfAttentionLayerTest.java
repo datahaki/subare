@@ -32,4 +32,22 @@ class MultiHeadSelfAttentionLayerTest {
     DeterminateTensorQ.require(b1);
     DeterminateTensorQ.require(b2);
   }
+
+  @ParameterizedTest
+  @ValueSource(booleans = { false, true })
+  void testInSyncBatch(boolean causal) {
+    TrainableNetLayer l1 = MultiHeadSelfAttentionLayer.of(9, 2, 8, causal, false);
+    TrainableNetLayer l2 = DeprMultiHeadSelfAttentionLayer.of(9, 2, 8, causal);
+    NetLayers.initialize(l1, new Random(42));
+    NetLayers.initialize(l2, new Random(42));
+    Tensor x = RandomVariate.of(NormalDistribution.standard(), 20, 11, 9);
+    Tensor y1 = l1.forwardBatch(x);
+    Tensor y2 = l2.forwardBatch(x);
+    Tolerance.CHOP.requireClose(y1, y2);
+    Tensor b1 = l1.backBatch(y1);
+    Tensor b2 = l2.backBatch(y2);
+    Tolerance.CHOP.requireClose(b1, b2);
+    DeterminateTensorQ.require(b1);
+    DeterminateTensorQ.require(b2);
+  }
 }

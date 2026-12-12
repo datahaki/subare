@@ -5,6 +5,7 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.stream.Stream;
 
+import ch.alpine.subnet.lay.emb.IdentityLayer;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Throw;
 import ch.alpine.tensor.ext.MergeIllegal;
@@ -29,10 +30,13 @@ public record NetChain(List<NetLayer> list) implements NetLayer, Serializable {
         .flatMap(netLayer -> netLayer instanceof NetChain netChain //
             ? netChain.list().stream()
             : Stream.of(netLayer))
+        .filter(netLayer -> !(netLayer instanceof IdentityLayer)) //
         .toList();
-    return list.size() == 1 //
-        ? list.get(0)
-        : new NetChain(list);
+    return switch (list.size()) {
+    case 0 -> IdentityLayer.INSTANCE;
+    case 1 -> list.get(0);
+    default -> new NetChain(list);
+    };
   }
 
   public NetChain {

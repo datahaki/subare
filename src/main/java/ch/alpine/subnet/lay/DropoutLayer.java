@@ -4,6 +4,7 @@ package ch.alpine.subnet.lay;
 import java.io.Serializable;
 import java.util.random.RandomGenerator;
 
+import ch.alpine.subnet.lay.emb.IdentityLayer;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
@@ -27,7 +28,9 @@ public class DropoutLayer implements NetLayer, Serializable {
   }
 
   public static NetLayer of(Scalar p) {
-    return new DropoutLayer(p);
+    return Scalars.isZero(p) //
+        ? IdentityLayer.INSTANCE
+        : new DropoutLayer(p);
   }
 
   public static NetLayer of(Number p) {

@@ -46,10 +46,10 @@ public class AveragePooling1D implements NetLayer, Serializable {
     invPoolSize = Rational.of(1, this.poolSize);
   }
 
-  private OptionalInt channelCount(Tensor x) {
-    return x.get(0) instanceof Scalar //
+  private static OptionalInt channelCount(Tensor x) {
+    return x.ref(0) instanceof Scalar //
         ? OptionalInt.empty()
-        : OptionalInt.of(x.get(0).length());
+        : OptionalInt.of(x.ref(0).length());
   }
 
   private Tensor pad(Tensor x, OptionalInt channels) {

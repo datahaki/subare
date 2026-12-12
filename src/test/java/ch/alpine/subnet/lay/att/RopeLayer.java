@@ -1,5 +1,5 @@
 // code by gemini
-package ch.alpine.subnet.awi;
+package ch.alpine.subnet.lay.att;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -18,7 +18,7 @@ import ch.alpine.tensor.sca.tri.Sin;
 
 /** Stateless Rotary Position Embedding (RoPE) layer for tensors of shape
  * {@code {length, d_k}} or {@code {batch, length, d_k}}. */
-public class RopeLayer implements NetLayer, Serializable {
+ class RopeLayer implements NetLayer, Serializable {
   private static final Scalar _0 = RealScalar.of(0.0);
   private static final Scalar ROPE_BASE = RealScalar.of(10000.0);
 
@@ -87,6 +87,7 @@ public class RopeLayer implements NetLayer, Serializable {
   @Override // from NetLayer
   public Tensor forwardBatch(Tensor X) {
     int batchSize = X.length();
+    
     int tLen = X.get(0).length();
     TrigCache trig = buildTrigCache(tLen);
     List<TrigCache> list = new ArrayList<>(batchSize);

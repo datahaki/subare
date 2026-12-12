@@ -271,10 +271,6 @@ public class GRULayer extends AbstractTrainableNetLayer {
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise( //
-        "GRULayer", //
-        W_z.length(), //
-        U_z.length(), //
-        netRegularization);
+    return MathematicaFormat.concise("GRULayer", W_z.length(), U_z.length(), netRegularization);
   }
 }

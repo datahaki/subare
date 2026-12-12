@@ -9,7 +9,6 @@ import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.TensorZip;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
@@ -17,18 +16,12 @@ import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Transpose;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.mat.MatrixDotTranspose;
-import ch.alpine.tensor.nrm.SoftmaxVector;
 import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 public class SelfAttentionLayer extends RopeNetLayer {
-  private static final Scalar NEG_INF = RealScalar.of(-1e9);
-
-  private record StepCache(Tensor x, Tensor q, Tensor k, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
-  }
-
   public static TrainableNetLayer of(int d_model, int d_k, boolean causal, boolean rope) {
     return new SelfAttentionLayer(d_model, d_k, causal, rope, 10000.0);
   }
@@ -37,9 +30,10 @@ public class SelfAttentionLayer extends RopeNetLayer {
     return new SelfAttentionLayer(d_model, d_k, causal, rope, base);
   }
 
+  private record StepCache(Tensor x, Tensor q, Tensor k, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
+  }
+
   private final int d_model;
-  private final int d_k;
-  private final Scalar scale;
   private Tensor Wq;
   private Tensor Wk;
   private Tensor Wv;
@@ -49,10 +43,8 @@ public class SelfAttentionLayer extends RopeNetLayer {
   private transient Tensor gWv;
 
   private SelfAttentionLayer(int d_model, int d_k, boolean causal, boolean rope, double base) {
-    super(causal, rope, d_k, base);
+    super(d_k, causal, rope, base);
     this.d_model = d_model;
-    this.d_k = d_k;
-    this.scale = Sqrt.FUNCTION.apply(DoubleScalar.of(d_k)).reciprocal();
     List<Integer> dims = List.of(d_model, d_k);
     Wq = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
     Wk = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
@@ -71,12 +63,7 @@ public class SelfAttentionLayer extends RopeNetLayer {
       qRot = applyRope(q, cosSin, false);
       kRot = applyRope(k, cosSin, false);
     }
-    Tensor scores = MatrixDotTranspose.of(qRot, kRot).multiply(scale);
-    if (causal)
-      for (int i = 0; i < tLen; ++i)
-        for (int j = i + 1; j < tLen; ++j)
-          scores.set(NEG_INF, i, j);
-    Tensor p = TensorMap.of(SoftmaxVector::of, scores);
+    Tensor p = scoresToP(qRot, kRot);
     return new StepCache(x, q, k, qRot, kRot, v, p, p.dot(v));
   }
 
@@ -84,7 +71,7 @@ public class SelfAttentionLayer extends RopeNetLayer {
     int tLen = cache.x().length();
     Tensor dP = MatrixDotTranspose.of(gradOutput, cache.v());
     Tensor dV = Transpose.of(cache.p()).dot(gradOutput);
-    Tensor scaledDs = softmaxBackward(cache.p(), dP, tLen).multiply(scale);
+    Tensor scaledDs = softmaxBackward(cache.p(), dP);
     Tensor dQRot = scaledDs.dot(cache.kRot());
     Tensor dKRot = Transpose.of(scaledDs).dot(cache.qRot());
     Tensor dQ = dQRot;
@@ -105,7 +92,7 @@ public class SelfAttentionLayer extends RopeNetLayer {
   }
 
   private void resetGradients() {
-    List<Integer> dims = List.of(d_model, d_k);
+    List<Integer> dims = List.of(d_model, d_head); // d_head == d_k
     gWq = Array.numericZeros(dims);
     gWk = Array.numericZeros(dims);
     gWv = Array.numericZeros(dims);
@@ -140,7 +127,7 @@ public class SelfAttentionLayer extends RopeNetLayer {
   public void initialize(RandomGenerator randomGenerator) {
     Scalar sigma = Sqrt.FUNCTION.apply(RealScalar.of(2.0 / d_model));
     Distribution distribution = NormalDistribution.of(sigma.zero(), sigma);
-    List<Integer> dims = List.of(d_model, d_k);
+    List<Integer> dims = List.of(d_model, d_head); // d_head == d_k
     Wq = RandomVariate.of(distribution, randomGenerator, dims);
     Wk = RandomVariate.of(distribution, randomGenerator, dims);
     Wv = RandomVariate.of(distribution, randomGenerator, dims);
@@ -173,12 +160,6 @@ public class SelfAttentionLayer extends RopeNetLayer {
 
   @Override
   public String toString() {
-    StringBuilder stringBuilder = new StringBuilder();
-    stringBuilder.append(d_k);
-    if (causal)
-      stringBuilder.append(", causal");
-    if (rope)
-      stringBuilder.append(", rope");
-    return MathematicaFormat.concise("SelfAttentionLayer", d_model, stringBuilder, netRegularization);
+    return MathematicaFormat.concise("SelfAttentionLayer", d_model, attribString(), netRegularization);
   }
 }

@@ -11,7 +11,6 @@ import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.TensorZip;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
@@ -20,21 +19,12 @@ import ch.alpine.tensor.alg.Join;
 import ch.alpine.tensor.alg.Transpose;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.mat.MatrixDotTranspose;
-import ch.alpine.tensor.nrm.SoftmaxVector;
 import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 public class GroupedQueryAttentionLayer extends RopeNetLayer {
-  private static final Scalar NEG_INF = RealScalar.of(-1e9);
-
-  private record HeadCache(Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
-  }
-
-  private record StepCache(Tensor x, List<HeadCache> heads, Tensor concat) {
-  }
-
   public static TrainableNetLayer of(int d_model, int numQueryHeads, int numKvHeads, int d_head, boolean causal, boolean rope) {
     return new GroupedQueryAttentionLayer(d_model, numQueryHeads, numKvHeads, d_head, causal, rope, 10000.0);
   }
@@ -43,12 +33,16 @@ public class GroupedQueryAttentionLayer extends RopeNetLayer {
     return new GroupedQueryAttentionLayer(d_model, numQueryHeads, numKvHeads, d_head, causal, rope, base);
   }
 
+  private record HeadCache(Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
+  }
+
+  private record StepCache(Tensor x, List<HeadCache> heads, Tensor concat) {
+  }
+
   private final int d_model;
   private final int numQueryHeads;
   private final int numKvHeads;
   private final int groupSize;
-  private final int d_head;
-  private final Scalar scale;
   private Tensor Wq;
   private Tensor Wk;
   private Tensor Wv;
@@ -60,15 +54,13 @@ public class GroupedQueryAttentionLayer extends RopeNetLayer {
   private transient Tensor gWo;
 
   GroupedQueryAttentionLayer(int d_model, int numQueryHeads, int numKvHeads, int d_head, boolean causal, boolean rope, double base) {
-    super(causal, rope, d_head, base);
+    super(d_head, causal, rope, base);
     if (numQueryHeads <= 0 || numKvHeads <= 0 || numQueryHeads % numKvHeads != 0)
       throw new IllegalArgumentException("numQueryHeads must be a positive multiple of numKvHeads: " + numQueryHeads + " vs " + numKvHeads);
     this.d_model = d_model;
     this.numQueryHeads = numQueryHeads;
     this.numKvHeads = numKvHeads;
     this.groupSize = numQueryHeads / numKvHeads;
-    this.d_head = d_head;
-    this.scale = Sqrt.FUNCTION.apply(DoubleScalar.of(d_head)).reciprocal();
     List<Integer> qDims = List.of(numQueryHeads, d_model, d_head);
     List<Integer> kvDims = List.of(numKvHeads, d_model, d_head);
     Wq = ConstantArray.of(DoubleScalar.INDETERMINATE, qDims);
@@ -98,44 +90,13 @@ public class GroupedQueryAttentionLayer extends RopeNetLayer {
       Tensor qRot = x.dot(Wq.ref(h));
       if (rope)
         qRot = applyRope(qRot, cosSin, false);
-      Tensor scores = MatrixDotTranspose.of(qRot, kvc.kRot()).multiply(scale);
-      if (causal)
-        for (int i = 0; i < tLen; ++i)
-          for (int j = i + 1; j < tLen; ++j)
-            scores.set(NEG_INF, i, j);
-      Tensor p = TensorMap.of(SoftmaxVector::of, scores);
+      Tensor p = scoresToP(qRot, kvc.kRot());
       Tensor pv = p.dot(kvc.v());
       headCaches.add(new HeadCache(qRot, kvc.kRot(), kvc.v(), p, pv));
       pvs.add(pv);
     }
     return new StepCache(x, headCaches, Join.of(1, pvs));
   }
-  // private StepCache attendSingle2(Tensor x) {
-  // int tLen = x.length();
-  // Tensor cosSin = rope ? cosSinCache.apply(tLen) : null;
-  // List<HeadCache> headCaches = new ArrayList<>(numQueryHeads);
-  // List<Tensor> pvs = new ArrayList<>(numQueryHeads);
-  // for (int h = 0; h < numQueryHeads; ++h) {
-  // int kv = h / groupSize;
-  // Tensor qRot = x.dot(Wq.ref(h));
-  // Tensor kRot = x.dot(Wk.ref(kv));
-  // Tensor v = x.dot(Wv.ref(kv));
-  // if (rope) {
-  // qRot = applyRope(qRot, cosSin, false);
-  // kRot = applyRope(kRot, cosSin, false);
-  // }
-  // Tensor scores = MatrixDotTranspose.of(qRot, kRot).multiply(scale);
-  // if (causal)
-  // for (int i = 0; i < tLen; ++i)
-  // for (int j = i + 1; j < tLen; ++j)
-  // scores.set(NEG_INF, i, j);
-  // Tensor p = TensorMap.of(SoftmaxVector::of, scores);
-  // Tensor pv = p.dot(v);
-  // headCaches.add(new HeadCache(qRot, kRot, v, p, pv));
-  // pvs.add(pv);
-  // }
-  // return new StepCache(x, headCaches, Join.of(1, pvs));
-  // }
 
   private Tensor backSingle(Tensor gradOutput, StepCache cache) {
     int tLen = cache.x().length();
@@ -151,7 +112,7 @@ public class GroupedQueryAttentionLayer extends RopeNetLayer {
       Tensor dPv = Tensor.of(IntStream.range(0, tLen).mapToObj(i -> dConcat.ref(i).extract(start, start + d_head)), tLen);
       Tensor dP = MatrixDotTranspose.of(dPv, hc.v());
       Tensor dV = Transpose.of(hc.p()).dot(dPv);
-      Tensor scaledDs = softmaxBackward(hc.p(), dP, tLen).multiply(scale);
+      Tensor scaledDs = softmaxBackward(hc.p(), dP);
       Tensor dQRot = scaledDs.dot(hc.kRot());
       Tensor dKRot = Transpose.of(scaledDs).dot(hc.qRot());
       Tensor dQ = dQRot;
@@ -254,12 +215,7 @@ public class GroupedQueryAttentionLayer extends RopeNetLayer {
 
   @Override
   public String toString() {
-    StringBuilder stringBuilder = new StringBuilder();
-    stringBuilder.append(numKvHeads).append(", ").append(d_head);
-    if (causal)
-      stringBuilder.append(", causal");
-    if (rope)
-      stringBuilder.append(", rope");
-    return MathematicaFormat.concise("GroupedQueryAttention", d_model, numQueryHeads, stringBuilder, netRegularization);
+    return MathematicaFormat.concise("GroupedQueryAttention", //
+        d_model, numQueryHeads, numKvHeads, attribString(), netRegularization);
   }
 }

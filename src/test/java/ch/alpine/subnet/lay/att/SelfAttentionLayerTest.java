@@ -79,7 +79,7 @@ class SelfAttentionLayerTest {
       StepCache stepCache = selfAttentionLayer.attendSingle(t);
       Tensor e = Tensors.fromString("{{0,1}, {1,0}, {0.3272852713125344, 0.3408699389467586}}");
       Chop._02.requireClose(stepCache.pv(), e);
-      Tensor attentionWeights = stepCache.p();
+      // Tensor attentionWeights = stepCache.p();
       // IO.println(MatrixForm.of(attentionWeights.maps(Round._4)));
       // Tensor aw = Tensors.fromString("{{1,0,0},{0,1,0},{1/3,1/3,1/3}}");
       // Chop._03.requireClose(aw, attentionWeights);

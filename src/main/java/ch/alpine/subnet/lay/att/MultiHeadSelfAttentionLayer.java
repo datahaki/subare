@@ -22,21 +22,12 @@ import ch.alpine.tensor.alg.Transpose;
 import ch.alpine.tensor.ext.Cache;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.mat.MatrixDotTranspose;
-import ch.alpine.tensor.nrm.SoftmaxVector;
 import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 public class MultiHeadSelfAttentionLayer extends RopeNetLayer {
-  private static final Scalar NEG_INF = RealScalar.of(-1e9);
-
-  record HeadCache(Tensor q, Tensor k, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
-  }
-
-  record StepCache(Tensor x, List<HeadCache> heads, Tensor concat) {
-  }
-
   public static TrainableNetLayer of(int d_model, int numHeads, int d_head, boolean causal, boolean rope) {
     return new MultiHeadSelfAttentionLayer(d_model, numHeads, d_head, causal, rope, 10000.0);
   }
@@ -45,10 +36,14 @@ public class MultiHeadSelfAttentionLayer extends RopeNetLayer {
     return new MultiHeadSelfAttentionLayer(d_model, numHeads, d_head, causal, rope, base);
   }
 
+  record HeadCache(Tensor q, Tensor k, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
+  }
+
+  record StepCache(Tensor x, List<HeadCache> heads, Tensor concat) {
+  }
+
   private final int d_model;
   private final int numHeads;
-  private final int d_head;
-  private final Scalar scale;
   private final Cache<Integer, Tensor> cosSinCache;
   private Tensor Wq;
   private Tensor Wk;
@@ -61,11 +56,9 @@ public class MultiHeadSelfAttentionLayer extends RopeNetLayer {
   private transient Tensor gWo;
 
   MultiHeadSelfAttentionLayer(int d_model, int numHeads, int d_head, boolean causal, boolean rope, double base) {
-    super(causal, rope, d_head, base);
+    super(d_head, causal, rope, base);
     this.d_model = d_model;
     this.numHeads = numHeads;
-    this.d_head = d_head;
-    this.scale = Sqrt.FUNCTION.apply(DoubleScalar.of(d_head)).reciprocal();
     this.cosSinCache = rope ? Cache.of(new CosSinTable(d_head, base), 64) : null;
     List<Integer> qkvDims = List.of(numHeads, d_model, d_head);
     Wq = ConstantArray.of(DoubleScalar.INDETERMINATE, qkvDims);
@@ -89,12 +82,7 @@ public class MultiHeadSelfAttentionLayer extends RopeNetLayer {
         qRot = applyRope(q, cosSin, false);
         kRot = applyRope(k, cosSin, false);
       }
-      Tensor scores = MatrixDotTranspose.of(qRot, kRot).multiply(scale);
-      if (causal)
-        for (int i = 0; i < tLen; ++i)
-          for (int j = i + 1; j < tLen; ++j)
-            scores.set(NEG_INF, i, j);
-      Tensor p = TensorMap.of(SoftmaxVector::of, scores);
+      Tensor p = scoresToP(qRot, kRot);
       Tensor pv = p.dot(v);
       headCaches.add(new HeadCache(q, k, qRot, kRot, v, p, pv));
       pvs.add(pv);
@@ -114,7 +102,7 @@ public class MultiHeadSelfAttentionLayer extends RopeNetLayer {
       Tensor dPv = Tensor.of(IntStream.range(0, tLen).mapToObj(i -> dConcat.get(i).extract(start, start + d_head)), tLen);
       Tensor dP = MatrixDotTranspose.of(dPv, hc.v());
       Tensor dV = Transpose.of(hc.p()).dot(dPv);
-      Tensor scaledDs = softmaxBackward(hc.p(), dP, tLen).multiply(scale);
+      Tensor scaledDs = softmaxBackward(hc.p(), dP);
       Tensor dQRot = scaledDs.dot(hc.kRot());
       Tensor dKRot = Transpose.of(scaledDs).dot(hc.qRot());
       Tensor dQ = dQRot;
@@ -211,12 +199,6 @@ public class MultiHeadSelfAttentionLayer extends RopeNetLayer {
 
   @Override
   public String toString() {
-    StringBuilder stringBuilder = new StringBuilder();
-    stringBuilder.append(d_head);
-    if (causal)
-      stringBuilder.append(", causal");
-    if (rope)
-      stringBuilder.append(", rope");
-    return MathematicaFormat.concise("MultiHeadSelfAttention", d_model, numHeads, stringBuilder, netRegularization);
+    return MathematicaFormat.concise("MultiHeadSelfAttention", d_model, numHeads, attribString(), netRegularization);
   }
 }

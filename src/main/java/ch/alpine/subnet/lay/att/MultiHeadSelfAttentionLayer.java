@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import ch.alpine.subnet.lay.TrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
@@ -19,7 +18,6 @@ import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Join;
 import ch.alpine.tensor.alg.Transpose;
-import ch.alpine.tensor.ext.Cache;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.mat.MatrixDotTranspose;
 import ch.alpine.tensor.pdf.Distribution;
@@ -36,15 +34,14 @@ public class MultiHeadSelfAttentionLayer extends RopeNetLayer {
     return new MultiHeadSelfAttentionLayer(d_model, numHeads, d_head, causal, rope, base);
   }
 
-  record HeadCache(Tensor q, Tensor k, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
+  private record HeadCache(Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
   }
 
-  record StepCache(Tensor x, List<HeadCache> heads, Tensor concat) {
+  private record StepCache(Tensor x, List<HeadCache> heads, Tensor concat) {
   }
 
   private final int d_model;
   private final int numHeads;
-  private final Cache<Integer, Tensor> cosSinCache;
   private Tensor Wq;
   private Tensor Wk;
   private Tensor Wv;
@@ -59,7 +56,6 @@ public class MultiHeadSelfAttentionLayer extends RopeNetLayer {
     super(d_head, causal, rope, base);
     this.d_model = d_model;
     this.numHeads = numHeads;
-    this.cosSinCache = rope ? Cache.of(new CosSinTable(d_head, base), 64) : null;
     List<Integer> qkvDims = List.of(numHeads, d_model, d_head);
     Wq = ConstantArray.of(DoubleScalar.INDETERMINATE, qkvDims);
     Wk = ConstantArray.of(DoubleScalar.INDETERMINATE, qkvDims);
@@ -68,23 +64,17 @@ public class MultiHeadSelfAttentionLayer extends RopeNetLayer {
   }
 
   private StepCache attendSingle(Tensor x) {
-    int tLen = x.length();
     List<HeadCache> headCaches = new ArrayList<>(numHeads);
     List<Tensor> pvs = new ArrayList<>(numHeads);
     for (int h = 0; h < numHeads; ++h) {
       Tensor q = x.dot(Wq.ref(h));
       Tensor k = x.dot(Wk.ref(h));
       Tensor v = x.dot(Wv.ref(h));
-      Tensor qRot = q;
-      Tensor kRot = k;
-      if (rope) {
-        Tensor cosSin = cosSinCache.apply(tLen);
-        qRot = applyRope(q, cosSin, false);
-        kRot = applyRope(k, cosSin, false);
-      }
+      Tensor qRot = applyRope(q, false);
+      Tensor kRot = applyRope(k, false);
       Tensor p = scoresToP(qRot, kRot);
       Tensor pv = p.dot(v);
-      headCaches.add(new HeadCache(q, k, qRot, kRot, v, p, pv));
+      headCaches.add(new HeadCache(qRot, kRot, v, p, pv));
       pvs.add(pv);
     }
     return new StepCache(x, headCaches, Join.of(1, pvs));
@@ -99,19 +89,14 @@ public class MultiHeadSelfAttentionLayer extends RopeNetLayer {
     for (int h = 0; h < numHeads; ++h) {
       HeadCache hc = cache.heads().get(h);
       int start = h * d_head;
-      Tensor dPv = Tensor.of(IntStream.range(0, tLen).mapToObj(i -> dConcat.get(i).extract(start, start + d_head)), tLen);
+      Tensor dPv = dConcat.block(List.of(0, start), List.of(dConcat.length(), d_head));
       Tensor dP = MatrixDotTranspose.of(dPv, hc.v());
       Tensor dV = Transpose.of(hc.p()).dot(dPv);
       Tensor scaledDs = softmaxBackward(hc.p(), dP);
       Tensor dQRot = scaledDs.dot(hc.kRot());
       Tensor dKRot = Transpose.of(scaledDs).dot(hc.qRot());
-      Tensor dQ = dQRot;
-      Tensor dK = dKRot;
-      if (rope) {
-        Tensor cosSin = cosSinCache.apply(tLen);
-        dQ = applyRope(dQRot, cosSin, true);
-        dK = applyRope(dKRot, cosSin, true);
-      }
+      Tensor dQ = applyRope(dQRot, true);
+      Tensor dK = applyRope(dKRot, true);
       gWq.set(gWq.ref(h).add(xT.dot(dQ)), h);
       gWk.set(gWk.ref(h).add(xT.dot(dK)), h);
       gWv.set(gWv.ref(h).add(xT.dot(dV)), h);
@@ -199,6 +184,6 @@ public class MultiHeadSelfAttentionLayer extends RopeNetLayer {
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise("MultiHeadSelfAttention", d_model, numHeads, attribString(), netRegularization);
+    return MathematicaFormat.concise("MultiHeadSelfAttention", d_model, numHeads, attributes(), netRegularization);
   }
 }

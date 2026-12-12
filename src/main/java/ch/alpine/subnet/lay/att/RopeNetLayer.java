@@ -19,8 +19,8 @@ abstract class RopeNetLayer extends AbstractTrainableNetLayer {
   final int d_head;
   private final Scalar scale;
   private final boolean causal;
-  final boolean rope;
-  final Cache<Integer, Tensor> cosSinCache;
+  private boolean rope;
+  private final Cache<Integer, Tensor> cosSinCache;
 
   public RopeNetLayer(int d_head, boolean causal, boolean rope, double base) {
     if (rope && d_head % 2 != 0)
@@ -34,31 +34,35 @@ abstract class RopeNetLayer extends AbstractTrainableNetLayer {
         : null;
   }
 
-  final Tensor applyRope(Tensor qk, Tensor cosSin, boolean transpose) {
-    int tLen = qk.length();
-    int d_k = d_head;
-    int half = d_k / 2;
-    Tensor out = Tensors.reserve(tLen);
-    for (int pos = 0; pos < tLen; ++pos) {
-      Tensor vec = qk.ref(pos);
-      Tensor csRow = cosSin.ref(pos);
-      Tensor rot = Tensors.reserve(d_k);
-      for (int m = 0; m < half; ++m) {
-        Scalar a = vec.Get(2 * m);
-        Scalar b = vec.Get(2 * m + 1);
-        Scalar c = csRow.Get(m, 0);
-        Scalar s = csRow.Get(m, 1);
-        if (!transpose) {
-          rot.append(a.multiply(c).subtract(b.multiply(s)));
-          rot.append(a.multiply(s).add(b.multiply(c)));
-        } else {
-          rot.append(a.multiply(c).add(b.multiply(s)));
-          rot.append(b.multiply(c).subtract(a.multiply(s)));
+  final Tensor applyRope(Tensor qk, boolean transpose) {
+    if (rope) {
+      int tLen = qk.length();
+      Tensor cosSin = cosSinCache.apply(tLen);
+      int d_k = d_head;
+      int half = d_k / 2;
+      Tensor out = Tensors.reserve(tLen);
+      for (int pos = 0; pos < tLen; ++pos) {
+        Tensor vec = qk.ref(pos);
+        Tensor csRow = cosSin.ref(pos);
+        Tensor rot = Tensors.reserve(d_k);
+        for (int m = 0; m < half; ++m) {
+          Scalar a = vec.Get(2 * m);
+          Scalar b = vec.Get(2 * m + 1);
+          Scalar c = csRow.Get(m, 0);
+          Scalar s = csRow.Get(m, 1);
+          if (!transpose) {
+            rot.append(a.multiply(c).subtract(b.multiply(s)));
+            rot.append(a.multiply(s).add(b.multiply(c)));
+          } else {
+            rot.append(a.multiply(c).add(b.multiply(s)));
+            rot.append(b.multiply(c).subtract(a.multiply(s)));
+          }
         }
+        out.append(rot);
       }
-      out.append(rot);
+      return out;
     }
-    return out;
+    return qk;
   }
 
   final Tensor scoresToP(Tensor qRot, Tensor kRot) {
@@ -85,7 +89,7 @@ abstract class RopeNetLayer extends AbstractTrainableNetLayer {
     return dS.multiply(scale);
   }
 
-  final String attribString() {
+  final String attributes() {
     StringBuilder stringBuilder = new StringBuilder();
     stringBuilder.append(d_head);
     if (causal)

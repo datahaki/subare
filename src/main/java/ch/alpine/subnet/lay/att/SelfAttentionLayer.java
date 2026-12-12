@@ -22,6 +22,11 @@ import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 public class SelfAttentionLayer extends RopeNetLayer {
+  /** @param d_model dimension(1) of input
+   * @param d_k
+   * @param causal
+   * @param rope
+   * @return */
   public static TrainableNetLayer of(int d_model, int d_k, boolean causal, boolean rope) {
     return new SelfAttentionLayer(d_model, d_k, causal, rope, 10000.0);
   }
@@ -30,7 +35,7 @@ public class SelfAttentionLayer extends RopeNetLayer {
     return new SelfAttentionLayer(d_model, d_k, causal, rope, base);
   }
 
-  private record StepCache(Tensor x, Tensor q, Tensor k, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
+  private record StepCache(Tensor x, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
   }
 
   private final int d_model;
@@ -52,35 +57,23 @@ public class SelfAttentionLayer extends RopeNetLayer {
   }
 
   private StepCache attendSingle(Tensor x) {
-    int tLen = x.length();
     Tensor q = x.dot(Wq);
     Tensor k = x.dot(Wk);
     Tensor v = x.dot(Wv);
-    Tensor qRot = q;
-    Tensor kRot = k;
-    if (rope) {
-      Tensor cosSin = cosSinCache.apply(tLen);
-      qRot = applyRope(q, cosSin, false);
-      kRot = applyRope(k, cosSin, false);
-    }
+    Tensor qRot = applyRope(q, false);
+    Tensor kRot = applyRope(k, false);
     Tensor p = scoresToP(qRot, kRot);
-    return new StepCache(x, q, k, qRot, kRot, v, p, p.dot(v));
+    return new StepCache(x, qRot, kRot, v, p, p.dot(v));
   }
 
   private Tensor backSingle(Tensor gradOutput, StepCache cache) {
-    int tLen = cache.x().length();
     Tensor dP = MatrixDotTranspose.of(gradOutput, cache.v());
     Tensor dV = Transpose.of(cache.p()).dot(gradOutput);
     Tensor scaledDs = softmaxBackward(cache.p(), dP);
     Tensor dQRot = scaledDs.dot(cache.kRot());
     Tensor dKRot = Transpose.of(scaledDs).dot(cache.qRot());
-    Tensor dQ = dQRot;
-    Tensor dK = dKRot;
-    if (rope) {
-      Tensor cosSin = cosSinCache.apply(tLen);
-      dQ = applyRope(dQRot, cosSin, true);
-      dK = applyRope(dKRot, cosSin, true);
-    }
+    Tensor dQ = applyRope(dQRot, true);
+    Tensor dK = applyRope(dKRot, true);
     Tensor xT = Transpose.of(cache.x());
     gWq = gWq.add(xT.dot(dQ));
     gWk = gWk.add(xT.dot(dK));
@@ -160,6 +153,6 @@ public class SelfAttentionLayer extends RopeNetLayer {
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise("SelfAttentionLayer", d_model, attribString(), netRegularization);
+    return MathematicaFormat.concise("SelfAttention", d_model, attributes(), netRegularization);
   }
 }

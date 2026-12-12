@@ -1,4 +1,4 @@
-// code by jph
+// code by jph, gemini
 package ch.alpine.subnet.lay;
 
 import java.util.ArrayList;
@@ -50,5 +50,17 @@ public enum NetChains {
       list.add(linearLayer);
     }
     return new NetChain(list);
+  }
+
+  public static NetLayer preLnBlock(NetLayer norm1, NetLayer attention, NetLayer norm2, NetLayer mlp) {
+    NetLayer attnBranch = new ResidualLayer(NetChain.join(norm1, attention));
+    NetLayer mlpBranch = new ResidualLayer(NetChain.join(norm2, mlp));
+    return NetChain.join(attnBranch, mlpBranch);
+  }
+
+  public static NetLayer postLnBlock(NetLayer norm1, NetLayer attention, NetLayer norm2, NetLayer mlp) {
+    NetLayer attnStage = NetChain.join(new ResidualLayer(attention), norm1);
+    NetLayer mlpStage = NetChain.join(new ResidualLayer(mlp), norm2);
+    return NetChain.join(attnStage, mlpStage);
   }
 }

@@ -32,7 +32,7 @@ class SelfAttentionLayerTest {
   @ParameterizedTest
   @ValueSource(booleans = { false, true })
   void testInSync(boolean causal) {
-    TrainableNetLayer l1 = SelfAttentionLayer.of(7, 20, causal, false);
+    TrainableNetLayer l1 = CutSelfAttentionLayer.of(7, 20, causal, false);
     TrainableNetLayer l2 = DeprSelfAttentionLayer.of(7, 20, causal);
     NetLayers.initialize(l1, new Random(42));
     NetLayers.initialize(l2, new Random(42));
@@ -50,7 +50,7 @@ class SelfAttentionLayerTest {
   @ParameterizedTest
   @ValueSource(booleans = { false, true })
   void testInSyncBatch(boolean causal) {
-    TrainableNetLayer l1 = SelfAttentionLayer.of(7, 20, causal, false);
+    TrainableNetLayer l1 = CutSelfAttentionLayer.of(7, 20, causal, false);
     TrainableNetLayer l2 = DeprSelfAttentionLayer.of(7, 20, causal);
     NetLayers.initialize(l1, new Random(42));
     NetLayers.initialize(l2, new Random(42));

@@ -1,9 +1,9 @@
-// code by gemini
 package ch.alpine.subnet.lay.att;
 
 import java.util.List;
 import java.util.random.RandomGenerator;
 
+import ch.alpine.subnet.lay.ResidualLayer;
 import ch.alpine.subnet.lay.TrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
@@ -21,8 +21,9 @@ import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
+/** for use in {@link ResidualLayer} */
 public class SelfAttentionLayer extends RopeNetLayer {
-  /** @param d_model dimension(1) of input
+  /** @param d_model dimension(1) of input and output
    * @param d_k
    * @param causal
    * @param rope
@@ -35,25 +36,29 @@ public class SelfAttentionLayer extends RopeNetLayer {
     return new SelfAttentionLayer(d_model, d_k, causal, rope, base);
   }
 
-  private record StepCache(Tensor x, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
+  private record StepCache(Tensor x, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv, Tensor out) {
   }
 
   private final int d_model;
   private Tensor Wq;
   private Tensor Wk;
   private Tensor Wv;
+  private Tensor Wo;
   private transient List<StepCache> caches;
   private transient Tensor gWq;
   private transient Tensor gWk;
   private transient Tensor gWv;
+  private transient Tensor gWo;
 
   private SelfAttentionLayer(int d_model, int d_k, boolean causal, boolean rope, double base) {
     super(d_k, causal, rope, base);
     this.d_model = d_model;
-    List<Integer> dims = List.of(d_model, d_k);
-    Wq = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
-    Wk = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
-    Wv = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
+    List<Integer> qkvDims = List.of(d_model, d_k);
+    List<Integer> oDims = List.of(d_k, d_model);
+    Wq = ConstantArray.of(DoubleScalar.INDETERMINATE, qkvDims);
+    Wk = ConstantArray.of(DoubleScalar.INDETERMINATE, qkvDims);
+    Wv = ConstantArray.of(DoubleScalar.INDETERMINATE, qkvDims);
+    Wo = ConstantArray.of(DoubleScalar.INDETERMINATE, oDims);
   }
 
   private StepCache attendSingle(Tensor x) {
@@ -63,12 +68,16 @@ public class SelfAttentionLayer extends RopeNetLayer {
     Tensor qRot = applyRope(q, false);
     Tensor kRot = applyRope(k, false);
     Tensor p = scoresToP(qRot, kRot);
-    return new StepCache(x, qRot, kRot, v, p, p.dot(v));
+    Tensor pv = p.dot(v);
+    Tensor out = pv.dot(Wo);
+    return new StepCache(x, qRot, kRot, v, p, pv, out);
   }
 
   private Tensor backSingle(Tensor gradOutput, StepCache cache) {
-    Tensor dP = MatrixDotTranspose.of(gradOutput, cache.v());
-    Tensor dV = Transpose.of(cache.p()).dot(gradOutput);
+    gWo = gWo.add(Transpose.of(cache.pv()).dot(gradOutput));
+    Tensor gradPv = MatrixDotTranspose.of(gradOutput, Wo);
+    Tensor dP = MatrixDotTranspose.of(gradPv, cache.v());
+    Tensor dV = Transpose.of(cache.p()).dot(gradPv);
     Tensor scaledDs = softmaxBackward(cache.p(), dP);
     Tensor dQRot = scaledDs.dot(cache.kRot());
     Tensor dKRot = Transpose.of(scaledDs).dot(cache.qRot());
@@ -85,23 +94,25 @@ public class SelfAttentionLayer extends RopeNetLayer {
   }
 
   private void resetGradients() {
-    List<Integer> dims = List.of(d_model, d_head); // d_head == d_k
-    gWq = Array.numericZeros(dims);
-    gWk = Array.numericZeros(dims);
-    gWv = Array.numericZeros(dims);
+    List<Integer> qkvDims = List.of(d_model, d_head); // d_head == d_k
+    List<Integer> oDims = List.of(d_head, d_model);
+    gWq = Array.numericZeros(qkvDims);
+    gWk = Array.numericZeros(qkvDims);
+    gWv = Array.numericZeros(qkvDims);
+    gWo = Array.numericZeros(oDims);
   }
 
   @Override
   public Tensor forward(Tensor x) {
     StepCache stepCache = attendSingle(x);
     caches = List.of(stepCache);
-    return stepCache.pv;
+    return stepCache.out;
   }
 
   @Override
   public Tensor forwardBatch(Tensor X) {
     caches = X.stream().map(this::attendSingle).toList();
-    return Tensor.of(caches.stream().map(StepCache::pv), caches.size());
+    return Tensor.of(caches.stream().map(StepCache::out), caches.size());
   }
 
   @Override
@@ -120,15 +131,17 @@ public class SelfAttentionLayer extends RopeNetLayer {
   public void initialize(RandomGenerator randomGenerator) {
     Scalar sigma = Sqrt.FUNCTION.apply(RealScalar.of(2.0 / d_model));
     Distribution distribution = NormalDistribution.of(sigma.zero(), sigma);
-    List<Integer> dims = List.of(d_model, d_head); // d_head == d_k
-    Wq = RandomVariate.of(distribution, randomGenerator, dims);
-    Wk = RandomVariate.of(distribution, randomGenerator, dims);
-    Wv = RandomVariate.of(distribution, randomGenerator, dims);
+    List<Integer> qkvDims = List.of(d_model, d_head); // d_head == d_k
+    List<Integer> oDims = List.of(d_head, d_model);
+    Wq = RandomVariate.of(distribution, randomGenerator, qkvDims);
+    Wk = RandomVariate.of(distribution, randomGenerator, qkvDims);
+    Wv = RandomVariate.of(distribution, randomGenerator, qkvDims);
+    Wo = RandomVariate.of(distribution, randomGenerator, oDims);
   }
 
   @Override
   public Tensor parameters() {
-    return Tensors.byRef(Wq, Wk, Wv);
+    return Tensors.byRef(Wq, Wk, Wv, Wo);
   }
 
   @Override
@@ -137,7 +150,8 @@ public class SelfAttentionLayer extends RopeNetLayer {
     return Tensors.byRef( //
         gWq.add(regGrad.ref(0)), //
         gWk.add(regGrad.ref(1)), //
-        gWv.add(regGrad.ref(2)));
+        gWv.add(regGrad.ref(2)), //
+        gWo.add(regGrad.ref(3)));
   }
 
   @Override
@@ -149,6 +163,7 @@ public class SelfAttentionLayer extends RopeNetLayer {
     Wq = W.ref(0);
     Wk = W.ref(1);
     Wv = W.ref(2);
+    Wo = W.ref(3);
   }
 
   @Override

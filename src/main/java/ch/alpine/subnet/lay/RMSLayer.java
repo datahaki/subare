@@ -1,7 +1,7 @@
-// code by jph
 package ch.alpine.subnet.lay;
 
 import java.io.Serializable;
+import java.util.List;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
@@ -10,11 +10,11 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
+import ch.alpine.tensor.TensorZip;
+import ch.alpine.tensor.alg.TensorRank;
 import ch.alpine.tensor.alg.VectorQ;
-import ch.alpine.tensor.ext.Int;
 import ch.alpine.tensor.nrm.Vector2NormSquared;
 import ch.alpine.tensor.red.Entrywise;
-import ch.alpine.tensor.red.Times;
 import ch.alpine.tensor.red.Total;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
@@ -22,52 +22,85 @@ public class RMSLayer implements TrainableNetLayer, Serializable {
   private static final Scalar EPS = RealScalar.of(1E-12);
   // ---
   private Tensor gamma = null;
-  private transient Tensor rmsx; // scalar (or vector for batches)
-  private transient Tensor xhat; // vector (or matrix for batches)
-  private transient Tensor gG; // vector with same length as gamma
+  private transient Tensor rmsx; // Scalar, 1D [seq], or 2D [batch, seq]
+  private transient Tensor xhat; // same rank/shape as input
+  private transient Tensor gG; // 1D vector with same length as gamma
+
+  private static Scalar rowRms(Tensor row) {
+    Scalar meanSq = Vector2NormSquared.of(row).divide(RealScalar.of(row.length()));
+    return Sqrt.FUNCTION.apply(meanSq.add(EPS));
+  }
+
+  private static Tensor computeRms(Tensor t) {
+    if (VectorQ.of(t))
+      return rowRms(t);
+    return TensorMap.of(RMSLayer::computeRms, t);
+  }
+
+  private static Tensor divideByRms(Tensor t, Tensor rms) {
+    if (VectorQ.of(t))
+      return t.divide((Scalar) rms);
+    return TensorZip.of(RMSLayer::divideByRms, t, rms);
+  }
+
+  private static Tensor scaleByGamma(Tensor t, Tensor gamma) {
+    if (VectorQ.of(t))
+      return Entrywise.mul().apply(t, gamma);
+    return TensorMap.of(row -> scaleByGamma(row, gamma), t);
+  }
+
+  private static Tensor backRow(Tensor gradRow, Tensor xhatRow, Scalar rmsRow, Scalar d, Tensor gamma) {
+    Tensor u = Entrywise.mul().apply(gradRow, gamma);
+    Scalar dot = (Scalar) Total.of(Entrywise.mul().apply(u, xhatRow));
+    return u.subtract(xhatRow.multiply(dot.divide(d))).divide(rmsRow);
+  }
+
+  private static Tensor backRecursive(Tensor grad, Tensor xh, Tensor rms, Scalar d, Tensor gamma) {
+    if (VectorQ.of(grad))
+      return backRow(grad, xh, (Scalar) rms, d, gamma);
+    return TensorZip.of(args -> backRecursive(args.get(0), args.get(1), args.get(2), d, gamma), List.of(grad, xh, rms), 1);
+  }
+
+  private static Tensor sumToVector(Tensor t) {
+    while (TensorRank.of(t) > 1)
+      t = Total.of(t);
+    return t;
+  }
+
+  private static Tensor inferOnesLikeLastDim(Tensor t) {
+    while (!VectorQ.of(t))
+      t = t.ref(0);
+    return t.maps(Scalar::one);
+  }
 
   @Override
   public Tensor forward(Tensor x) {
     if (Objects.isNull(gamma))
-      gamma = x.maps(Scalar::one);
-    rmsx = rms(x);
-    xhat = x.divide((Scalar) rmsx);
-    return Entrywise.mul().apply(xhat, gamma);
+      gamma = inferOnesLikeLastDim(x);
+    rmsx = computeRms(x);
+    xhat = divideByRms(x, rmsx);
+    return scaleByGamma(xhat, gamma);
   }
 
   @Override
   public Tensor forwardBatch(Tensor X) {
     if (Objects.isNull(gamma))
-      gamma = VectorQ.require(X.get(0)).maps(Scalar::one);
-    rmsx = TensorMap.of(RMSLayer::rms, X);
-    xhat = Times.of(rmsx.maps(Scalar::reciprocal), X);
-    return TensorMap.of(Entrywise.mul().operator(gamma), xhat);
-  }
-
-  private static Scalar rms(Tensor x) {
-    return Sqrt.FUNCTION.apply(Vector2NormSquared.of(x).divide(RealScalar.of(x.length())).add(EPS));
+      gamma = inferOnesLikeLastDim(X);
+    rmsx = computeRms(X);
+    xhat = divideByRms(X, rmsx);
+    return scaleByGamma(xhat, gamma);
   }
 
   @Override
   public Tensor back(Tensor gradOutput) {
-    gG = Entrywise.mul().apply(gradOutput, xhat);
-    Scalar d = d();
-    Tensor u = Entrywise.mul().apply(gradOutput, gamma);
-    return u.subtract(xhat.multiply((Scalar) u.dot(xhat).divide(d))).divide((Scalar) rmsx);
+    gG = sumToVector(Entrywise.mul().apply(gradOutput, xhat));
+    return backRecursive(gradOutput, xhat, rmsx, d(), gamma);
   }
 
   @Override
   public Tensor backBatch(Tensor gradOutput) {
-    gG = Total.of(Entrywise.mul().apply(gradOutput, xhat));
-    Scalar d = d();
-    Int myI = new Int();
-    // TODO Use zip!
-    return TensorMap.of(grad -> {
-      Tensor u = Entrywise.mul().apply(grad, gamma);
-      int i = myI.getAndIncrement();
-      Tensor xhati = xhat.get(i);
-      return u.subtract(xhati.multiply((Scalar) u.dot(xhati).divide(d))).divide(rmsx.Get(i));
-    }, gradOutput);
+    gG = sumToVector(Entrywise.mul().apply(gradOutput, xhat));
+    return backRecursive(gradOutput, xhat, rmsx, d(), gamma);
   }
 
   @Override

@@ -13,7 +13,7 @@ import ch.alpine.tensor.sca.Chop;
 class RMSLayerTest {
   @Test
   void test() {
-    NetLayer netLayer = new RMSLayer();
+    NetLayer netLayer = new RMS2Layer();
     Tensor y = netLayer.forward(Tensors.vector(2, 3, 4));
     // there is an inbuilt epsilon in RMSLayer !
     Chop._06.requireClose(y, Tensors.vector(0.6432675209026436, 0.9649012813539654, 1.2865350418052872));
@@ -22,7 +22,7 @@ class RMSLayerTest {
 
   @Test
   void testBatch() {
-    NetLayer netLayer = new RMSLayer();
+    NetLayer netLayer = new RMS2Layer();
     Tensor X = RandomVariate.of(NormalDistribution.standard(), 10, 3);
     Tensor Y1 = Tensor.of(X.stream().map(netLayer::forward));
     Tensor Y2 = netLayer.forwardBatch(X);

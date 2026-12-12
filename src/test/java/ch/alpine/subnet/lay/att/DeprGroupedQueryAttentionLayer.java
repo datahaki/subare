@@ -1,5 +1,5 @@
 // code by gemini
-package ch.alpine.subnet.awi;
+package ch.alpine.subnet.lay.att;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -205,7 +205,8 @@ public class DeprGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
 
   @Override // from NetLayer
   public Tensor forward(Tensor x) {
-    caches = new ArrayList<>(List.of(null));
+    caches = new ArrayList<>();
+    caches.add(null);
     return outputCache = attendSingle(x, 0);
   }
 

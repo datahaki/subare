@@ -29,7 +29,7 @@ import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
- class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
+class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
   record KvCache(Tensor k, Tensor kRot, Tensor v) {

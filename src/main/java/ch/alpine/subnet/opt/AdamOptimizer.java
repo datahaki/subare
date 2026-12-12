@@ -37,7 +37,7 @@ class AdamOptimizer extends AbstractNetOptimizer {
       Tensor v_h = v.divide(RealScalar.ONE.subtract(Power.of(beta2, count + 1)));
       Tensor delta = Entrywise.div().apply(m_h, v_h.maps(SUO));
       // ---
-      netOptimizable.step(weightDecay, delta, eta());
+      netOptimizable.step(delta, weightDecay, eta());
     }
   }
 

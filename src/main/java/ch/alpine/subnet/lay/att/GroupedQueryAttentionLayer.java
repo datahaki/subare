@@ -4,7 +4,6 @@ package ch.alpine.subnet.lay.att;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
@@ -29,24 +28,21 @@ import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
-public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
+public class GroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
-  record KvCache(Tensor k, Tensor kRot, Tensor v) {
+  private record HeadCache(Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
   }
 
-  record QueryHeadCache(Tensor q, Tensor qRot, Tensor p, Tensor pv) {
+  private record StepCache(Tensor x, List<HeadCache> heads, Tensor concat) {
   }
 
-  record StepCache(Tensor x, List<KvCache> kvs, List<QueryHeadCache> qHeads, Tensor concat) {
+  public static TrainableNetLayer of(int d_model, int numQueryHeads, int numKvHeads, int d_head, boolean causal, boolean rope) {
+    return new GroupedQueryAttentionLayer(d_model, numQueryHeads, numKvHeads, d_head, causal, rope, 10000.0);
   }
 
-  public static TrainableNetLayer of(int d_model, int numQueryHeads, int numKvHeads, int d_head, boolean causal) {
-    return new RopeGroupedQueryAttentionLayer(d_model, numQueryHeads, numKvHeads, d_head, causal, 10000.0);
-  }
-
-  public static TrainableNetLayer of(int d_model, int numQueryHeads, int numKvHeads, int d_head, boolean causal, double base) {
-    return new RopeGroupedQueryAttentionLayer(d_model, numQueryHeads, numKvHeads, d_head, causal, base);
+  public static TrainableNetLayer of(int d_model, int numQueryHeads, int numKvHeads, int d_head, boolean causal, boolean rope, double base) {
+    return new GroupedQueryAttentionLayer(d_model, numQueryHeads, numKvHeads, d_head, causal, rope, base);
   }
 
   private final int d_model;
@@ -55,6 +51,7 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   private final int groupSize;
   private final int d_head;
   private final boolean causal;
+  private final boolean rope;
   private final Scalar scale;
   private final Cache<Integer, Tensor> cosSinCache;
   private Tensor Wq;
@@ -67,22 +64,25 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   private transient Tensor gWv;
   private transient Tensor gWo;
 
-  protected RopeGroupedQueryAttentionLayer(int d_model, int numQueryHeads, int numKvHeads, int d_head, boolean causal, double base) {
-    if (d_head % 2 != 0)
-      throw new IllegalArgumentException("d_head must be even for RoPE: " + d_head);
-    if (numKvHeads <= 0 || numQueryHeads % numKvHeads != 0)
+  GroupedQueryAttentionLayer(int d_model, int numQueryHeads, int numKvHeads, int d_head, boolean causal, boolean rope, double base) {
+    if (numQueryHeads <= 0 || numKvHeads <= 0 || numQueryHeads % numKvHeads != 0)
       throw new IllegalArgumentException("numQueryHeads must be a positive multiple of numKvHeads: " + numQueryHeads + " vs " + numKvHeads);
+    if (rope && d_head % 2 != 0)
+      throw new IllegalArgumentException("d_head must be even for RoPE: " + d_head);
     this.d_model = d_model;
     this.numQueryHeads = numQueryHeads;
     this.numKvHeads = numKvHeads;
     this.groupSize = numQueryHeads / numKvHeads;
     this.d_head = d_head;
     this.causal = causal;
+    this.rope = rope;
     this.scale = Sqrt.FUNCTION.apply(DoubleScalar.of(d_head)).reciprocal();
-    this.cosSinCache = Cache.of(new CosSinTable(d_head, base), 64);
-    Wq = ConstantArray.of(DoubleScalar.INDETERMINATE, List.of(numQueryHeads, d_model, d_head));
-    Wk = ConstantArray.of(DoubleScalar.INDETERMINATE, List.of(numKvHeads, d_model, d_head));
-    Wv = ConstantArray.of(DoubleScalar.INDETERMINATE, List.of(numKvHeads, d_model, d_head));
+    this.cosSinCache = rope ? Cache.of(new CosSinTable(d_head, base), 64) : null;
+    List<Integer> qDims = List.of(numQueryHeads, d_model, d_head);
+    List<Integer> kvDims = List.of(numKvHeads, d_model, d_head);
+    Wq = ConstantArray.of(DoubleScalar.INDETERMINATE, qDims);
+    Wk = ConstantArray.of(DoubleScalar.INDETERMINATE, kvDims);
+    Wv = ConstantArray.of(DoubleScalar.INDETERMINATE, kvDims);
     Wo = ConstantArray.of(DoubleScalar.INDETERMINATE, List.of(numQueryHeads * d_head, d_model));
   }
 
@@ -112,14 +112,6 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
     return out;
   }
 
-  private void applyCausalMask(Tensor scores, int tLen) {
-    if (!causal)
-      return;
-    for (int i = 0; i < tLen; ++i)
-      for (int j = i + 1; j < tLen; ++j)
-        scores.set(NEG_INF, i, j);
-  }
-
   private Tensor softmaxBackward(Tensor probs, Tensor dProbs, int tLen) {
     Tensor dS = Array.numericZeros(tLen, tLen);
     for (int i = 0; i < tLen; ++i) {
@@ -133,87 +125,105 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
     return dS;
   }
 
-  private List<Tensor> zeroSliceList(int count, int tLen) {
-    List<Tensor> list = new ArrayList<>(count);
-    List<Integer> shape = List.of(tLen, d_head);
-    for (int i = 0; i < count; ++i)
-      list.add(Array.numericZeros(shape));
-    return list;
-  }
-
-  private static Tensor concatHeads(List<Tensor> parts) {
-    Tensor out = parts.get(0);
-    for (int i = 1; i < parts.size(); ++i)
-      out = Join.of(1, out, parts.get(i));
-    return out;
+  private record KvCache(Tensor kRot, Tensor v) {
   }
 
   private StepCache attendSingle(Tensor x) {
     int tLen = x.length();
-    Tensor cosSin = cosSinCache.apply(tLen);
+    Tensor cosSin = rope ? cosSinCache.apply(tLen) : null;
     List<KvCache> kvCaches = new ArrayList<>(numKvHeads);
     for (int kv = 0; kv < numKvHeads; ++kv) {
-      Tensor k = x.dot(Wk.ref(kv));
+      Tensor kRot = x.dot(Wk.ref(kv));
       Tensor v = x.dot(Wv.ref(kv));
-      kvCaches.add(new KvCache(k, applyRope(k, cosSin, false), v));
+      if (rope)
+        kRot = applyRope(kRot, cosSin, false);
+      kvCaches.add(new KvCache(kRot, v));
     }
-    List<QueryHeadCache> qHeadCaches = new ArrayList<>(numQueryHeads);
+    List<HeadCache> headCaches = new ArrayList<>(numQueryHeads);
     List<Tensor> pvs = new ArrayList<>(numQueryHeads);
-    for (int qh = 0; qh < numQueryHeads; ++qh) {
-      KvCache kvc = kvCaches.get(qh / groupSize);
-      Tensor q = x.dot(Wq.ref(qh));
-      Tensor qRot = applyRope(q, cosSin, false);
+    for (int h = 0; h < numQueryHeads; ++h) {
+      KvCache kvc = kvCaches.get(h / groupSize);
+      Tensor qRot = x.dot(Wq.ref(h));
+      if (rope)
+        qRot = applyRope(qRot, cosSin, false);
       Tensor scores = MatrixDotTranspose.of(qRot, kvc.kRot()).multiply(scale);
-      applyCausalMask(scores, tLen);
+      if (causal)
+        for (int i = 0; i < tLen; ++i)
+          for (int j = i + 1; j < tLen; ++j)
+            scores.set(NEG_INF, i, j);
       Tensor p = TensorMap.of(SoftmaxVector::of, scores);
       Tensor pv = p.dot(kvc.v());
-      qHeadCaches.add(new QueryHeadCache(q, qRot, p, pv));
+      headCaches.add(new HeadCache(qRot, kvc.kRot(), kvc.v(), p, pv));
       pvs.add(pv);
     }
-    // TODO simplify
-    return new StepCache(x, kvCaches, qHeadCaches, concatHeads(pvs));
+    return new StepCache(x, headCaches, Join.of(1, pvs));
   }
+  // private StepCache attendSingle2(Tensor x) {
+  // int tLen = x.length();
+  // Tensor cosSin = rope ? cosSinCache.apply(tLen) : null;
+  // List<HeadCache> headCaches = new ArrayList<>(numQueryHeads);
+  // List<Tensor> pvs = new ArrayList<>(numQueryHeads);
+  // for (int h = 0; h < numQueryHeads; ++h) {
+  // int kv = h / groupSize;
+  // Tensor qRot = x.dot(Wq.ref(h));
+  // Tensor kRot = x.dot(Wk.ref(kv));
+  // Tensor v = x.dot(Wv.ref(kv));
+  // if (rope) {
+  // qRot = applyRope(qRot, cosSin, false);
+  // kRot = applyRope(kRot, cosSin, false);
+  // }
+  // Tensor scores = MatrixDotTranspose.of(qRot, kRot).multiply(scale);
+  // if (causal)
+  // for (int i = 0; i < tLen; ++i)
+  // for (int j = i + 1; j < tLen; ++j)
+  // scores.set(NEG_INF, i, j);
+  // Tensor p = TensorMap.of(SoftmaxVector::of, scores);
+  // Tensor pv = p.dot(v);
+  // headCaches.add(new HeadCache(qRot, kRot, v, p, pv));
+  // pvs.add(pv);
+  // }
+  // return new StepCache(x, headCaches, Join.of(1, pvs));
+  // }
 
   private Tensor backSingle(Tensor gradOutput, StepCache cache) {
     int tLen = cache.x().length();
-    Tensor cosSin = cosSinCache.apply(tLen);
+    Tensor cosSin = rope ? cosSinCache.apply(tLen) : null;
     gWo = gWo.add(Transpose.of(cache.concat()).dot(gradOutput));
     Tensor dConcat = MatrixDotTranspose.of(gradOutput, Wo);
     Tensor dX = Array.numericZeros(tLen, d_model);
     Tensor xT = Transpose.of(cache.x());
-    List<Tensor> dKByKv = zeroSliceList(numKvHeads, tLen);
-    List<Tensor> dVByKv = zeroSliceList(numKvHeads, tLen);
-    for (int qh = 0; qh < numQueryHeads; ++qh) {
-      int kvIdx = qh / groupSize;
-      QueryHeadCache qhc = cache.qHeads().get(qh);
-      KvCache kvc = cache.kvs().get(kvIdx);
-      int start = qh * d_head;
-      Tensor dPv = Tensor.of(IntStream.range(0, tLen).mapToObj(i -> dConcat.get(i).extract(start, start + d_head)), tLen);
-      Tensor dP = MatrixDotTranspose.of(dPv, kvc.v());
-      Tensor dV = Transpose.of(qhc.p()).dot(dPv);
-      Tensor scaledDs = softmaxBackward(qhc.p(), dP, tLen).multiply(scale);
-      Tensor dQ = applyRope(scaledDs.dot(kvc.kRot()), cosSin, true);
-      Tensor dK = applyRope(Transpose.of(scaledDs).dot(qhc.qRot()), cosSin, true);
-      gWq.set(gWq.ref(qh).add(xT.dot(dQ)), qh);
-      dX = dX.add(MatrixDotTranspose.of(dQ, Wq.ref(qh)));
-      dKByKv.set(kvIdx, dKByKv.get(kvIdx).add(dK));
-      dVByKv.set(kvIdx, dVByKv.get(kvIdx).add(dV));
-    }
-    for (int kv = 0; kv < numKvHeads; ++kv) {
-      Tensor dKTotal = dKByKv.get(kv);
-      Tensor dVTotal = dVByKv.get(kv);
-      gWk.set(gWk.ref(kv).add(xT.dot(dKTotal)), kv);
-      gWv.set(gWv.ref(kv).add(xT.dot(dVTotal)), kv);
-      dX = dX.add(MatrixDotTranspose.of(dKTotal, Wk.ref(kv))) //
-          .add(MatrixDotTranspose.of(dVTotal, Wv.ref(kv)));
+    for (int h = 0; h < numQueryHeads; ++h) {
+      int kv = h / groupSize;
+      HeadCache hc = cache.heads().get(h);
+      int start = h * d_head;
+      Tensor dPv = Tensor.of(IntStream.range(0, tLen).mapToObj(i -> dConcat.ref(i).extract(start, start + d_head)), tLen);
+      Tensor dP = MatrixDotTranspose.of(dPv, hc.v());
+      Tensor dV = Transpose.of(hc.p()).dot(dPv);
+      Tensor scaledDs = softmaxBackward(hc.p(), dP, tLen).multiply(scale);
+      Tensor dQRot = scaledDs.dot(hc.kRot());
+      Tensor dKRot = Transpose.of(scaledDs).dot(hc.qRot());
+      Tensor dQ = dQRot;
+      Tensor dK = dKRot;
+      if (rope) {
+        dQ = applyRope(dQRot, cosSin, true);
+        dK = applyRope(dKRot, cosSin, true);
+      }
+      gWq.set(gWq.ref(h).add(xT.dot(dQ)), h);
+      gWk.set(gWk.ref(kv).add(xT.dot(dK)), kv);
+      gWv.set(gWv.ref(kv).add(xT.dot(dV)), kv);
+      dX = dX.add(MatrixDotTranspose.of(dQ, Wq.ref(h))) //
+          .add(MatrixDotTranspose.of(dK, Wk.ref(kv))) //
+          .add(MatrixDotTranspose.of(dV, Wv.ref(kv)));
     }
     return dX;
   }
 
   private void resetGradients() {
-    gWq = Array.numericZeros(numQueryHeads, d_model, d_head);
-    gWk = Array.numericZeros(numKvHeads, d_model, d_head);
-    gWv = Array.numericZeros(numKvHeads, d_model, d_head);
+    List<Integer> qDims = List.of(numQueryHeads, d_model, d_head);
+    List<Integer> kvDims = List.of(numKvHeads, d_model, d_head);
+    gWq = Array.numericZeros(qDims);
+    gWk = Array.numericZeros(kvDims);
+    gWv = Array.numericZeros(kvDims);
     gWo = Array.numericZeros(numQueryHeads * d_head, d_model);
   }
 
@@ -227,10 +237,15 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   @Override
   public Tensor forwardBatch(Tensor X) {
     int length = X.length();
-    caches = X.stream() //
-        .map(this::attendSingle) //
-        .collect(Collectors.toCollection(() -> new ArrayList<>(length)));
-    return TensorMap.of(stepCache -> stepCache.concat().dot(Wo), caches, length);
+    List<StepCache> stepCaches = new ArrayList<>(length);
+    List<Tensor> outputs = new ArrayList<>(length);
+    for (int i = 0; i < length; ++i) {
+      StepCache sc = attendSingle(X.ref(i));
+      stepCaches.add(sc);
+      outputs.add(sc.concat().dot(Wo));
+    }
+    caches = stepCaches;
+    return Tensor.of(outputs.stream(), length);
   }
 
   @Override
@@ -249,9 +264,11 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   public void initialize(RandomGenerator randomGenerator) {
     Scalar sigma = Sqrt.FUNCTION.apply(RealScalar.of(2.0 / d_model));
     Distribution distribution = NormalDistribution.of(sigma.zero(), sigma);
-    Wq = RandomVariate.of(distribution, randomGenerator, List.of(numQueryHeads, d_model, d_head));
-    Wk = RandomVariate.of(distribution, randomGenerator, List.of(numKvHeads, d_model, d_head));
-    Wv = RandomVariate.of(distribution, randomGenerator, List.of(numKvHeads, d_model, d_head));
+    List<Integer> qDims = List.of(numQueryHeads, d_model, d_head);
+    List<Integer> kvDims = List.of(numKvHeads, d_model, d_head);
+    Wq = RandomVariate.of(distribution, randomGenerator, qDims);
+    Wk = RandomVariate.of(distribution, randomGenerator, kvDims);
+    Wv = RandomVariate.of(distribution, randomGenerator, kvDims);
     Scalar oSigma = Sqrt.FUNCTION.apply(RealScalar.of(2.0 / (numQueryHeads * d_head)));
     Wo = RandomVariate.of(NormalDistribution.of(oSigma.zero(), oSigma), randomGenerator, List.of(numQueryHeads * d_head, d_model));
   }
@@ -272,7 +289,7 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   }
 
   @Override
-  public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
+  public void step(Tensor delta, boolean decayInLoss, Scalar eta) {
     Tensor W = parameters();
     Tensor dW = netRegularization.addSneakDecay(delta, decayInLoss, W);
     W = W.add(dW.multiply(eta.negate()));
@@ -285,6 +302,12 @@ public class RopeGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise("GroupedQueryAttention", d_model, numQueryHeads, numKvHeads, d_head, causal, netRegularization);
+    StringBuilder stringBuilder = new StringBuilder();
+    stringBuilder.append(numKvHeads).append(", ").append(d_head);
+    if (causal)
+      stringBuilder.append(", causal");
+    if (rope)
+      stringBuilder.append(", rope");
+    return MathematicaFormat.concise("GroupedQueryAttention", d_model, numQueryHeads, stringBuilder, netRegularization);
   }
 }

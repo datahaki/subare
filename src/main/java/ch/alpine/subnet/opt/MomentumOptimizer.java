@@ -20,7 +20,7 @@ class MomentumOptimizer extends AbstractNetOptimizer {
     public void run() {
       Tensor g = netOptimizable.gradient(weightDecay);
       v = Objects.isNull(v) ? g : v.multiply(beta).add(g);
-      netOptimizable.step(weightDecay, v, eta());
+      netOptimizable.step(v, weightDecay, eta());
     }
   }
 

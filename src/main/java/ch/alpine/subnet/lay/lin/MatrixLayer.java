@@ -103,7 +103,7 @@ public class MatrixLayer extends AbstractTrainableNetLayer {
   }
 
   @Override // from ParametricLayer
-  public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
+  public void step(Tensor delta, boolean decayInLoss, Scalar eta) {
     Tensor dW = netRegularization.addSneakDecay(delta, decayInLoss, W);
     W = W.add(dW.multiply(eta.negate()));
   }

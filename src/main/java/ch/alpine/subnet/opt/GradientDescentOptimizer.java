@@ -12,7 +12,6 @@ class GradientDescentOptimizer extends AbstractNetOptimizer {
 
   @Override
   Runnable create(NetOptimizable netOptimizable) {
-    // TODO eta() should not never be zero here!
-    return () -> netOptimizable.step(weightDecay, netOptimizable.gradient(weightDecay), eta());
+    return () -> netOptimizable.step(netOptimizable.gradient(weightDecay), weightDecay, eta());
   }
 }

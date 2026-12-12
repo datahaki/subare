@@ -27,7 +27,7 @@ import ch.alpine.tensor.sca.exp.Exp;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 /** Grouped-query self-attention layer without bias. */
-public class GroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
+public class DeprGroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
   private record KvCache(Tensor k, Tensor v) {
@@ -42,9 +42,9 @@ public class GroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   private record HeadGrad(Tensor dK, Tensor dV, Tensor dX) {
   }
 
-  public static GroupedQueryAttentionLayer of( //
+  public static DeprGroupedQueryAttentionLayer of( //
       int d_model, int numHeads, int numKvGroups, int d_k, boolean causal) {
-    return new GroupedQueryAttentionLayer(d_model, numHeads, numKvGroups, d_k, causal);
+    return new DeprGroupedQueryAttentionLayer(d_model, numHeads, numKvGroups, d_k, causal);
   }
 
   private final int d_model;
@@ -69,7 +69,7 @@ public class GroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   private transient Tensor gWv;
   private transient Tensor gWo;
 
-  protected GroupedQueryAttentionLayer( //
+  protected DeprGroupedQueryAttentionLayer( //
       int d_model, int numHeads, int numKvGroups, int d_k, boolean causal) {
     if (numHeads % numKvGroups != 0) {
       throw new IllegalArgumentException(numHeads + " not divisible by " + numKvGroups);
@@ -111,7 +111,7 @@ public class GroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
         }
       }
     }
-    Tensor p = Tensor.of(scores.stream().map(GroupedQueryAttentionLayer::softmaxRow));
+    Tensor p = Tensor.of(scores.stream().map(DeprGroupedQueryAttentionLayer::softmaxRow));
     Tensor y = p.dot(kv.v());
     return new HeadCache(q, p, y);
   }
@@ -270,7 +270,7 @@ public class GroupedQueryAttentionLayer extends AbstractTrainableNetLayer {
   }
 
   @Override // from NetOptimizable
-  public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
+  public void step(Tensor delta, boolean decayInLoss, Scalar eta) {
     Tensor W = parameters();
     Tensor dW = netRegularization.addSneakDecay(delta, decayInLoss, W);
     W = W.add(dW.multiply(eta.negate()));

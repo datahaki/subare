@@ -81,8 +81,8 @@ class BiasedConvolution1DLayer extends Convolution1DLayer {
   }
 
   @Override // from ParametricLayer
-  public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
-    super.step(decayInLoss, delta.ref(0), eta);
+  public void step(Tensor delta, boolean decayInLoss, Scalar eta) {
+    super.step(delta.ref(0), decayInLoss, eta);
     b = b.add(delta.ref(1).multiply(eta.negate()));
   }
 

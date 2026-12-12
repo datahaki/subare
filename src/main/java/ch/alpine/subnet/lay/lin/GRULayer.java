@@ -255,7 +255,7 @@ public class GRULayer extends AbstractTrainableNetLayer {
   }
 
   @Override
-  public void step(boolean decayInLoss, Tensor delta, Scalar eta) {
+  public void step(Tensor delta, boolean decayInLoss, Scalar eta) {
     Tensor W = parameters();
     Tensor dW = netRegularization.addSneakDecay(delta, decayInLoss, W);
     W = W.add(dW.multiply(eta.negate()));

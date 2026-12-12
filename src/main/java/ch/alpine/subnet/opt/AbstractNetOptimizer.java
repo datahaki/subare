@@ -36,7 +36,7 @@ abstract class AbstractNetOptimizer implements NetOptimizer {
     return weightDecay;
   }
 
-  Scalar eta() {
+  final Scalar eta() {
     return eta;
   }
 }

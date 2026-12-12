@@ -1,0 +1,64 @@
+package ch.alpine.subnet.lay.att;
+
+import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
+import ch.alpine.tensor.Scalar;
+import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.Tensors;
+import ch.alpine.tensor.alg.Array;
+import ch.alpine.tensor.ext.Cache;
+
+abstract class RopeNetLayer extends AbstractTrainableNetLayer {
+  final boolean causal;
+  final boolean rope;
+  final int d_head;
+  final Cache<Integer, Tensor> cosSinCache;
+
+  public RopeNetLayer(boolean causal, boolean rope, int d_head, double base) {
+    this.causal = causal;
+    if (rope && d_head % 2 != 0)
+      throw new IllegalArgumentException("d_head must be even for RoPE: " + d_head);
+    this.rope = rope;
+    this.d_head = d_head;
+    this.cosSinCache = rope ? Cache.of(new CosSinTable(d_head, base), 64) : null;
+  }
+
+  final Tensor applyRope(Tensor qk, Tensor cosSin, boolean transpose) {
+    int tLen = qk.length();
+    int d_k = d_head;
+    int half = d_k / 2;
+    Tensor out = Tensors.reserve(tLen);
+    for (int pos = 0; pos < tLen; ++pos) {
+      Tensor vec = qk.ref(pos);
+      Tensor csRow = cosSin.ref(pos);
+      Tensor rot = Tensors.reserve(d_k);
+      for (int m = 0; m < half; ++m) {
+        Scalar a = vec.Get(2 * m);
+        Scalar b = vec.Get(2 * m + 1);
+        Scalar c = csRow.Get(m, 0);
+        Scalar s = csRow.Get(m, 1);
+        if (!transpose) {
+          rot.append(a.multiply(c).subtract(b.multiply(s)));
+          rot.append(a.multiply(s).add(b.multiply(c)));
+        } else {
+          rot.append(a.multiply(c).add(b.multiply(s)));
+          rot.append(b.multiply(c).subtract(a.multiply(s)));
+        }
+      }
+      out.append(rot);
+    }
+    return out;
+  }
+
+  final Tensor softmaxBackward(Tensor probs, Tensor dProbs, int tLen) {
+    Tensor dS = Array.numericZeros(tLen, tLen);
+    for (int i = 0; i < tLen; ++i) {
+      Tensor pRow = probs.ref(i);
+      Tensor dpRow = dProbs.ref(i);
+      Scalar dotPdp = (Scalar) pRow.dot(dpRow);
+      for (int j = 0; j < tLen; ++j)
+        if (!causal || j <= i)
+          dS.set(pRow.Get(j).multiply(dpRow.Get(j).subtract(dotPdp)), i, j);
+    }
+    return dS;
+  }
+}

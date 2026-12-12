@@ -4,7 +4,6 @@ package ch.alpine.subnet.lay.att;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
-import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.subnet.lay.TrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
@@ -16,7 +15,6 @@ import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Transpose;
-import ch.alpine.tensor.ext.Cache;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.mat.MatrixDotTranspose;
 import ch.alpine.tensor.nrm.SoftmaxVector;
@@ -25,7 +23,7 @@ import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
-public class SelfAttentionLayer extends AbstractTrainableNetLayer {
+public class SelfAttentionLayer extends RopeNetLayer {
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
   private record StepCache(Tensor x, Tensor q, Tensor k, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
@@ -41,10 +39,7 @@ public class SelfAttentionLayer extends AbstractTrainableNetLayer {
 
   private final int d_model;
   private final int d_k;
-  private final boolean causal;
-  private final boolean rope;
   private final Scalar scale;
-  private final Cache<Integer, Tensor> cosSinCache;
   private Tensor Wq;
   private Tensor Wk;
   private Tensor Wv;
@@ -54,44 +49,14 @@ public class SelfAttentionLayer extends AbstractTrainableNetLayer {
   private transient Tensor gWv;
 
   private SelfAttentionLayer(int d_model, int d_k, boolean causal, boolean rope, double base) {
-    if (rope && d_k % 2 != 0)
-      throw new IllegalArgumentException("d_k must be even for RoPE: " + d_k);
+    super(causal, rope, d_k, base);
     this.d_model = d_model;
     this.d_k = d_k;
-    this.causal = causal;
-    this.rope = rope;
     this.scale = Sqrt.FUNCTION.apply(DoubleScalar.of(d_k)).reciprocal();
-    this.cosSinCache = rope ? Cache.of(new CosSinTable(d_k, base), 64) : null;
     List<Integer> dims = List.of(d_model, d_k);
     Wq = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
     Wk = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
     Wv = ConstantArray.of(DoubleScalar.INDETERMINATE, dims);
-  }
-
-  private Tensor applyRope(Tensor qk, Tensor cosSin, boolean transpose) {
-    int tLen = qk.length();
-    int half = d_k / 2;
-    Tensor out = Tensors.reserve(tLen);
-    for (int pos = 0; pos < tLen; ++pos) {
-      Tensor vec = qk.ref(pos);
-      Tensor csRow = cosSin.ref(pos);
-      Tensor rot = Tensors.reserve(d_k);
-      for (int m = 0; m < half; ++m) {
-        Scalar a = vec.Get(2 * m);
-        Scalar b = vec.Get(2 * m + 1);
-        Scalar c = csRow.Get(m, 0);
-        Scalar s = csRow.Get(m, 1);
-        if (!transpose) {
-          rot.append(a.multiply(c).subtract(b.multiply(s)));
-          rot.append(a.multiply(s).add(b.multiply(c)));
-        } else {
-          rot.append(a.multiply(c).add(b.multiply(s)));
-          rot.append(b.multiply(c).subtract(a.multiply(s)));
-        }
-      }
-      out.append(rot);
-    }
-    return out;
   }
 
   private StepCache attendSingle(Tensor x) {
@@ -119,16 +84,7 @@ public class SelfAttentionLayer extends AbstractTrainableNetLayer {
     int tLen = cache.x().length();
     Tensor dP = MatrixDotTranspose.of(gradOutput, cache.v());
     Tensor dV = Transpose.of(cache.p()).dot(gradOutput);
-    Tensor dS = Array.numericZeros(tLen, tLen);
-    for (int i = 0; i < tLen; ++i) {
-      Tensor pRow = cache.p().ref(i);
-      Tensor dpRow = dP.ref(i);
-      Scalar dotPdp = (Scalar) pRow.dot(dpRow);
-      for (int j = 0; j < tLen; ++j)
-        if (!causal || j <= i)
-          dS.set(pRow.Get(j).multiply(dpRow.Get(j).subtract(dotPdp)), i, j);
-    }
-    Tensor scaledDs = dS.multiply(scale);
+    Tensor scaledDs = softmaxBackward(cache.p(), dP, tLen).multiply(scale);
     Tensor dQRot = scaledDs.dot(cache.kRot());
     Tensor dKRot = Transpose.of(scaledDs).dot(cache.qRot());
     Tensor dQ = dQRot;

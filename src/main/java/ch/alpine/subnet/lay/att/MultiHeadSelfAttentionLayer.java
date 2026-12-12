@@ -7,7 +7,6 @@ import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.subnet.lay.TrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
@@ -29,7 +28,7 @@ import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.c.NormalDistribution;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
-public class MultiHeadSelfAttentionLayer extends AbstractTrainableNetLayer {
+public class MultiHeadSelfAttentionLayer extends RopeNetLayer {
   private static final Scalar NEG_INF = RealScalar.of(-1e9);
 
   record HeadCache(Tensor q, Tensor k, Tensor qRot, Tensor kRot, Tensor v, Tensor p, Tensor pv) {
@@ -49,8 +48,6 @@ public class MultiHeadSelfAttentionLayer extends AbstractTrainableNetLayer {
   private final int d_model;
   private final int numHeads;
   private final int d_head;
-  private final boolean causal;
-  private final boolean rope;
   private final Scalar scale;
   private final Cache<Integer, Tensor> cosSinCache;
   private Tensor Wq;
@@ -64,13 +61,10 @@ public class MultiHeadSelfAttentionLayer extends AbstractTrainableNetLayer {
   private transient Tensor gWo;
 
   MultiHeadSelfAttentionLayer(int d_model, int numHeads, int d_head, boolean causal, boolean rope, double base) {
-    if (rope && d_head % 2 != 0)
-      throw new IllegalArgumentException("d_head must be even for RoPE: " + d_head);
+    super(causal, rope, d_head, base);
     this.d_model = d_model;
     this.numHeads = numHeads;
     this.d_head = d_head;
-    this.causal = causal;
-    this.rope = rope;
     this.scale = Sqrt.FUNCTION.apply(DoubleScalar.of(d_head)).reciprocal();
     this.cosSinCache = rope ? Cache.of(new CosSinTable(d_head, base), 64) : null;
     List<Integer> qkvDims = List.of(numHeads, d_model, d_head);
@@ -78,46 +72,6 @@ public class MultiHeadSelfAttentionLayer extends AbstractTrainableNetLayer {
     Wk = ConstantArray.of(DoubleScalar.INDETERMINATE, qkvDims);
     Wv = ConstantArray.of(DoubleScalar.INDETERMINATE, qkvDims);
     Wo = ConstantArray.of(DoubleScalar.INDETERMINATE, List.of(numHeads * d_head, d_model));
-  }
-
-  private Tensor applyRope(Tensor qk, Tensor cosSin, boolean transpose) {
-    int tLen = qk.length();
-    int half = d_head / 2;
-    Tensor out = Tensors.reserve(tLen);
-    for (int pos = 0; pos < tLen; ++pos) {
-      Tensor vec = qk.ref(pos);
-      Tensor csRow = cosSin.ref(pos);
-      Tensor rot = Tensors.reserve(d_head);
-      for (int m = 0; m < half; ++m) {
-        Scalar a = vec.Get(2 * m);
-        Scalar b = vec.Get(2 * m + 1);
-        Scalar c = csRow.Get(m, 0);
-        Scalar s = csRow.Get(m, 1);
-        if (!transpose) {
-          rot.append(a.multiply(c).subtract(b.multiply(s)));
-          rot.append(a.multiply(s).add(b.multiply(c)));
-        } else {
-          rot.append(a.multiply(c).add(b.multiply(s)));
-          rot.append(b.multiply(c).subtract(a.multiply(s)));
-        }
-      }
-      out.append(rot);
-    }
-    return out;
-  }
-
-  // TODO this is redundant to SelfAttLayer -> share
-  private Tensor softmaxBackward(Tensor probs, Tensor dProbs, int tLen) {
-    Tensor dS = Array.numericZeros(tLen, tLen);
-    for (int i = 0; i < tLen; ++i) {
-      Tensor pRow = probs.ref(i);
-      Tensor dpRow = dProbs.ref(i);
-      Scalar dotPdp = (Scalar) pRow.dot(dpRow);
-      for (int j = 0; j < tLen; ++j)
-        if (!causal || j <= i)
-          dS.set(pRow.Get(j).multiply(dpRow.Get(j).subtract(dotPdp)), i, j);
-    }
-    return dS;
   }
 
   private StepCache attendSingle(Tensor x) {

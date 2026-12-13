@@ -153,6 +153,6 @@ public class CutSelfAttentionLayer extends RopeNetLayer {
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise("SelfAttention", d_model, attributes(), netRegularization);
+    return MathematicaFormat.concise("CutSelfAttention", d_model, attributes(), netRegularization);
   }
 }

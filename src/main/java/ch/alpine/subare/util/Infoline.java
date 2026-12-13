@@ -8,8 +8,8 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
+import ch.alpine.tensor.io.DecimalForm;
 import ch.alpine.tensor.sca.Chop;
-import ch.alpine.tensor.sca.Round;
 
 public record Infoline(Scalar error, Scalar loss) {
   public static Infoline of(DiscreteModel discreteModel, DiscreteQsa ref, DiscreteQsa qsa) {
@@ -36,6 +36,6 @@ public record Infoline(Scalar error, Scalar loss) {
 
   @Override
   public final String toString() {
-    return error.maps(Round._3) + " " + loss.maps(Round._3);
+    return error.maps(DecimalForm._3) + " " + loss.maps(DecimalForm._3);
   }
 }

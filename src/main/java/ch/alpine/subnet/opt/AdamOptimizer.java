@@ -16,7 +16,9 @@ import ch.alpine.tensor.sca.pow.Sqrt;
 /** Adaptive Moment Estimation */
 class AdamOptimizer extends AbstractNetOptimizer {
   private class Updater implements Runnable {
-    private static final Scalar EPS = RealScalar.of(1E-12);
+    /** EPS prevents division by zero
+     * chatgpt and gemini recommend 1E-8 even for double precision */
+    private static final Scalar EPS = RealScalar.of(1E-8);
     private static final ScalarUnaryOperator SUO = s -> Sqrt.FUNCTION.apply(s).add(EPS);
     final NetOptimizable netOptimizable;
     Tensor m;

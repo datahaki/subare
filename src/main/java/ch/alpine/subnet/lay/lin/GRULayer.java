@@ -20,7 +20,6 @@ import ch.alpine.tensor.alg.Dimensions;
 import ch.alpine.tensor.alg.FoldList;
 import ch.alpine.tensor.alg.VectorQ;
 import ch.alpine.tensor.ext.Integers;
-import ch.alpine.tensor.ext.PackageTestAccess;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.lie.TensorProduct;
 import ch.alpine.tensor.mat.MatrixDotTranspose;
@@ -37,7 +36,11 @@ import ch.alpine.tensor.sca.tri.Tanh;
  * - z_t = sigmoid(x_t * W_z + h_{t-1} * U_z)
  * - r_t = sigmoid(x_t * W_r + h_{t-1} * U_r)
  * - h~_t = tanh(x_t * W_h + (r_t * h_{t-1}) * U_h)
- * - h_t = (1 - z_t) * h_{t-1} + z_t * h~_t */
+ * - h_t = (1 - z_t) * h_{t-1} + z_t * h~_t
+ * 
+ * forward pass maps
+ * _input of dimensions (seq_len, d_in) to
+ * output of dimensions (seq_len, d_hidden) */
 public class GRULayer extends AbstractTrainableNetLayer {
   private record ParamSet(Tensor wz, Tensor wr, Tensor wh, Tensor uz, Tensor ur, Tensor uh) {
     List<Tensor> asList() {
@@ -62,22 +65,18 @@ public class GRULayer extends AbstractTrainableNetLayer {
   private record StepBackResult(Tensor nextGradHRec, Tensor gradInput) {
   }
 
-  @PackageTestAccess
-  Tensor W_z;
-  @PackageTestAccess
-  Tensor W_r;
-  @PackageTestAccess
-  Tensor W_h;
-  @PackageTestAccess
-  Tensor U_z;
-  @PackageTestAccess
-  Tensor U_r;
-  @PackageTestAccess
-  Tensor U_h;
+  private Tensor W_z;
+  private Tensor W_r;
+  private Tensor W_h;
+  private Tensor U_z;
+  private Tensor U_r;
+  private Tensor U_h;
   // ---
   private transient List<StepCache> caches;
   private transient ParamSet grads;
 
+  /** @param d_in
+   * @param d_hidden */
   public GRULayer(int d_in, int d_hidden) {
     Integers.requirePositive(d_in);
     Integers.requirePositive(d_hidden);

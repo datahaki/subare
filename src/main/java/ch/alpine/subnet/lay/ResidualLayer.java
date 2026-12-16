@@ -2,6 +2,7 @@
 package ch.alpine.subnet.lay;
 
 import java.io.Serializable;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import ch.alpine.tensor.Tensor;
@@ -18,7 +19,7 @@ public class ResidualLayer implements NetLayer, Serializable {
   private final NetLayer netLayer;
 
   public ResidualLayer(NetLayer netLayer) {
-    this.netLayer = netLayer;
+    this.netLayer = Objects.requireNonNull(netLayer);
   }
 
   @Override

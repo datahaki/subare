@@ -39,4 +39,7 @@ abstract class AbstractNetOptimizer implements NetOptimizer {
   final Scalar eta() {
     return eta;
   }
+
+  @Override
+  public abstract String toString();
 }

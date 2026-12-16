@@ -6,6 +6,7 @@ import java.util.Objects;
 import ch.alpine.subnet.lay.NetLayer;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.io.MathematicaFormat;
 
 class MomentumOptimizer extends AbstractNetOptimizer {
   private class Updater implements Runnable {
@@ -34,5 +35,10 @@ class MomentumOptimizer extends AbstractNetOptimizer {
   @Override
   Runnable create(NetOptimizable netOptimizable) {
     return new Updater(netOptimizable);
+  }
+
+  @Override
+  public String toString() {
+    return MathematicaFormat.concise("MomentumOptimizer", eta(), beta);
   }
 }

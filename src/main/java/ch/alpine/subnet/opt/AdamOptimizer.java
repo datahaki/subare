@@ -8,6 +8,7 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.api.ScalarUnaryOperator;
+import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.itp.LinearBinaryAverage;
 import ch.alpine.tensor.red.Entrywise;
 import ch.alpine.tensor.sca.pow.Power;
@@ -55,5 +56,10 @@ class AdamOptimizer extends AbstractNetOptimizer {
   @Override
   Runnable create(NetOptimizable netOptimizable) {
     return new Updater(netOptimizable);
+  }
+  
+  @Override
+  public String toString() {
+    return MathematicaFormat.concise("AdamOptimizer", eta(), beta1, beta2);
   }
 }

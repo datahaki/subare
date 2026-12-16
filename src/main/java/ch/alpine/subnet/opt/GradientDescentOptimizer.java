@@ -3,6 +3,7 @@ package ch.alpine.subnet.opt;
 
 import ch.alpine.subnet.lay.NetLayer;
 import ch.alpine.tensor.Scalar;
+import ch.alpine.tensor.io.MathematicaFormat;
 
 /** simple gradient descent */
 class GradientDescentOptimizer extends AbstractNetOptimizer {
@@ -13,5 +14,10 @@ class GradientDescentOptimizer extends AbstractNetOptimizer {
   @Override
   Runnable create(NetOptimizable netOptimizable) {
     return () -> netOptimizable.step(netOptimizable.gradient(weightDecay), weightDecay, eta());
+  }
+
+  @Override
+  public String toString() {
+    return MathematicaFormat.concise("GradientDescentOptimizer", eta());
   }
 }

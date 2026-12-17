@@ -20,11 +20,11 @@ import ch.alpine.tensor.io.MathematicaFormat;
  * 
  * <p>inspired by
  * <a href="https://reference.wolfram.com/language/ref/ExtractLayer.html">ExtractLayer</a> */
-public class Extract0Layer implements NetLayer, Serializable {
+public class ExtractLayer implements NetLayer, Serializable {
   private final int index;
   private transient Tensor inputCache;
 
-  public Extract0Layer(int index) {
+  public ExtractLayer(int index) {
     this.index = index;
   }
 

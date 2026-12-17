@@ -13,10 +13,10 @@ import ch.alpine.tensor.alg.ArrayQ;
 import ch.alpine.tensor.alg.Dimensions;
 import ch.alpine.tensor.mat.HilbertMatrix;
 
-class Extract0LayerTest {
+class ExtractLayerTest {
   @Test
   void test() {
-    Extract0Layer extractLayer = new Extract0Layer(9);
+    ExtractLayer extractLayer = new ExtractLayer(9);
     Tensor x = HilbertMatrix.of(10, 16);
     Tensor y = extractLayer.forward(x);
     assertEquals(Dimensions.of(y), List.of(16));
@@ -26,7 +26,7 @@ class Extract0LayerTest {
 
   @Test
   void testBatch() {
-    Extract0Layer extractLayer = new Extract0Layer(9);
+    ExtractLayer extractLayer = new ExtractLayer(9);
     Tensor X = Tensors.of(HilbertMatrix.of(10, 16), HilbertMatrix.of(10, 16));
     Tensor Y = extractLayer.forwardBatch(X);
     assertEquals(Dimensions.of(Y), List.of(2, 16));

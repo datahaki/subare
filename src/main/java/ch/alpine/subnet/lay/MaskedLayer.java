@@ -2,76 +2,82 @@
 package ch.alpine.subnet.lay;
 
 import java.io.Serializable;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import ch.alpine.subnet.los.LossFunction;
-import ch.alpine.subnet.los.SquaredErrorLoss;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorZip;
 import ch.alpine.tensor.ext.Integers;
-import ch.alpine.tensor.red.Times;
 
 public class MaskedLayer implements SpecialTerminalLayer, Serializable {
-  private static final int VALUE_COL = 0;
-  private static final int MASK_COL = 1;
+  public static final int COL_V = 0;
+  public static final int COL_M = 1;
+  // ---
   private final NetLayer netLayer;
-  private final LossFunction baseLossFunction;
+  private final LossFunction lossFunction;
   private transient Tensor inputCache;
 
-  /** @param netLayer that takes input tensor of {n, 2} and outputs {n} */
-  public MaskedLayer(NetLayer netLayer, LossFunction baseLossFunction) {
-    this.netLayer = netLayer;
-    this.baseLossFunction = baseLossFunction;
+  /** @param netLayer that takes input tensor of 2xN and outputs N */
+  public MaskedLayer(NetLayer netLayer, LossFunction lossFunction) {
+    this.netLayer = Objects.requireNonNull(netLayer);
+    this.lossFunction = lossFunction;
   }
 
-  public MaskedLayer(NetLayer netLayer) {
-    this(netLayer, SquaredErrorLoss.INSTANCE);
-  }
-
-  private Tensor inject(Tensor x, Tensor y) {
-    Tensor mask = x.get(Tensor.ALL, MASK_COL);
-    Integers.requireEquals(mask.length(), y.length());
-    Tensor out = y;
+  private Tensor inject(Tensor x, Tensor output) {
+    output = output.copy();
+    Tensor valu = x.ref(COL_V);
+    Tensor mask = x.ref(COL_M);
+    Integers.requireEquals(mask.length(), output.length());
     for (int i = 0; i < mask.length(); ++i)
-      if (Scalars.isZero(mask.Get(i))) {
-        if (out == y)
-          out = y.copy();
-        out.set(x.Get(i, VALUE_COL), i);
-      }
-    return out;
-  }
-
-  private static Tensor zeroMaskGrad(Tensor gradInput, boolean batch) {
-    if (batch)
-      gradInput.set(Scalar::zero, Tensor.ALL, Tensor.ALL, MASK_COL);
-    else
-      gradInput.set(Scalar::zero, Tensor.ALL, MASK_COL);
-    return gradInput;
+      if (Scalars.isZero(mask.Get(i)))
+        output.set(valu.ref(i), i);
+    return output;
   }
 
   @Override
   public Tensor forward(Tensor x) {
-    return inject(x, netLayer.forward(inputCache = x));
+    Tensor y = netLayer.forward(inputCache = x);
+    return inject(x, y);
   }
 
   @Override
   public Tensor forwardBatch(Tensor X) {
-    return TensorZip.of(this::inject, X, netLayer.forwardBatch(inputCache = X));
+    Tensor Y = netLayer.forwardBatch(inputCache = X);
+    return TensorZip.of(this::inject, X, Y);
   }
 
   @Override
   public Tensor back(Tensor gradOutput) {
-    Tensor mask = inputCache.get(Tensor.ALL, MASK_COL);
-    return zeroMaskGrad(netLayer.back(Times.of(mask, gradOutput)), false);
+    // TODO explicit apply zero to unmasked places
+    Tensor back = netLayer.back(gradOutput);
+    back.set(Scalar::zero, COL_M, Tensor.ALL);
+    return back;
   }
 
   @Override
   public Tensor backBatch(Tensor gradOutput) {
-    Tensor masks = inputCache.get(Tensor.ALL, Tensor.ALL, MASK_COL);
-    return zeroMaskGrad(netLayer.backBatch(Times.of(masks, gradOutput)), true);
+    Tensor backBatch = netLayer.backBatch(gradOutput);
+    backBatch.set(Scalar::zero, Tensor.ALL, COL_M, Tensor.ALL);
+    return backBatch;
   }
+  // @Override
+  // public Tensor back(Tensor gradOutput) {
+  // Tensor maskedGrad = Times.of(inputCache.ref(1), gradOutput);
+  // Tensor back = netLayer.back(maskedGrad);
+  // back.set(Scalar::zero, 1, Tensor.ALL);
+  // return back;
+  // }
+  //
+  // @Override
+  // public Tensor backBatch(Tensor gradOutput) {
+  // Tensor maskedGrad = TensorZip.of(Times::of, inputCache.get(Tensor.ALL, 1), gradOutput);
+  // Tensor backBatch = netLayer.backBatch(maskedGrad);
+  // backBatch.set(Scalar::zero, Tensor.ALL, 1, Tensor.ALL);
+  // return backBatch;
+  // }
 
   @Override
   public Stream<NetLayer> nested() {
@@ -79,17 +85,17 @@ public class MaskedLayer implements SpecialTerminalLayer, Serializable {
   }
 
   @Override
-  public String toString() {
-    return "MaskedLayer";
-  }
-
-  @Override
   public LossFunction lossFunction() {
-    return new MaskedLossFunction(baseLossFunction) {
+    return new MaskedLossFunction(lossFunction) {
       @Override
       protected Tensor inputCache() {
         return inputCache;
       }
     };
+  }
+
+  @Override
+  public String toString() {
+    return "MaskedLayer";
   }
 }

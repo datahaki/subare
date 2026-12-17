@@ -43,7 +43,7 @@ public class MaskedLayer implements SpecialTerminalLayer, Serializable {
     return out;
   }
 
-  private Tensor zeroMaskGrad(Tensor gradInput, boolean batch) {
+  private static Tensor zeroMaskGrad(Tensor gradInput, boolean batch) {
     if (batch)
       gradInput.set(Scalar::zero, Tensor.ALL, Tensor.ALL, MASK_COL);
     else

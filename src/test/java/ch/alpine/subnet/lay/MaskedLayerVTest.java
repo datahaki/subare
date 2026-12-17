@@ -8,7 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import ch.alpine.subnet.lay.lin.LinearLayer;
-import ch.alpine.subnet.lay.red.ExtractLayer;
+import ch.alpine.subnet.lay.red.Extract0Layer;
 import ch.alpine.subnet.lay.str.Flatten1Layer;
 import ch.alpine.subnet.los.LossFunction;
 import ch.alpine.subnet.los.NetLoss;
@@ -47,7 +47,7 @@ class MaskedLayerVTest {
   @Test
   void testExtract() {
     Tensor x = Tensors.fromString("{{3,0,9},{0,1,0}}");
-    NetLayer netLayer = NetChain.join(new ExtractLayer(0));
+    NetLayer netLayer = NetChain.join(new Extract0Layer(0));
     MaskedLayerV maskedLayer = new MaskedLayerV(netLayer, SquaredErrorLoss.INSTANCE);
     Serialization.copy(maskedLayer);
     Tensor y = maskedLayer.forward(x);

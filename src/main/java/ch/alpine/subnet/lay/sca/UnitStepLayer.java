@@ -13,6 +13,7 @@ import ch.alpine.tensor.sca.UnitStep;
 /** for binary classification */
 public class UnitStepLayer implements SpecialTerminalLayer, Serializable {
   private transient Tensor logits;
+  
 
   /** @param x required to be a scalar
    * @return integer scalar 0 or 1 */
@@ -28,7 +29,7 @@ public class UnitStepLayer implements SpecialTerminalLayer, Serializable {
 
   @Override
   public LossFunction lossFunction() {
-    return new ModifiedPredictionLoss(BinaryCrossEntropy.SCALAR) {
+    return new ModifiedPredictionLoss(BinaryCrossEntropy.INSTANCE) {
       @Override
       protected Tensor prediction() {
         return logits;

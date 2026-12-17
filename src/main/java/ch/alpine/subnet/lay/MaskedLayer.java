@@ -1,3 +1,4 @@
+// code by jph
 package ch.alpine.subnet.lay;
 
 import java.io.Serializable;

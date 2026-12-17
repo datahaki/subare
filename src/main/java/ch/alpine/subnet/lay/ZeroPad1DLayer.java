@@ -1,3 +1,4 @@
+// code by gemini
 package ch.alpine.subnet.lay;
 
 import java.io.Serializable;
@@ -63,4 +64,3 @@ public class ZeroPad1DLayer implements NetLayer, Serializable {
     return MathematicaFormat.concise("ZeroPad1D", padLeft, padRight);
   }
 }
-

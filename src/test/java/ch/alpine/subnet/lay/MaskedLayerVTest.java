@@ -12,6 +12,7 @@ import ch.alpine.subnet.lay.red.ExtractLayer;
 import ch.alpine.subnet.lay.str.Flatten1Layer;
 import ch.alpine.subnet.los.LossFunction;
 import ch.alpine.subnet.los.NetLoss;
+import ch.alpine.subnet.los.SquaredErrorLoss;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
@@ -20,14 +21,14 @@ import ch.alpine.tensor.alg.Dimensions;
 import ch.alpine.tensor.alg.VectorQ;
 import ch.alpine.tensor.ext.Serialization;
 
-class MaskedLayerTest {
+class MaskedLayerVTest {
   @Test
   void testLinear() {
     Tensor x = Tensors.fromString("{{3,0,9},{0,1,0}}");
     LinearLayer linearLayer = new LinearLayer(6, 3);
     NetLayers.initialize(linearLayer);
     NetLayer netLayer = NetChain.join(new Flatten1Layer(), linearLayer);
-    MaskedLayerV maskedLayer = new MaskedLayerV(netLayer);
+    MaskedLayerV maskedLayer = new MaskedLayerV(netLayer, SquaredErrorLoss.INSTANCE);
     Serialization.copy(maskedLayer);
     Tensor y = maskedLayer.forward(x);
     VectorQ.requireLength(y, 3);
@@ -47,7 +48,7 @@ class MaskedLayerTest {
   void testExtract() {
     Tensor x = Tensors.fromString("{{3,0,9},{0,1,0}}");
     NetLayer netLayer = NetChain.join(new ExtractLayer(0));
-    MaskedLayerV maskedLayer = new MaskedLayerV(netLayer);
+    MaskedLayerV maskedLayer = new MaskedLayerV(netLayer, SquaredErrorLoss.INSTANCE);
     Serialization.copy(maskedLayer);
     Tensor y = maskedLayer.forward(x);
     LossFunction lossFunction = maskedLayer.lossFunction();

@@ -6,7 +6,6 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 import ch.alpine.subnet.los.LossFunction;
-import ch.alpine.subnet.los.SquaredErrorLoss;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
@@ -15,11 +14,13 @@ import ch.alpine.tensor.ext.Integers;
 
 public class MaskedLayerV implements SpecialTerminalLayer, Serializable {
   private final NetLayer netLayer;
+  private final LossFunction lossFunction;
   private transient Tensor inputCache;
 
   /** @param netLayer that takes input tensor of 2xN and outputs N */
-  public MaskedLayerV(NetLayer netLayer) {
+  public MaskedLayerV(NetLayer netLayer, LossFunction lossFunction) {
     this.netLayer = Objects.requireNonNull(netLayer);
+    this.lossFunction = lossFunction;
   }
 
   private Tensor inject(Tensor x, Tensor y) {
@@ -87,8 +88,7 @@ public class MaskedLayerV implements SpecialTerminalLayer, Serializable {
 
   @Override
   public LossFunction lossFunction() {
-    // TODO generalize to allow for other loss functions
-    return new MaskedLossFunctionV(SquaredErrorLoss.INSTANCE) {
+    return new MaskedLossFunctionV(lossFunction) {
       @Override
       protected Tensor inputCache() {
         return inputCache;

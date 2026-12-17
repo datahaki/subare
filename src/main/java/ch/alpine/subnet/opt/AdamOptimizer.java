@@ -57,7 +57,7 @@ class AdamOptimizer extends AbstractNetOptimizer {
   Runnable create(NetOptimizable netOptimizable) {
     return new Updater(netOptimizable);
   }
-  
+
   @Override
   public String toString() {
     return MathematicaFormat.concise("AdamOptimizer", eta(), beta1, beta2);

@@ -17,7 +17,7 @@ public enum SquaredErrorLoss implements LossFunction {
   public NetLoss compute(Tensor prediction, Tensor target) {
     Tensor error = prediction.subtract(target);
     return new NetLoss( //
-        FrobeniusNorm.of(error), //
+        FrobeniusNorm.squared(error), //
         error.add(error));
   }
 
@@ -26,7 +26,7 @@ public enum SquaredErrorLoss implements LossFunction {
     Tensor error = prediction.subtract(target);
     int batch_size = error.length();
     return new NetLoss( //
-        FrobeniusNorm.of(error).divide(RealScalar.of(batch_size)), //
+        FrobeniusNorm.squared(error).divide(RealScalar.of(batch_size)), //
         error.multiply(Rational.of(2, batch_size)));
   }
 

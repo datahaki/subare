@@ -1,75 +1,75 @@
-// code by jph
 package ch.alpine.subnet.lay;
 
 import java.io.Serializable;
-import java.util.Objects;
 import java.util.stream.Stream;
 
 import ch.alpine.subnet.los.LossFunction;
 import ch.alpine.subnet.los.SquaredErrorLoss;
+import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorZip;
-import ch.alpine.tensor.alg.Array;
-import ch.alpine.tensor.alg.Dimensions;
-import ch.alpine.tensor.alg.VectorQ;
 import ch.alpine.tensor.ext.Integers;
+import ch.alpine.tensor.red.Times;
 
-/** Residual layers help solve a problem called the vanishing gradient problem
- * and make it easier to train very deep neural networks.
- * 
- * Their main benefits are:
- * Better gradient flow: Gradients can travel through shortcut connections.
- * Easier training: Deep networks become easier to optimize.
- * Preserving information: The original input is not lost as it passes through layers.
- * Deeper networks: They allow neural networks to have many more layers. */
 public class MaskedLayer implements SpecialTerminalLayer, Serializable {
+  private static final int VALUE_COL = 0;
+  private static final int MASK_COL = 1;
   private final NetLayer netLayer;
+  private final LossFunction baseLossFunction;
   private transient Tensor inputCache;
 
-  /** @param netLayer that takes input tensor of 2xN and outputs N */
-  public MaskedLayer(NetLayer netLayer) {
-    this.netLayer = Objects.requireNonNull(netLayer);
+  /** @param netLayer that takes input tensor of {n, 2} and outputs {n} */
+  public MaskedLayer(NetLayer netLayer, LossFunction baseLossFunction) {
+    this.netLayer = netLayer;
+    this.baseLossFunction = baseLossFunction;
   }
 
-  Tensor fix(Tensor x, Tensor y) {
-    y = y.copy();
-    Tensor valu = x.ref(0);
-    Tensor mask = x.ref(1);
+  public MaskedLayer(NetLayer netLayer) {
+    this(netLayer, SquaredErrorLoss.INSTANCE);
+  }
+
+  private Tensor inject(Tensor x, Tensor y) {
+    Tensor mask = x.get(Tensor.ALL, MASK_COL);
     Integers.requireEquals(mask.length(), y.length());
-    for (int i = 0; i < mask.length(); ++i) {
-      if (Scalars.isZero(mask.Get(i)))
-        y.set(valu.ref(i), i);
-    }
-    VectorQ.requireLength(y, mask.length());
-    return y;
+    Tensor out = y;
+    for (int i = 0; i < mask.length(); ++i)
+      if (Scalars.isZero(mask.Get(i))) {
+        if (out == y)
+          out = y.copy();
+        out.set(x.Get(i, VALUE_COL), i);
+      }
+    return out;
+  }
+
+  private Tensor zeroMaskGrad(Tensor gradInput, boolean batch) {
+    if (batch)
+      gradInput.set(Scalar::zero, Tensor.ALL, Tensor.ALL, MASK_COL);
+    else
+      gradInput.set(Scalar::zero, Tensor.ALL, MASK_COL);
+    return gradInput;
   }
 
   @Override
   public Tensor forward(Tensor x) {
-    Tensor y = netLayer.forward(inputCache = x);
-    return fix(x, y);
+    return inject(x, netLayer.forward(inputCache = x));
   }
 
   @Override
   public Tensor forwardBatch(Tensor X) {
-    Tensor Y = netLayer.forwardBatch(inputCache = X);
-    return TensorZip.of(this::fix, X, Y);
+    return TensorZip.of(this::inject, X, netLayer.forwardBatch(inputCache = X));
   }
 
   @Override
   public Tensor back(Tensor gradOutput) {
-    Tensor back = netLayer.back(gradOutput);
-    back.set(Array.numericZeros(Dimensions.of(inputCache)), 1);
-    return back;
+    Tensor mask = inputCache.get(Tensor.ALL, MASK_COL);
+    return zeroMaskGrad(netLayer.back(Times.of(mask, gradOutput)), false);
   }
 
   @Override
   public Tensor backBatch(Tensor gradOutput) {
-    Tensor backBatch = netLayer.backBatch(gradOutput);
-    IO.println(Dimensions.of(backBatch));
-    backBatch.set(Array.numericZeros(Dimensions.of(inputCache)), Tensor.ALL, 1);
-    return backBatch;
+    Tensor masks = inputCache.get(Tensor.ALL, Tensor.ALL, MASK_COL);
+    return zeroMaskGrad(netLayer.backBatch(Times.of(masks, gradOutput)), true);
   }
 
   @Override
@@ -84,7 +84,7 @@ public class MaskedLayer implements SpecialTerminalLayer, Serializable {
 
   @Override
   public LossFunction lossFunction() {
-    return new MaskedLossFunction(SquaredErrorLoss.INSTANCE) {
+    return new MaskedLossFunction(baseLossFunction) {
       @Override
       protected Tensor inputCache() {
         return inputCache;

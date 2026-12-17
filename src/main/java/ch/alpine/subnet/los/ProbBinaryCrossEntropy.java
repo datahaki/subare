@@ -1,7 +1,6 @@
 // code by gemini
 package ch.alpine.subnet.los;
 
-import java.io.Serializable;
 import java.util.List;
 
 import ch.alpine.tensor.Rational;
@@ -16,7 +15,7 @@ import ch.alpine.tensor.sca.Clip;
 import ch.alpine.tensor.sca.Clips;
 
 /** Standalone probability BCE helper taking (logit, activation, target) without implementing LossFunction */
-public enum ProbBinaryCrossEntropy implements Serializable {
+public enum ProbBinaryCrossEntropy {
   SCALAR;
 
   private static final Clip CLIP = Clips.interval(1E-15, 1 - 1E-15);

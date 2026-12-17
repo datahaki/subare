@@ -28,7 +28,7 @@ public class ZeroPad1DLayer implements NetLayer, Serializable {
   }
 
   private Tensor pad(Tensor tensor, boolean batch) {
-    int rank = Dimensions.of(tensor).size();
+    int rank = new Dimensions(tensor).rank();
     List<Integer> ante = new ArrayList<>(Collections.nCopies(rank, 0));
     List<Integer> post = new ArrayList<>(Collections.nCopies(rank, 0));
     int lenDim = batch ? 1 : 0;

@@ -5,7 +5,6 @@ import ch.alpine.subnet.lay.NetLayer;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.alg.Transpose;
-import ch.alpine.tensor.io.MathematicaFormat;
 
 /** <p>inspired by
  * <a href="https://reference.wolfram.com/language/ref/TransposeLayer.html">TransposeLayer</a> */
@@ -34,6 +33,6 @@ public enum TransposeLayer implements NetLayer {
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise("TransposeLayer");
+    return "TransposeLayer";
   }
 }

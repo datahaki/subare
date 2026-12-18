@@ -5,9 +5,9 @@ import java.io.Serializable;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import ch.alpine.extern.Int;
+import ch.alpine.extern.Integers;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.ext.Int;
-import ch.alpine.tensor.ext.Integers;
 
 /** index is similar to a database index over the 0-level entries of the tensor.
  * the index allows fast checks for containment and gives the position of the key

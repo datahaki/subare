@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import ch.alpine.extern.Serialization;
 import ch.alpine.subnet.lay.cnv.Convolution1DLayer;
 import ch.alpine.subnet.lay.lin.LinearLayer;
 import ch.alpine.subnet.lay.red.ExtractLayer;
@@ -21,7 +22,6 @@ import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Dimensions;
 import ch.alpine.tensor.alg.VectorQ;
-import ch.alpine.tensor.ext.Serialization;
 
 class MaskedLayerTest {
   @Test

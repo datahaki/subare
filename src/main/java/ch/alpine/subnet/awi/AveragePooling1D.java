@@ -6,6 +6,7 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.OptionalInt;
 
+import ch.alpine.extern.Integers;
 import ch.alpine.subnet.lay.NetLayer;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.Scalar;
@@ -15,7 +16,6 @@ import ch.alpine.tensor.TensorZip;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.Join;
-import ch.alpine.tensor.ext.Integers;
 import ch.alpine.tensor.io.MathematicaFormat;
 
 /** 1D average pooling layer without trainable parameters. */

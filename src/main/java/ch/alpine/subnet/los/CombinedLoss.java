@@ -5,9 +5,9 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+import ch.alpine.extern.Integers;
 import ch.alpine.subnet.los.NetLossCollectors.AccumulatedNetLoss;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.ext.Integers;
 import ch.alpine.tensor.io.MathematicaFormat;
 
 public class CombinedLoss implements LossFunction, Serializable {

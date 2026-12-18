@@ -13,7 +13,6 @@ import ch.alpine.tensor.sca.UnitStep;
 /** for binary classification */
 public class UnitStepLayer implements SpecialTerminalLayer, Serializable {
   private transient Tensor logits;
-  
 
   /** @param x required to be a scalar
    * @return integer scalar 0 or 1 */

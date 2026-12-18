@@ -22,6 +22,7 @@ import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Dimensions;
 import ch.alpine.tensor.alg.Flatten;
 import ch.alpine.tensor.alg.VectorQ;
+import ch.alpine.tensor.api.TensorUnaryOperator;
 import ch.alpine.tensor.mat.HilbertMatrix;
 import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.RandomVariate;
@@ -67,7 +68,7 @@ class SwiGLULayerTest {
     return sum;
   }
 
-  private static Tensor numericalGradTensor(Tensor target, java.util.function.UnaryOperator<Tensor> evalScalarLoss) {
+  private static Tensor numericalGradTensor(Tensor target, TensorUnaryOperator evalScalarLoss) {
     List<Integer> dims = Dimensions.of(target);
     if (dims.size() == 1) {
       return Tensors.vector(i -> centralDiff1D(target, i, evalScalarLoss), dims.get(0));
@@ -79,7 +80,7 @@ class SwiGLULayerTest {
     throw new IllegalArgumentException("Unsupported rank: " + dims.size());
   }
 
-  private static Scalar centralDiff1D(Tensor tensor, int i, java.util.function.UnaryOperator<Tensor> evalScalarLoss) {
+  private static Scalar centralDiff1D(Tensor tensor, int i, TensorUnaryOperator evalScalarLoss) {
     Tensor copy = tensor.copy();
     Scalar orig = copy.Get(i);
     copy.set(orig.add(RealScalar.of(EPS)), i);
@@ -90,7 +91,7 @@ class SwiGLULayerTest {
     return plus.subtract(minus).divide(RealScalar.of(2.0 * EPS));
   }
 
-  private static Scalar centralDiff2D(Tensor tensor, int r, int c, java.util.function.UnaryOperator<Tensor> evalScalarLoss) {
+  private static Scalar centralDiff2D(Tensor tensor, int r, int c, TensorUnaryOperator evalScalarLoss) {
     Tensor copy = tensor.copy();
     Scalar orig = copy.Get(r, c);
     copy.set(orig.add(RealScalar.of(EPS)), r, c);
@@ -176,7 +177,7 @@ class SwiGLULayerTest {
     layer.forwardBatch(X);
     Tensor actualGradX = layer.backBatch(gradOutBatch);
     Tensor actualGrads = layer.gradient(true);
-    Tensor numGradX = numericalGradTensor(X, xPerturbed -> {
+    Tensor numGradX = numericalGradTensor(X, _ -> {
       SwiGLULayer probe = new SwiGLULayer(dIn, dHidden, dOut);
       probe.W_gate = layer.W_gate.copy();
       probe.W_val = layer.W_val.copy();

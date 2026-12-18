@@ -14,6 +14,7 @@ import ch.alpine.subnet.lay.sca.SigmoidLayer;
 import ch.alpine.subnet.lay.sca.UnitStepLayer;
 import ch.alpine.subnet.los.CombinedLoss;
 import ch.alpine.subnet.los.LossFunction;
+import ch.alpine.subnet.los.SquaredErrorLoss;
 
 public enum NetModels {
   ;
@@ -84,5 +85,9 @@ public enum NetModels {
         SlicedLayer.of(list.stream().map(NetModel::netLayer).toList()));
     LossFunction lossFunction = new CombinedLoss(list.stream().map(NetModel::lossFunction).toList());
     return new NetModel(netLayer, lossFunction);
+  }
+
+  public static NetModel sqError(NetLayer netLayer) {
+    return new NetModel(netLayer, SquaredErrorLoss.INSTANCE);
   }
 }

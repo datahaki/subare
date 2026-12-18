@@ -3,12 +3,12 @@ package ch.alpine.subnet.lay.str;
 
 import java.io.Serializable;
 
+import ch.alpine.extern.Integers;
 import ch.alpine.subnet.lay.NetLayer;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.alg.Flatten;
 import ch.alpine.tensor.alg.TakeList;
-import ch.alpine.tensor.ext.Integers;
 import ch.alpine.tensor.io.MathematicaFormat;
 
 /** @see TakeListLayer

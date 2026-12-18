@@ -1,6 +1,7 @@
 // code by gemini, jph
 package ch.alpine.subnet.lay.att;
 
+import ch.alpine.extern.Cache;
 import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
@@ -9,7 +10,6 @@ import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
-import ch.alpine.tensor.ext.Cache;
 import ch.alpine.tensor.mat.MatrixDotTranspose;
 import ch.alpine.tensor.nrm.SoftmaxVector;
 import ch.alpine.tensor.sca.pow.Sqrt;

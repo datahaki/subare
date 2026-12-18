@@ -4,6 +4,7 @@ package ch.alpine.subnet.lay;
 import java.io.Serializable;
 import java.util.random.RandomGenerator;
 
+import ch.alpine.extern.PackageTestAccess;
 import ch.alpine.subnet.lay.emb.IdentityLayer;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -11,7 +12,6 @@ import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Throw;
 import ch.alpine.tensor.alg.Dimensions;
-import ch.alpine.tensor.ext.PackageTestAccess;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.RandomVariate;

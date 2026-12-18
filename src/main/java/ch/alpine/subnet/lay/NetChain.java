@@ -5,10 +5,10 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.stream.Stream;
 
+import ch.alpine.extern.MergeIllegal;
 import ch.alpine.subnet.lay.emb.IdentityLayer;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Throw;
-import ch.alpine.tensor.ext.MergeIllegal;
 import ch.alpine.tensor.io.MathematicaFormat;
 
 /** inspired by

@@ -5,12 +5,12 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.stream.Stream;
 
+import ch.alpine.extern.Integers;
 import ch.alpine.subnet.los.LossFunction;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorZip;
-import ch.alpine.tensor.ext.Integers;
 
 public class MaskedLayer implements SpecialTerminalLayer, Serializable {
   public static final int COL_V = 0;

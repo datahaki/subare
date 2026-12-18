@@ -3,19 +3,20 @@
 package ch.alpine.subnet.lay;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.Serializable;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
+import ch.alpine.extern.Serialization;
 import ch.alpine.subnet.lay.emb.EmbeddingLayer;
 import ch.alpine.subnet.lay.emb.IdentityLayer;
 import ch.alpine.subnet.lay.str.Flatten1Layer;
 import ch.alpine.subnet.lay.str.TakeListLayer;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
-import ch.alpine.tensor.ext.Serialization;
 
 class SlicedLayerTest {
   @Test
@@ -29,7 +30,8 @@ class SlicedLayerTest {
     {
       Tensor y = netLayer.forward(x);
       assertEquals(y.length(), 3);
-      Tensor z = netLayer.back(y);
+      Tensor z = netLayer.back(y); // z = {0.2, {}, {0.1, 0.3}}
+      assertEquals(z.length(), 3);
     }
     Tensor x2 = Tensors.fromString("{0.1, 4, {0.1, 0.3}}");
     {
@@ -43,6 +45,7 @@ class SlicedLayerTest {
           x2);
       Tensor Y = netLayer.forwardBatch(X);
       Tensor g = netLayer.backBatch(Y);
+      assertEquals(X.length(), g.length());
     }
   }
 
@@ -94,9 +97,6 @@ class SlicedLayerTest {
     assertEquals(out, Tensors.vector(10, 20, 30, 40, 50));
     assertEquals(first.lastForwardInput, Tensors.vector(10, 20));
     assertEquals(second.lastForwardInput, Tensors.vector(30, 40, 50));
-    Tensor gradOut = Tensors.vector(1, 2, 3, 4, 5);
-    // assertEquals(first.lastBackInput, Tensors.vector(1, 2));
-    // assertEquals(second.lastBackInput, Tensors.vector(3, 4, 5));
   }
 
   @Test
@@ -112,24 +112,12 @@ class SlicedLayerTest {
     assertEquals(out, batch);
     assertEquals(first.lastForwardInput, Tensors.fromString("{{1, 2}, {4, 5}}"));
     assertEquals(second.lastForwardInput, Tensors.fromString("{{3}, {6}}"));
-    Tensor gradOut = Tensors.fromString("{{10, 20, 30}, {40, 50, 60}}");
-    // assertEquals(first.lastBackInput, Tensors.fromString("{{10, 20}, {40, 50}}"));
-    // assertEquals(second.lastBackInput, Tensors.fromString("{{30}, {60}}"));
   }
-  // @Test
-  // void testDefensiveCopyAndValidation() {
-  // var rec = new RecordingLayer();
-  // List<LayerSlice> mutable = new ArrayList<>(List.of(new LayerSlice(2, 2, rec)));
-  // NetLayer layer = FeatureEmbeddingLayer.of(mutable);
-  // assertEquals(layer.nested().count(), 1);
-  // assertThrows(Exception.class, () -> new LayerSlice(-1, 2, rec));
-  // assertThrows(Exception.class, () -> new LayerSlice(2, -1, rec));
-  // assertThrows(NullPointerException.class, () -> new LayerSlice(2, 2, null));
-  // }
 
   @Test
   void testSerialization() {
     var rec = new RecordingLayer();
+    assertNull(rec.lastBackInput);
     NetLayer layer = SlicedLayer.of(rec);
     NetLayer copy = Serialization.copy(layer);
     assertEquals(copy.toString(), layer.toString());

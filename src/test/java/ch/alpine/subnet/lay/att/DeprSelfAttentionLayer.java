@@ -4,6 +4,7 @@ package ch.alpine.subnet.lay.att;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
+import ch.alpine.extern.PackageTestAccess;
 import ch.alpine.subnet.lay.AbstractTrainableNetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
@@ -15,7 +16,6 @@ import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Transpose;
-import ch.alpine.tensor.ext.PackageTestAccess;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.mat.MatrixDotTranspose;
 import ch.alpine.tensor.nrm.SoftmaxVector;

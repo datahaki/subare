@@ -4,6 +4,7 @@ package ch.alpine.subnet.lay.cnv;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
+import ch.alpine.extern.PackageTestAccess;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
@@ -11,7 +12,6 @@ import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.alg.Dimensions;
-import ch.alpine.tensor.ext.PackageTestAccess;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.red.Total;
 

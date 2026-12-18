@@ -4,9 +4,9 @@ package ch.alpine.subnet.run;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
+import ch.alpine.extern.Integers;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.api.TensorUnaryOperator;
-import ch.alpine.tensor.ext.Integers;
 import ch.alpine.tensor.pdf.Permute;
 
 public record TrainingData(Tensor xdata, Tensor ydata) {

@@ -8,6 +8,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 
+import ch.alpine.extern.PackageTestAccess;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
@@ -17,7 +18,6 @@ import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.Dimensions;
 import ch.alpine.tensor.alg.Join;
 import ch.alpine.tensor.alg.Transpose;
-import ch.alpine.tensor.ext.PackageTestAccess;
 
 public enum NetLayers {
   ;
@@ -127,8 +127,9 @@ public enum NetLayers {
     return list;
   }
 
+  // ┊ │ ║ ┆
   private static void recur(List<String> list, int level, NetLayer netLayer) {
-    String indent = "| ".repeat(level);
+    String indent = "┆ ".repeat(level);
     list.add(indent + netLayer);
     for (NetLayer layer : netLayer.nested().toList())
       recur(list, level + 1, layer);

@@ -5,13 +5,13 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
+import ch.alpine.extern.Int;
 import ch.alpine.subnet.reg.NetRegularization;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.alg.VectorQ;
-import ch.alpine.tensor.ext.Int;
 import ch.alpine.tensor.nrm.Vector2NormSquared;
 import ch.alpine.tensor.red.Entrywise;
 import ch.alpine.tensor.red.Times;

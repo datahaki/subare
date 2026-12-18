@@ -4,11 +4,11 @@ package ch.alpine.subare.val;
 import java.io.Serializable;
 import java.util.stream.Stream;
 
+import ch.alpine.extern.Integers;
 import ch.alpine.subare.math.Index;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.alg.Array;
-import ch.alpine.tensor.ext.Integers;
 
 public class DiscreteVs implements VsInterface, DiscreteValueFunction, Serializable {
   /** initializes all state value to zero

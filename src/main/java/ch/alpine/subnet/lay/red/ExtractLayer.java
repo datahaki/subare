@@ -54,6 +54,6 @@ public class ExtractLayer implements NetLayer, Serializable {
 
   @Override
   public String toString() {
-    return MathematicaFormat.concise("Extract0Layer", index);
+    return MathematicaFormat.concise("ExtractLayer", index);
   }
 }

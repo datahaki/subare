@@ -4,13 +4,13 @@ package ch.alpine.subnet.lay;
 import java.io.Serializable;
 import java.util.stream.Stream;
 
+import ch.alpine.extern.Integers;
 import ch.alpine.subnet.los.LossFunction;
 import ch.alpine.subnet.los.SquaredErrorLoss;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorZip;
-import ch.alpine.tensor.ext.Integers;
 import ch.alpine.tensor.red.Times;
 
 public class Masked1Layer implements SpecialTerminalLayer, Serializable {

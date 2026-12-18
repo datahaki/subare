@@ -4,11 +4,11 @@ package ch.alpine.subnet.los;
 import java.io.Serializable;
 import java.util.List;
 
+import ch.alpine.extern.Int;
+import ch.alpine.extern.Integers;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.ext.Int;
-import ch.alpine.tensor.ext.Integers;
 import ch.alpine.tensor.red.Mean;
 
 public abstract class AverageLossFunction implements LossFunction, Serializable {

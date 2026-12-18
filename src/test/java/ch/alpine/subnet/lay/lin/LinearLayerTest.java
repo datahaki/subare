@@ -1,6 +1,8 @@
 // code by jph
 package ch.alpine.subnet.lay.lin;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -8,8 +10,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import ch.alpine.subnet.lay.NetChain;
 import ch.alpine.subnet.lay.NetLayer;
 import ch.alpine.subnet.lay.NetLayers;
-import ch.alpine.subnet.opt.NetOptimizer;
+import ch.alpine.subnet.mod.NetModels;
 import ch.alpine.subnet.opt.NetOptimizers;
+import ch.alpine.subnet.run.NetTrain;
 import ch.alpine.subnet.run.TrainingData;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -37,12 +40,10 @@ class LinearLayerTest {
     linearLayer.W = DiagonalMatrix.full(Tensors.vector(3));
     linearLayer.b = Tensors.vector(5);
     Jet js = Jet.identity(RealScalar.of(4), 2);
-    // IO.println(js);
     Tensor x = Tensors.of(js);
     Tensor y = linearLayer.forward(x);
-    // IO.println(y);
     Tensor d = linearLayer.back(y);
-    // IO.println(d);
+    assertEquals(d.Get(0), Jet.of(Tensors.vector(51, 9)));
   }
 
   @ParameterizedTest
@@ -59,34 +60,8 @@ class LinearLayerTest {
     TrainingData trainingData = new TrainingData(xdata, ydata);
     // ---
     NetLayers.initialize(netLayer);
-    NetOptimizer netOptimize = NetOptimizers.SIMPLE.with(learningRate).apply(netLayer);
-    // NetTrain netTrain = new NetTrain(netLayer, netOptimize);
-    // netTrain.setMaxEpochs(100);
-    // netTrain.runAsBatches(trainingData, 2);
-    // TableBuilder tloss = netTrain.tloss;
-    // Tolerance.CHOP.requireAllZero(netTrain.log_loss());
+    NetTrain netTrain = new NetTrain(NetModels.sqError(netLayer), NetOptimizers.SIMPLE.with(learningRate));
+    netTrain.setMaxEpochs(3);
+    netTrain.runAsBatches(trainingData, 2);
   }
-  // @Test
-  // void testGrad11() {
-  // LinearLayer linearLayer = new LinearLayer(1, 1);
-  // linearLayer.initialize(ThreadLocalRandom.current());
-  // Tensor f = linearLayer.forward(Tensors.vector(1));
-  // NetLoss netError = linearLayer.error(f);
-  // Tensor grad = netError.gradOutput();
-  // Tensor back = linearLayer.back(grad);
-  // assertEquals(Dimensions.of(back), List.of(1));
-  // }
-  //
-  // @Test
-  // void testGrad23() {
-  // LinearLayer linearLayer = new LinearLayer(2, 3);
-  // linearLayer.initialize(ThreadLocalRandom.current());
-  // Tensor y = linearLayer.forward(Tensors.vector(0.1, 0.2));
-  // assertEquals(Dimensions.of(y), List.of(3));
-  // NetLoss netError = linearLayer.error(Tensors.vector(0.2, -0.3, 0.4));
-  // Tensor grad = netError.gradOutput();
-  // assertEquals(Dimensions.of(grad), List.of(3));
-  // Tensor back = linearLayer.back(grad);
-  // assertEquals(Dimensions.of(back), List.of(2));
-  // }
 }

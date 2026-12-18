@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import ch.alpine.extern.Serialization;
 import ch.alpine.subnet.lay.red.Extract1Layer;
 import ch.alpine.subnet.los.LossFunction;
 import ch.alpine.subnet.los.NetLoss;
@@ -17,7 +18,6 @@ import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Dimensions;
 import ch.alpine.tensor.alg.VectorQ;
-import ch.alpine.tensor.ext.Serialization;
 
 class Masked1LayerTest {
   @Test
@@ -27,7 +27,7 @@ class Masked1LayerTest {
     Masked1Layer maskedLayer = new Masked1Layer(netLayer, SquaredErrorLoss.INSTANCE);
     Serialization.copy(maskedLayer);
     Tensor y = maskedLayer.forward(x);
-    IO.println(y);
+    // IO.println(y);
     LossFunction lossFunction = maskedLayer.lossFunction();
     Tensor p = Tensors.fromString("{3,4,9}");
     NetLoss netLoss = lossFunction.compute(y, p);

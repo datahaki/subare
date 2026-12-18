@@ -3,10 +3,10 @@ package ch.alpine.subare.util;
 
 import java.io.Serializable;
 
+import ch.alpine.extern.Integers;
 import ch.alpine.subare.val.FeatureMapper;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.alg.Array;
-import ch.alpine.tensor.ext.Integers;
 
 public class FeatureWeight implements Serializable {
   private final FeatureMapper featureMapper;

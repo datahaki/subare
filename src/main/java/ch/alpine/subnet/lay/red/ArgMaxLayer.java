@@ -3,6 +3,7 @@ package ch.alpine.subnet.lay.red;
 
 import java.io.Serializable;
 
+import ch.alpine.extern.ArgMax;
 import ch.alpine.subnet.lay.SpecialTerminalLayer;
 import ch.alpine.subnet.los.CrossEntropyLoss;
 import ch.alpine.subnet.los.LossFunction;
@@ -11,7 +12,6 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.api.TensorUnaryOperator;
-import ch.alpine.tensor.ext.ArgMax;
 
 /** maps vector of probabilities to the ArgMax */
 public class ArgMaxLayer implements SpecialTerminalLayer, Serializable {

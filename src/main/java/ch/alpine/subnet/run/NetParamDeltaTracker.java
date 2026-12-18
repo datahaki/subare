@@ -4,9 +4,9 @@ package ch.alpine.subnet.run;
 import java.util.Objects;
 import java.util.Optional;
 
+import ch.alpine.extern.BoundedLinkedList;
 import ch.alpine.subnet.lay.NetLayers;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.ext.BoundedLinkedList;
 
 public class NetParamDeltaTracker implements NetTrainListener {
   private Tensor prev = null;

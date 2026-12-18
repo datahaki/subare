@@ -6,6 +6,8 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.OptionalInt;
 
+import ch.alpine.extern.ArgMax;
+import ch.alpine.extern.Integers;
 import ch.alpine.subnet.lay.NetLayer;
 import ch.alpine.tensor.DoubleScalar;
 import ch.alpine.tensor.RealScalar;
@@ -15,8 +17,6 @@ import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.Join;
-import ch.alpine.tensor.ext.ArgMax;
-import ch.alpine.tensor.ext.Integers;
 import ch.alpine.tensor.io.MathematicaFormat;
 
 public class MaxPooling1D implements NetLayer, Serializable {

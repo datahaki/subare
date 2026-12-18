@@ -4,13 +4,13 @@ package ch.alpine.subnet.lay.red;
 
 import java.io.Serializable;
 
+import ch.alpine.extern.Integers;
 import ch.alpine.subnet.lay.NetLayer;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.TensorZip;
 import ch.alpine.tensor.alg.ConstantArray;
-import ch.alpine.tensor.ext.Integers;
 import ch.alpine.tensor.io.MathematicaFormat;
 import ch.alpine.tensor.red.Mean;
 

@@ -40,6 +40,7 @@ public class Coinflip implements Serializable {
   private final Distribution distribution;
 
   private Coinflip(Scalar p_head) {
+    // TODO design API so that 1-p is not necessary
     distribution = BernoulliDistribution.of(RealScalar.ONE.subtract(p_head));
   }
 

@@ -86,11 +86,11 @@ public class DiscreteQsa implements QsaInterface, DiscreteValueFunction, Seriali
   // ---
   // TODO strictly speaking, the presence of these functions here is not requires
   public Scalar getMin() {
-    return values.stream().map(Scalar.class::cast).reduce(Min::of).orElseThrow();
+    return (Scalar) Min.of(values);
   }
 
   public Scalar getMax() {
-    return values.stream().map(Scalar.class::cast).reduce(Max::of).orElseThrow();
+    return (Scalar) Max.of(values);
   }
 
   public int size() {

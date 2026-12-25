@@ -42,6 +42,9 @@ class CoinflipTest {
   @Test
   void testSerial() {
     Serialization.copy(Coinflip.of(Rational.of(3, 5)));
+    Serialization.copy(Coinflip.of(0.2));
+    Serialization.copy(Coinflip.of(0));
+    Serialization.copy(Coinflip.of(1));
   }
 
   @Test

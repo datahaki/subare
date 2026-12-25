@@ -8,7 +8,6 @@ import java.util.random.RandomGenerator;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.d.BernoulliDistribution;
@@ -40,14 +39,13 @@ public class Coinflip implements Serializable {
   private final Distribution distribution;
 
   private Coinflip(Scalar p_head) {
-    // TODO design API so that 1-p is not necessary
-    distribution = BernoulliDistribution.of(RealScalar.ONE.subtract(p_head));
+    distribution = BernoulliDistribution.of(p_head);
   }
 
   /** @param randomGenerator
    * @return whether the coin toss ended up with head */
   public boolean tossHead(RandomGenerator randomGenerator) {
-    return Scalars.isZero(RandomVariate.of(distribution, randomGenerator));
+    return RandomVariate.of(distribution, randomGenerator).equals(RealScalar.ONE);
   }
 
   /** @return whether the coin toss ended up with head */

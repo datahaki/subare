@@ -44,7 +44,7 @@ public final class MonteCarloEpisode implements EpisodeInterface {
     final Tensor next = monteCarloInterface.move(state, action);
     final Scalar reward = monteCarloInterface.reward(state, action, next);
     state = next;
-    return new StepRecord(prev, action, reward, next);
+    return new StepRecord(prev, action, reward, next, null);
   }
 
   @Override // from EpisodeInterface

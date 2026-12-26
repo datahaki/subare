@@ -78,7 +78,7 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
       if (!compare.equals(reward))
         throw new Throw(state, compare, reward);
     }
-    digest(new StepRecord(state, action, reward, state));
+    digest(new StepRecord(state, action, reward, state, null));
   }
 
   /** @return true, if all states from model have been digested at least once

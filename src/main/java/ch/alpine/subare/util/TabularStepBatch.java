@@ -39,6 +39,6 @@ class TabularStepBatch {
   private StepRecord step(Tensor state, Tensor action) {
     Tensor next = tabularModel.move(state, action);
     Scalar reward = tabularModel.reward(state, action, next);
-    return new StepRecord(state, action, reward, next);
+    return new StepRecord(state, action, reward, next, null);
   }
 }

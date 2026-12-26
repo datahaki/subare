@@ -10,5 +10,5 @@ import ch.alpine.tensor.Tensor;
  * 
  * previous state
  * action that was taken to reach next state */
-public record StepRecord(Tensor prevState, Tensor action, Scalar reward, Tensor nextState) implements Serializable {
+public record StepRecord(Tensor prevState, Tensor action, Scalar reward, Tensor nextState, Boolean isTerminal) implements Serializable {
 }

@@ -13,11 +13,11 @@ public interface DiscreteModel {
    * @return all actions possible to execute from given state */
   Tensor actions(Tensor state);
 
-  /** @return discount factor in the interval [0, 1] */
-  Scalar gamma();
-
   /** @param state
    * @param action
    * @return one specific result of the transition from state by action */
   StepRecord sample(Tensor state, Tensor action);
+
+  /** @return discount factor in the interval [0, 1] */
+  Scalar gamma();
 }

@@ -9,7 +9,7 @@ import ch.alpine.tensor.Tensor;
 /** important:
  * 
  * @param expectedReward mean of reward distribution
- * @param next
+ * @param nextState
  * @param probability */
-public record SaResult(Scalar expectedReward, Tensor next, Scalar probability) implements Serializable {
+public record SaResult(Scalar expectedReward, Tensor nextState, Scalar probability) implements Serializable {
 }

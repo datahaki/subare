@@ -121,7 +121,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
   private Scalar jacobiMax(Tensor state, Tensor action) {
     List<SaResult> list = actionValueInterface.saResults(state, action);
     Map<Tensor, Scalar> gQn = new HashMap<>();
-    for (Tensor next : list.stream().map(SaResult::next).distinct().toList())
+    for (Tensor next : list.stream().map(SaResult::nextState).distinct().toList())
       discreteModel.actions(next).stream() //
           .map(actionN -> qsa_new.value(next, actionN)) //
           .filter(DeterminateScalarQ::of) //
@@ -132,7 +132,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
     Tensor sequence = Tensor.of(list.stream() //
         .map(saResult -> {
           Scalar value = saResult.expectedReward();
-          Scalar max_gamma = gQn.get(saResult.next());
+          Scalar max_gamma = gQn.get(saResult.nextState());
           return Objects.isNull(max_gamma) //
               ? value
               : value.add(max_gamma);

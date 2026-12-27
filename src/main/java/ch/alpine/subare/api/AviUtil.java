@@ -23,7 +23,7 @@ public record AviUtil(ActionValueInterface actionValueInterface) {
    * @return probability to reach next as a result of taking action in given state */
   public Scalar transitionProbability(Tensor state, Tensor action, Tensor next) {
     return actionValueInterface.saResults(state, action).stream() //
-        .filter(sar -> sar.next().equals(next)) //
+        .filter(sar -> sar.nextState().equals(next)) //
         .map(SaResult::probability) //
         .reduce(Scalar::add) //
         .orElse(RealScalar.ZERO);
@@ -32,7 +32,7 @@ public record AviUtil(ActionValueInterface actionValueInterface) {
   public Map<Tensor, Scalar> transitionProbabilities(Tensor state, Tensor action) {
     Map<Tensor, Scalar> map = new HashMap<>();
     for (SaResult saResult : actionValueInterface.saResults(state, action))
-      map.merge(saResult.next(), saResult.probability(), Scalar::add);
+      map.merge(saResult.nextState(), saResult.probability(), Scalar::add);
     return map;
   }
 
@@ -57,7 +57,7 @@ public record AviUtil(ActionValueInterface actionValueInterface) {
   public Scalar qsa(Tensor state, Tensor action, VsInterface gvalues) {
     List<SaResult> list = actionValueInterface.saResults(state, action);
     Map<Tensor, Scalar> gQn = new HashMap<>();
-    for (Tensor next : list.stream().map(SaResult::next).distinct().toList()) {
+    for (Tensor next : list.stream().map(SaResult::nextState).distinct().toList()) {
       Scalar value = gvalues.value(next);
       if (DeterminateScalarQ.of(value))
         gQn.put(next, value);
@@ -67,7 +67,7 @@ public record AviUtil(ActionValueInterface actionValueInterface) {
     Tensor sequence = Tensor.of(list.stream() //
         .map(saResult -> {
           Scalar value = saResult.expectedReward();
-          Scalar max_gamma = gQn.get(saResult.next());
+          Scalar max_gamma = gQn.get(saResult.nextState());
           return Objects.isNull(max_gamma) //
               ? value
               : value.add(max_gamma);

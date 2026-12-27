@@ -3,9 +3,9 @@ package ch.alpine.subare.util;
 
 import java.util.List;
 
+import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.mod.MonteCarloInterface;
 import ch.alpine.subare.mod.SaResult;
-import ch.alpine.subare.mod.SaSample;
 import ch.alpine.subare.mod.StandardModel;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -49,9 +49,9 @@ public enum SimpleTestModel implements MonteCarloInterface, StandardModel {
   }
 
   @Override
-  public SaSample saSample(Tensor state, Tensor action) {
+  public StepRecord saSample(Tensor state, Tensor action) {
     Tensor next = state.add(action);
-    return new SaSample(TWO.subtract(state), next, isTerminal(next));
+    return new StepRecord(state, action, TWO.subtract(state), next, isTerminal(next));
   }
 
   private static boolean isTerminal(Tensor state) {

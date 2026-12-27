@@ -1,6 +1,7 @@
 // code by jph
 package ch.alpine.subare.mod;
 
+import ch.alpine.subare.api.StepRecord;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 
@@ -15,5 +16,5 @@ public interface DiscreteModel {
   /** @param state
    * @param action
    * @return */
-  SaSample saSample(Tensor state, Tensor action);
+  StepRecord saSample(Tensor state, Tensor action);
 }

@@ -3,6 +3,7 @@ package ch.alpine.subare.mod;
 
 import java.util.List;
 
+import ch.alpine.subare.api.StepRecord;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Tensor;
 
@@ -10,10 +11,10 @@ import ch.alpine.tensor.Tensor;
 public abstract class DeterministicStandardModel implements ActionValueInterface, DiscreteModel {
   @Override
   public final List<SaResult> saResult(Tensor state, Tensor action) {
-    SaSample saSample = saSample(state, action);
+    StepRecord saSample = saSample(state, action);
     return List.of(new SaResult( //
         saSample.reward(), // deterministic reward
-        saSample.next(), //
+        saSample.nextState(), //
         RealScalar.ONE));
   }
 }

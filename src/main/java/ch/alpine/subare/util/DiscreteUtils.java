@@ -5,6 +5,7 @@ import java.util.function.BinaryOperator;
 import java.util.function.Function;
 
 import ch.alpine.subare.math.Index;
+import ch.alpine.subare.mod.AviUtil;
 import ch.alpine.subare.mod.DiscreteModel;
 import ch.alpine.subare.mod.StandardModel;
 import ch.alpine.subare.val.DiscreteQsa;
@@ -99,10 +100,11 @@ public enum DiscreteUtils {
    * @param vs
    * @return */
   public static QsaInterface getQsaFromVs(StandardModel standardModel, VsInterface vs) {
+    AviUtil aviUtil = new AviUtil(standardModel);
     DiscreteQsa qsa = DiscreteQsa.build(standardModel);
     for (Tensor state : standardModel.states())
       for (Tensor action : standardModel.actions(state))
-        qsa.assign(state, action, standardModel.qsa(state, action, vs));
+        qsa.assign(state, action, aviUtil.qsa(state, action, vs));
     return qsa;
   }
 }

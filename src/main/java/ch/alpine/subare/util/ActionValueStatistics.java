@@ -112,7 +112,7 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
       list.add(new SaResult( //
           transitionTrackers.get(key).expectedReward(next), //
           next, //
-          transitionProbability(state, action, next)));
+          _transitionProbability(state, action, next)));
     }
     return list;
   }
@@ -123,8 +123,7 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
     return transitionTrackers.get(key).transitions();
   }
 
-  @Override
-  public Scalar transitionProbability(Tensor state, Tensor action, Tensor next) {
+  public Scalar _transitionProbability(Tensor state, Tensor action, Tensor next) {
     Tensor key = StateAction.key(state, action);
     return transitionTrackers.get(key).transitionProbability(next);
   }

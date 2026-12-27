@@ -4,6 +4,7 @@ package ch.alpine.subare.alg;
 
 import java.util.Objects;
 
+import ch.alpine.subare.mod.AviUtil;
 import ch.alpine.subare.mod.StandardModel;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.val.DiscreteValueFunctions;
@@ -23,6 +24,7 @@ import ch.alpine.tensor.sca.N;
  * bellman optimality equation:
  * v_*(s) == max_a Sum_{s', r} p(s', r | s, a) * (r + gamma * v_*(s')) */
 public class IterativePolicyEvaluation extends BaseIteration implements DiscreteVsSupplier {
+  private final AviUtil aviUtil;
   private final StandardModel standardModel;
   private final Policy policy;
   private final Scalar gamma;
@@ -43,6 +45,7 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
    * @return */
   public IterativePolicyEvaluation(StandardModel standardModel, Policy policy) {
     this.standardModel = standardModel;
+    this.aviUtil = new AviUtil(standardModel);
     this.policy = policy;
     this.gamma = standardModel.gamma();
     vs_new = DiscreteVs.build(standardModel.states());
@@ -88,7 +91,7 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
   private Scalar jacobiAdd(Tensor state, VsInterface gvalues) {
     return standardModel.actions(state).stream() //
         .map(action -> policy.probability(state, action).multiply( //
-            standardModel.qsa(state, action, gvalues))) //
+            aviUtil.qsa(state, action, gvalues))) //
         .reduce(Scalar::add) //
         .orElseThrow();
   }

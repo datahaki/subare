@@ -1,6 +1,10 @@
 // code by jph
 package ch.alpine.subare.alg;
 
+import java.util.Map;
+import java.util.Map.Entry;
+
+import ch.alpine.subare.mod.AviUtil;
 import ch.alpine.subare.mod.StandardModel;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.val.DiscreteVs;
@@ -13,14 +17,15 @@ import ch.alpine.tensor.Tensor;
  * output is denoted with eta: S -> R */
 public record OnPolicyStateDistribution(StandardModel standardModel, Policy policy) {
   public DiscreteVs iterate(DiscreteVs vs_old) {
+    AviUtil aviUtil = new AviUtil(standardModel);
     DiscreteVs vs_new = vs_old.discounted(RealScalar.ZERO);
     for (Tensor state : standardModel.states()) {
       for (Tensor action : standardModel.actions(state)) {
         Scalar pi = policy.probability(state, action);
         Scalar value = vs_old.value(state);
-        for (Tensor next : standardModel.transitions(state, action)) {
-          Scalar prob = standardModel.transitionProbability(state, action, next);
-          vs_new.increment(next, pi.multiply(prob).multiply(value));
+        Map<Tensor, Scalar> map = aviUtil.transitionProbabilities(state, action);
+        for (Entry<Tensor, Scalar> entry : map.entrySet()) {
+          vs_new.increment(entry.getKey(), pi.multiply(entry.getValue()).multiply(value));
         }
       }
     }

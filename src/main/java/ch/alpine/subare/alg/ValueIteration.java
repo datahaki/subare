@@ -3,6 +3,7 @@ package ch.alpine.subare.alg;
 
 import java.util.Objects;
 
+import ch.alpine.subare.mod.AviUtil;
 import ch.alpine.subare.mod.StandardModel;
 import ch.alpine.subare.val.DiscreteValueFunctions;
 import ch.alpine.subare.val.DiscreteVs;
@@ -41,6 +42,7 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
 
   // ---
   private final StandardModel standardModel;
+  private final AviUtil aviUtil;
   private final Scalar gamma;
   private DiscreteVs vs_new;
   private DiscreteVs vs_old;
@@ -49,6 +51,7 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
   /** @param standardModel */
   public ValueIteration(StandardModel standardModel) {
     this.standardModel = standardModel;
+    aviUtil = new AviUtil(standardModel);
     this.gamma = standardModel.gamma();
     vs_new = DiscreteVs.build(standardModel.states());
   }
@@ -96,7 +99,7 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
 
   private Scalar jacobiMax(Tensor state, VsInterface gvalues) {
     return standardModel.actions(state).stream() //
-        .map(action -> standardModel.qsa(state, action, gvalues)) //
+        .map(action -> aviUtil.qsa(state, action, gvalues)) //
         .reduce(Max::of) //
         .orElseThrow();
   }

@@ -21,7 +21,7 @@ public enum StateActionMaps {
    * @param actions
    * @param sampleModel deterministic
    * @return */
-  public static StateActionMap build(Tensor states, Tensor actions, SampleModel sampleModel) {
+  public static StateActionMap build(Tensor states, Tensor actions, MoveModel sampleModel) {
     Map<Tensor, Tensor> map = new HashMap<>();
     for (Tensor state : states) {
       Tensor filter = Tensors.empty(); // effective actions

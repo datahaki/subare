@@ -94,7 +94,8 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
     Tensor prevAction = stepRecord.action();
     Tensor nextState = stepRecord.nextState();
     // ---
-    Scalar reward = monteCarloInterface.reward(prevState, prevAction, nextState);
+    Scalar reward = stepRecord.reward();
+    // monteCarloInterface.reward(prevState, prevAction, nextState);
     // ---
     Scalar alpha = learningRate.alpha(stepRecord, Sac1);
     Scalar alpha_gamma_lambda = alpha.multiply(gamma_lambda);

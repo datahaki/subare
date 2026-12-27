@@ -6,9 +6,9 @@ import java.util.Queue;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.mod.MonteCarloInterface;
+import ch.alpine.subare.mod.SaSample;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyWrap;
-import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 
 /** useful to generate a trajectory/episode that is result of taking
@@ -41,10 +41,9 @@ public final class MonteCarloEpisode implements EpisodeInterface {
     } else {
       action = openingActions.poll();
     }
-    final Tensor next = monteCarloInterface.move(state, action);
-    final Scalar reward = monteCarloInterface.reward(state, action, next);
-    state = next;
-    return new StepRecord(prev, action, reward, next, null);
+    SaSample saSample = monteCarloInterface.saSample(state, action);
+    state = saSample.next();
+    return new StepRecord(prev, action, saSample.reward(), saSample.next(), null);
   }
 
   @Override // from EpisodeInterface

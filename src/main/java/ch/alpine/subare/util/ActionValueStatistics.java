@@ -13,7 +13,6 @@ import ch.alpine.subare.epi.EpisodeDigest;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.mod.ActionValueInterface;
 import ch.alpine.subare.mod.DiscreteModel;
-import ch.alpine.subare.mod.RewardInterface;
 import ch.alpine.subare.mod.SaResult;
 import ch.alpine.subare.mod.TerminalInterface;
 import ch.alpine.subare.pol.DequeDigest;
@@ -76,11 +75,11 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
       throw new Throw(state, actions);
     final Tensor action = actions.get(0);
     final Scalar reward = RealScalar.ZERO;
-    if (discreteModel instanceof RewardInterface rewardInterface) {
-      Scalar compare = rewardInterface.reward(state, action, state);
-      if (!compare.equals(reward))
-        throw new Throw(state, compare, reward);
-    }
+    // if (discreteModel instanceof RewardInterface rewardInterface) {
+    // Scalar compare = rewardInterface.reward(state, action, state);
+    // if (!compare.equals(reward))
+    // throw new Throw(state, compare, reward);
+    // }
     digest(new StepRecord(state, action, reward, state, null));
   }
 

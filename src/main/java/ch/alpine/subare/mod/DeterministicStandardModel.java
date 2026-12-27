@@ -10,10 +10,10 @@ import ch.alpine.tensor.Tensor;
 public abstract class DeterministicStandardModel implements StandardModel, SampleModel {
   @Override
   public final List<SaResult> saResult(Tensor state, Tensor action) {
-    Tensor next = move(state, action);
+    SaSample saSample = saSample(state, action);
     return List.of(new SaResult( //
-        reward(state, action, next), // deterministic reward
-        next, //
+        saSample.reward(), // deterministic reward
+        saSample.next(), //
         RealScalar.ONE));
   }
 }

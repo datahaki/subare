@@ -1,9 +1,9 @@
 // code by fluric
 package ch.alpine.subare.td;
 
+import ch.alpine.subare.api.MonteCarloInterface;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.math.Coinflip;
-import ch.alpine.subare.mod.MonteCarloInterface;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.pol.StateActionCounter;

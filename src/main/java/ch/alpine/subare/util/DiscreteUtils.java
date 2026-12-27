@@ -4,10 +4,10 @@ package ch.alpine.subare.util;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
 
+import ch.alpine.subare.api.AviUtil;
+import ch.alpine.subare.api.FullDiscreteModel;
+import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.math.Index;
-import ch.alpine.subare.mod.AviUtil;
-import ch.alpine.subare.mod.FullDiscreteModel;
-import ch.alpine.subare.mod.StandardModel;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteVs;
 import ch.alpine.subare.val.QsaInterface;

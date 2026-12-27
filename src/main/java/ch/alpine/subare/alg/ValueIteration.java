@@ -3,8 +3,8 @@ package ch.alpine.subare.alg;
 
 import java.util.Objects;
 
-import ch.alpine.subare.mod.AviUtil;
-import ch.alpine.subare.mod.StandardModel;
+import ch.alpine.subare.api.AviUtil;
+import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.val.DiscreteValueFunctions;
 import ch.alpine.subare.val.DiscreteVs;
 import ch.alpine.subare.val.DiscreteVsSupplier;

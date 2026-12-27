@@ -1,5 +1,5 @@
 // code by jph
-package ch.alpine.subare.mod;
+package ch.alpine.subare.api;
 
 import java.util.HashMap;
 import java.util.List;
@@ -22,7 +22,7 @@ public record AviUtil(ActionValueInterface actionValueInterface) {
    * @param next
    * @return probability to reach next as a result of taking action in given state */
   public Scalar transitionProbability(Tensor state, Tensor action, Tensor next) {
-    return actionValueInterface.saResult(state, action).stream() //
+    return actionValueInterface.saResults(state, action).stream() //
         .filter(sar -> sar.next().equals(next)) //
         .map(SaResult::probability) //
         .reduce(Scalar::add) //
@@ -31,7 +31,7 @@ public record AviUtil(ActionValueInterface actionValueInterface) {
 
   public Map<Tensor, Scalar> transitionProbabilities(Tensor state, Tensor action) {
     Map<Tensor, Scalar> map = new HashMap<>();
-    for (SaResult saResult : actionValueInterface.saResult(state, action))
+    for (SaResult saResult : actionValueInterface.saResults(state, action))
       map.merge(saResult.next(), saResult.probability(), Scalar::add);
     return map;
   }
@@ -55,7 +55,7 @@ public record AviUtil(ActionValueInterface actionValueInterface) {
    * @param gvalues value function already discounted by gamma
    * @return expected return for the best action for that state */
   public Scalar qsa(Tensor state, Tensor action, VsInterface gvalues) {
-    List<SaResult> list = actionValueInterface.saResult(state, action);
+    List<SaResult> list = actionValueInterface.saResults(state, action);
     Map<Tensor, Scalar> gQn = new HashMap<>();
     for (Tensor next : list.stream().map(SaResult::next).distinct().toList()) {
       Scalar value = gvalues.value(next);
@@ -82,7 +82,7 @@ public record AviUtil(ActionValueInterface actionValueInterface) {
   }
 
   private void _isConsistent(Tensor state, Tensor action) {
-    List<SaResult> list = actionValueInterface.saResult(state, action);
+    List<SaResult> list = actionValueInterface.saResults(state, action);
     Scalar norm = list.stream().map(sar -> sar.probability()).reduce(Scalar::add).orElseThrow();
     // Scalar norm = actionValueInterface.transitions(state, action).stream() //
     // .map(next -> transitionProbability(state, action, next)) //

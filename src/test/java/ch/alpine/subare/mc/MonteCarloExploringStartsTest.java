@@ -3,7 +3,7 @@ package ch.alpine.subare.mc;
 
 import org.junit.jupiter.api.Test;
 
-import ch.alpine.subare.mod.MonteCarloInterface;
+import ch.alpine.subare.api.MonteCarloInterface;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyType;
 import ch.alpine.subare.util.ExploringStarts;

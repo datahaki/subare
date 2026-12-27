@@ -5,8 +5,8 @@ import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
+import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.api.StepRecord;
-import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.tensor.DoubleScalar;

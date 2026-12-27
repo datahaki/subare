@@ -4,7 +4,7 @@ package ch.alpine.subare.pol;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import ch.alpine.subare.mod.FullDiscreteModel;
+import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;

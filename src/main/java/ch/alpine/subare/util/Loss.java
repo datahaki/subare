@@ -1,8 +1,8 @@
 // code by jph
 package ch.alpine.subare.util;
 
+import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.math.FairArg;
-import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteVs;
 import ch.alpine.tensor.Rational;

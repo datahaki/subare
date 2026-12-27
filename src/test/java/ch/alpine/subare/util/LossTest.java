@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
+import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.api.StepRecord;
-import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
@@ -33,7 +33,7 @@ class LossTest {
       }
 
       @Override
-      public StepRecord saSample(Tensor state, Tensor action) {
+      public StepRecord sample(Tensor state, Tensor action) {
         return null;
       }
     };

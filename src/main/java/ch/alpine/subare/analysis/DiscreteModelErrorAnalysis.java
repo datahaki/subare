@@ -1,7 +1,7 @@
 // code by fluric
 package ch.alpine.subare.analysis;
 
-import ch.alpine.subare.mod.FullDiscreteModel;
+import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.util.Loss;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteValueFunctions;

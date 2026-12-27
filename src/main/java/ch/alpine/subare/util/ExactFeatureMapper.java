@@ -5,7 +5,7 @@ import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
-import ch.alpine.subare.mod.MonteCarloInterface;
+import ch.alpine.subare.api.MonteCarloInterface;
 import ch.alpine.subare.val.FeatureMapper;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.alg.UnitVector;

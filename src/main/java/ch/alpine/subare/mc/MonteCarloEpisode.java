@@ -4,9 +4,9 @@ package ch.alpine.subare.mc;
 import java.util.Objects;
 import java.util.Queue;
 
+import ch.alpine.subare.api.MonteCarloInterface;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
-import ch.alpine.subare.mod.MonteCarloInterface;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyWrap;
 import ch.alpine.tensor.Tensor;
@@ -43,7 +43,7 @@ public final class MonteCarloEpisode implements EpisodeInterface {
       action = openingActions.poll();
     }
     // IO.println("MonteCarloEpisode="+prev);
-    saSample = monteCarloInterface.saSample(state, action);
+    saSample = monteCarloInterface.sample(state, action);
     state = saSample.nextState();
     return saSample;
   }

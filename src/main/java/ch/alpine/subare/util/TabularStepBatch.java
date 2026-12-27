@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import ch.alpine.subare.api.StepRecord;
+import ch.alpine.subare.api.TabularModel;
 import ch.alpine.subare.math.Index;
-import ch.alpine.subare.mod.TabularModel;
 import ch.alpine.tensor.Tensor;
 
 /** only suitable for models with all states as start states */
@@ -36,6 +36,6 @@ class TabularStepBatch {
   }
 
   private StepRecord step(Tensor state, Tensor action) {
-    return tabularModel.saSample(state, action);
+    return tabularModel.sample(state, action);
   }
 }

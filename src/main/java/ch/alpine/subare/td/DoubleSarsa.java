@@ -4,9 +4,9 @@ package ch.alpine.subare.td;
 import java.util.Deque;
 
 import ch.alpine.subare.api.DiscountFunction;
+import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.math.Coinflip;
-import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.pol.StateActionCounter;

@@ -7,10 +7,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.epi.EpisodeQsaEstimator;
-import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.pol.StateActionCounterSupplier;
 import ch.alpine.subare.util.DiscreteStateActionCounter;

@@ -4,9 +4,9 @@ package ch.alpine.subare.mc;
 import java.util.List;
 
 import ch.alpine.subare.api.DiscountFunction;
+import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeQsaEstimator;
-import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.rate.LearningRate;
 import ch.alpine.subare.val.DiscreteQsa;

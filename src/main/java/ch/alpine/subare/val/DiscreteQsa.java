@@ -5,9 +5,9 @@ import java.io.Serializable;
 import java.util.stream.Stream;
 
 import ch.alpine.extern.Integers;
+import ch.alpine.subare.api.FullDiscreteModel;
+import ch.alpine.subare.api.MonteCarloInterface;
 import ch.alpine.subare.math.Index;
-import ch.alpine.subare.mod.FullDiscreteModel;
-import ch.alpine.subare.mod.MonteCarloInterface;
 import ch.alpine.subare.util.DiscreteUtils;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.tensor.Scalar;

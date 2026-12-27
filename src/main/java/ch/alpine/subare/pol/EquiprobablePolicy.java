@@ -5,8 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.math.Index;
-import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;

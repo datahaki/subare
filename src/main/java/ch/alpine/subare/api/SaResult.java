@@ -1,5 +1,5 @@
 // code by jph
-package ch.alpine.subare.mod;
+package ch.alpine.subare.api;
 
 import java.io.Serializable;
 

@@ -1,7 +1,7 @@
 // code by jph, fluric
 package ch.alpine.subare.td;
 
-import ch.alpine.subare.mod.MonteCarloInterface;
+import ch.alpine.subare.api.MonteCarloInterface;
 import ch.alpine.subare.pol.StateActionCounterSupplier;
 import ch.alpine.subare.pol.TrueOnlineInterface;
 import ch.alpine.subare.rate.LearningRate;

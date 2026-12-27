@@ -1,8 +1,8 @@
 // code by jph
 package ch.alpine.subare.alg;
 
+import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.api.StepRecord;
-import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.pol.StateActionCounterSupplier;
 import ch.alpine.subare.pol.StepDigest;

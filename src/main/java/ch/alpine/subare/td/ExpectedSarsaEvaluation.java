@@ -1,7 +1,7 @@
 // code by jph, fluric
 package ch.alpine.subare.td;
 
-import ch.alpine.subare.mod.FullDiscreteModel;
+import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.tensor.RealScalar;

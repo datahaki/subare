@@ -1,5 +1,5 @@
 // code by jph
-package ch.alpine.subare.mod;
+package ch.alpine.subare.api;
 
 import java.util.List;
 
@@ -10,5 +10,5 @@ public interface ActionValueInterface {
   /** @param state
    * @param action
    * @return non-empty list of all possible SaResult s. probabilities sum up to 1 */
-  List<SaResult> saResult(Tensor state, Tensor action);
+  List<SaResult> saResults(Tensor state, Tensor action);
 }

@@ -1,7 +1,7 @@
 // code by jph
 package ch.alpine.subare.util;
 
-import ch.alpine.subare.mod.MonteCarloInterface;
+import ch.alpine.subare.api.MonteCarloInterface;
 import ch.alpine.subare.pol.EGreedyPolicy;
 import ch.alpine.subare.pol.PolicyType;
 import ch.alpine.subare.rate.ExplorationRate;

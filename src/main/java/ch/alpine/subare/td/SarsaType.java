@@ -1,8 +1,8 @@
 // code by fluric, jph
 package ch.alpine.subare.td;
 
-import ch.alpine.subare.mod.FullDiscreteModel;
-import ch.alpine.subare.mod.MonteCarloInterface;
+import ch.alpine.subare.api.FullDiscreteModel;
+import ch.alpine.subare.api.MonteCarloInterface;
 import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.rate.LearningRate;

@@ -8,12 +8,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import ch.alpine.subare.api.ActionValueInterface;
+import ch.alpine.subare.api.FullDiscreteModel;
+import ch.alpine.subare.api.SaResult;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeDigest;
 import ch.alpine.subare.epi.EpisodeInterface;
-import ch.alpine.subare.mod.ActionValueInterface;
-import ch.alpine.subare.mod.FullDiscreteModel;
-import ch.alpine.subare.mod.SaResult;
 import ch.alpine.subare.pol.DequeDigest;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
@@ -103,7 +103,7 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
 
   // ---
   @Override
-  public List<SaResult> saResult(Tensor state, Tensor action) {
+  public List<SaResult> saResults(Tensor state, Tensor action) {
     List<SaResult> list = new ArrayList<>();
     Tensor key = StateAction.key(state, action);
     for (Tensor next : _transitions(state, action)) {

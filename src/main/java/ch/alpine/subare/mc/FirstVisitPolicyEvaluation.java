@@ -8,11 +8,11 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 import ch.alpine.subare.api.DiscountFunction;
+import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.epi.EpisodeVsEstimator;
 import ch.alpine.subare.math.Index;
-import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.val.DiscreteVs;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;

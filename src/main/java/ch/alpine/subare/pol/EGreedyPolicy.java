@@ -1,10 +1,10 @@
 // code by jph, fluric
 package ch.alpine.subare.pol;
 
+import ch.alpine.subare.api.FullDiscreteModel;
+import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.math.FairArg;
 import ch.alpine.subare.math.Index;
-import ch.alpine.subare.mod.FullDiscreteModel;
-import ch.alpine.subare.mod.StandardModel;
 import ch.alpine.subare.rate.ConstantExplorationRate;
 import ch.alpine.subare.rate.ExplorationRate;
 import ch.alpine.subare.val.QsaInterface;

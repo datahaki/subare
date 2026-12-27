@@ -4,8 +4,8 @@ package ch.alpine.subare.analysis;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+import ch.alpine.subare.api.MonteCarloInterface;
 import ch.alpine.subare.api.StepRecord;
-import ch.alpine.subare.mod.MonteCarloInterface;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.PolicyExt;

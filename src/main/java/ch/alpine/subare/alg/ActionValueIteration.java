@@ -6,11 +6,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import ch.alpine.subare.mod.ActionValueInterface;
-import ch.alpine.subare.mod.AviUtil;
-import ch.alpine.subare.mod.FullDiscreteModel;
-import ch.alpine.subare.mod.SaResult;
-import ch.alpine.subare.mod.StandardModel;
+import ch.alpine.subare.api.ActionValueInterface;
+import ch.alpine.subare.api.AviUtil;
+import ch.alpine.subare.api.FullDiscreteModel;
+import ch.alpine.subare.api.SaResult;
+import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteQsaSupplier;
 import ch.alpine.subare.val.DiscreteValueFunctions;
@@ -120,7 +120,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
   }
 
   private Scalar jacobiMax(Tensor state, Tensor action) {
-    List<SaResult> list = actionValueInterface.saResult(state, action);
+    List<SaResult> list = actionValueInterface.saResults(state, action);
     Map<Tensor, Scalar> gQn = new HashMap<>();
     for (Tensor next : list.stream().map(SaResult::next).distinct().toList())
       discreteModel.actions(next).stream() //

@@ -54,8 +54,7 @@ public enum SimpleTestModel implements MonteCarloInterface, StandardModel {
     return new SaSample(TWO.subtract(state), next, isTerminal(next));
   }
 
-  @Override // from TerminalInterface
-  public boolean isTerminal(Tensor state) {
+  private static boolean isTerminal(Tensor state) {
     return state.equals(TWO);
   }
 

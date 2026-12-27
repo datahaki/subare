@@ -19,15 +19,15 @@ public enum StateActionMaps {
    * 
    * @param states
    * @param actions
-   * @param sampleModel deterministic
+   * @param moveModel deterministic
    * @return */
-  public static StateActionMap build(Tensor states, Tensor actions, MoveModel sampleModel) {
+  public static StateActionMap build(Tensor states, Tensor actions, MoveModel moveModel) {
     Map<Tensor, Tensor> map = new HashMap<>();
     for (Tensor state : states) {
       Tensor filter = Tensors.empty(); // effective actions
       Set<Tensor> set = new HashSet<>();
       for (Tensor action : actions) {
-        Tensor next = sampleModel.move(state, action);
+        Tensor next = moveModel.move(state, action);
         if (set.add(next))
           filter.append(action);
       }

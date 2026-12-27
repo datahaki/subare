@@ -8,7 +8,6 @@ import java.util.Map;
 import ch.alpine.subare.mod.MonteCarloInterface;
 import ch.alpine.subare.val.FeatureMapper;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.alg.UnitVector;
 
 /** requires keys constructed by {@link StateAction}
@@ -35,9 +34,7 @@ public class ExactFeatureMapper implements FeatureMapper, Serializable {
     for (Tensor state : monteCarloInterface.states())
       for (Tensor action : monteCarloInterface.actions(state))
         stateToFeature.put(StateAction.key(state, action), //
-            monteCarloInterface.isTerminal(state) //
-                ? Array.zeros(stateActionSize) // TODO this vector is probably never used
-                : UnitVector.of(stateActionSize, ++index));
+            UnitVector.of(stateActionSize, ++index));
   }
 
   @Override // from FeatureMapper

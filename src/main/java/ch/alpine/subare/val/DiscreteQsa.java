@@ -10,10 +10,8 @@ import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.mod.MonteCarloInterface;
 import ch.alpine.subare.util.DiscreteUtils;
 import ch.alpine.subare.util.StateAction;
-import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.itp.LinearBinaryAverage;
 import ch.alpine.tensor.red.Max;
@@ -29,9 +27,7 @@ public class DiscreteQsa implements QsaInterface, DiscreteValueFunction, Seriali
 
   public static DiscreteQsa build(MonteCarloInterface monteCarloInterface, Scalar init) {
     Index index = DiscreteUtils.build(monteCarloInterface, monteCarloInterface.states());
-    return new DiscreteQsa(index, Tensors.vector(i -> monteCarloInterface.isTerminal(index.get(i).get(0)) //
-        ? RealScalar.ZERO
-        : init, index.size()));
+    return new DiscreteQsa(index, Array.same(init, index.size()));
   }
 
   // ---

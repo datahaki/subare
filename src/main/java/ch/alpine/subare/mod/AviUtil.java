@@ -1,3 +1,4 @@
+// code by jph
 package ch.alpine.subare.mod;
 
 import java.util.HashMap;

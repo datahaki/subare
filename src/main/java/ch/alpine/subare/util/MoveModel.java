@@ -1,3 +1,4 @@
+// code by jph
 package ch.alpine.subare.util;
 
 import ch.alpine.tensor.Tensor;

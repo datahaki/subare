@@ -14,7 +14,6 @@ import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.mod.ActionValueInterface;
 import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.mod.SaResult;
-import ch.alpine.subare.mod.TerminalInterface;
 import ch.alpine.subare.pol.DequeDigest;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
@@ -37,10 +36,10 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
 
   public ActionValueStatistics(FullDiscreteModel discreteModel) {
     this.discreteModel = discreteModel;
-    if (discreteModel instanceof TerminalInterface terminalInterface)
-      for (Tensor state : discreteModel.states())
-        if (terminalInterface.isTerminal(state))
-          digestTerminal(state);
+    // if (discreteModel instanceof TerminalInterface terminalInterface)
+    // for (Tensor state : discreteModel.states())
+    // if (terminalInterface.isTerminal(state))
+    // digestTerminal(state);
   }
 
   @Override

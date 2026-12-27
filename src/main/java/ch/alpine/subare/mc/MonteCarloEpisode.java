@@ -1,6 +1,7 @@
 // code by jph
 package ch.alpine.subare.mc;
 
+import java.util.Objects;
 import java.util.Queue;
 
 import ch.alpine.subare.api.StepRecord;
@@ -16,6 +17,8 @@ import ch.alpine.tensor.Tensor;
 public final class MonteCarloEpisode implements EpisodeInterface {
   private final MonteCarloInterface monteCarloInterface;
   private final Policy policy;
+  private SaSample saSample;
+  // TODO API ideally saSample and state are one too many
   private Tensor state;
   private final Queue<Tensor> openingActions;
 
@@ -33,7 +36,6 @@ public final class MonteCarloEpisode implements EpisodeInterface {
 
   @Override // from EpisodeInterface
   public StepRecord step() {
-    final Tensor prev = state;
     final Tensor action;
     if (openingActions.isEmpty()) {
       PolicyWrap policyWrap = new PolicyWrap(policy);
@@ -41,13 +43,13 @@ public final class MonteCarloEpisode implements EpisodeInterface {
     } else {
       action = openingActions.poll();
     }
-    SaSample saSample = monteCarloInterface.saSample(state, action);
-    state = saSample.next();
-    return new StepRecord(prev, action, saSample.reward(), saSample.next(), saSample.isTerminal());
+    // IO.println("MonteCarloEpisode="+prev);
+    saSample = monteCarloInterface.saSample(state, action);
+    return new StepRecord(state, action, saSample.reward(), state = saSample.next(), saSample.isTerminal());
   }
 
   @Override // from EpisodeInterface
   public boolean hasNext() {
-    return !monteCarloInterface.isTerminal(state);
+    return Objects.isNull(saSample) || !saSample.isTerminal();
   }
 }

@@ -4,7 +4,6 @@ package ch.alpine.subare.util;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Predicate;
 
 import ch.alpine.subare.mod.MonteCarloInterface;
 import ch.alpine.subare.val.FeatureMapper;
@@ -29,7 +28,7 @@ public class ExactFeatureMapper implements FeatureMapper, Serializable {
   private ExactFeatureMapper(MonteCarloInterface monteCarloInterface) {
     // count the number of possible state-action pairs first
     stateActionSize = monteCarloInterface.states().stream() //
-        .filter(Predicate.not(monteCarloInterface::isTerminal)) //
+        // .filter(Predicate.not(monteCarloInterface::isTerminal)) //
         .mapToInt(state -> monteCarloInterface.actions(state).length()) //
         .sum();
     int index = -1;

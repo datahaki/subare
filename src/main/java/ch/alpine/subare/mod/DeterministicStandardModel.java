@@ -5,7 +5,6 @@ import java.util.List;
 
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.Tensors;
 
 /** applicable for models that have deterministic move and reward */
 public abstract class DeterministicStandardModel implements StandardModel, SampleModel {
@@ -16,10 +15,5 @@ public abstract class DeterministicStandardModel implements StandardModel, Sampl
         reward(state, action, next), // deterministic reward
         next, //
         RealScalar.ONE));
-  }
-
-  @Override
-  public final Tensor transitions(Tensor state, Tensor action) {
-    return Tensors.of(move(state, action)); // deterministic transition
   }
 }

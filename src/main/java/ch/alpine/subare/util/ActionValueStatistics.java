@@ -108,7 +108,7 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
   public List<SaResult> saResult(Tensor state, Tensor action) {
     List<SaResult> list = new ArrayList<>();
     Tensor key = StateAction.key(state, action);
-    for (Tensor next : transitions(state, action)) {
+    for (Tensor next : _transitions(state, action)) {
       list.add(new SaResult( //
           transitionTrackers.get(key).expectedReward(next), //
           next, //
@@ -117,8 +117,7 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
     return list;
   }
 
-  @Override
-  public Tensor transitions(Tensor state, Tensor action) {
+  public Tensor _transitions(Tensor state, Tensor action) {
     Tensor key = StateAction.key(state, action);
     return transitionTrackers.get(key).transitions();
   }

@@ -66,9 +66,4 @@ public enum SimpleTestModel implements MonteCarloInterface, StandardModel {
   public Tensor startStates() {
     return Tensors.of(RealScalar.ZERO);
   }
-
-  @Override // from TransitionInterface
-  public Tensor transitions(Tensor state, Tensor action) {
-    return Tensors.of(move(state, action));
-  }
 }

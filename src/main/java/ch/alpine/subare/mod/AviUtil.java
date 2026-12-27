@@ -14,7 +14,6 @@ import ch.alpine.tensor.chq.AffineVectorQ;
 import ch.alpine.tensor.chq.DeterminateScalarQ;
 import ch.alpine.tensor.mat.Tolerance;
 import ch.alpine.tensor.sca.N;
-import ch.alpine.tensor.sca.Sign;
 
 public record AviUtil(ActionValueInterface actionValueInterface) {
   /** @param state
@@ -82,18 +81,17 @@ public record AviUtil(ActionValueInterface actionValueInterface) {
   }
 
   private void _isConsistent(Tensor state, Tensor action) {
-    Scalar norm = actionValueInterface.transitions(state, action).stream() //
-        .map(next -> transitionProbability(state, action, next)) //
-        .map(Sign::requirePositiveOrZero) //
-        .reduce(Scalar::add) //
-        .orElseThrow();
+    List<SaResult> list = actionValueInterface.saResult(state, action);
+    Scalar norm = list.stream().map(sar -> sar.probability()).reduce(Scalar::add).orElseThrow();
+    // Scalar norm = actionValueInterface.transitions(state, action).stream() //
+    // .map(next -> transitionProbability(state, action, next)) //
+    // .map(Sign::requirePositiveOrZero) //
+    // .reduce(Scalar::add) //
+    // .orElseThrow();
     if (!Tolerance.CHOP.isClose(N.DOUBLE.apply(norm), RealScalar.ONE)) {
       IO.println("state =" + state);
       IO.println("action=" + action);
-      actionValueInterface.transitions(state, action).forEach(next -> {
-        Scalar prob = transitionProbability(state, action, next);
-        IO.println(next + " " + prob);
-      });
+      list.forEach(IO::println);
       throw new Throw(norm, state, action); // probabilities have to sum up to 1
     }
   }

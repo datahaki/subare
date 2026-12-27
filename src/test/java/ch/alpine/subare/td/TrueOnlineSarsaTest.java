@@ -4,7 +4,7 @@ package ch.alpine.subare.td;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.PolicyType;
 import ch.alpine.subare.pol.StateActionCounter;
@@ -30,16 +30,16 @@ class TrueOnlineSarsaTest {
   @ParameterizedTest
   @EnumSource
   void testExact(SarsaType sarsaType) {
-    MonteCarloInterface monteCarloInterface = SimpleTestModel.INSTANCE;
-    FeatureMapper featureMapper = ExactFeatureMapper.of(monteCarloInterface);
+    SmallModel smallModel = SimpleTestModel.INSTANCE;
+    FeatureMapper featureMapper = ExactFeatureMapper.of(smallModel);
     LearningRate learningRate = ConstantLearningRate.of(Rational.HALF);
     FeatureWeight w = new FeatureWeight(featureMapper);
-    QsaInterface qsa = DiscreteQsa.build(monteCarloInterface);
+    QsaInterface qsa = DiscreteQsa.build(smallModel);
     StateActionCounter sac = new DiscreteStateActionCounter();
-    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac);
+    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(smallModel, qsa, sac);
     TrueOnlineSarsa trueOnlineSarsa = sarsaType.trueOnline(SimpleTestModel.INSTANCE, RealScalar.ONE, featureMapper, //
         learningRate, w, sac, policy);
-    ExploringStarts.batch(monteCarloInterface, policy, trueOnlineSarsa);
+    ExploringStarts.batch(smallModel, policy, trueOnlineSarsa);
     // DiscreteUtils.print(trueOnlineSarsa.qsa());
     SimpleTestModels._checkExact(trueOnlineSarsa.qsa());
   }
@@ -47,17 +47,17 @@ class TrueOnlineSarsaTest {
   @ParameterizedTest
   @EnumSource
   void testLambda(SarsaType sarsaType) {
-    MonteCarloInterface monteCarloInterface = SimpleTestModel.INSTANCE;
-    FeatureMapper featureMapper = ExactFeatureMapper.of(monteCarloInterface);
+    SmallModel smallModel = SimpleTestModel.INSTANCE;
+    FeatureMapper featureMapper = ExactFeatureMapper.of(smallModel);
     LearningRate learningRate = ConstantLearningRate.of(Rational.HALF);
     FeatureWeight w = new FeatureWeight(featureMapper);
-    QsaInterface qsa = DiscreteQsa.build(monteCarloInterface);
+    QsaInterface qsa = DiscreteQsa.build(smallModel);
     StateActionCounter sac = new DiscreteStateActionCounter();
-    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac);
+    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(smallModel, qsa, sac);
     TrueOnlineSarsa trueOnlineSarsa = sarsaType.trueOnline(SimpleTestModel.INSTANCE, RealScalar.of(0.9), featureMapper, //
         learningRate, w, sac, policy);
     for (int index = 0; index < 10; ++index) {
-      ExploringStarts.batch(monteCarloInterface, policy, trueOnlineSarsa);
+      ExploringStarts.batch(smallModel, policy, trueOnlineSarsa);
     }
     DiscreteQsa discreteQsa = trueOnlineSarsa.qsa();
     // DiscreteUtils.print(trueOnlineSarsa.qsa());

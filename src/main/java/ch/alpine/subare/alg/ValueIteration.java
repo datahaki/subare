@@ -5,7 +5,7 @@ import java.util.Objects;
 
 import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.AviUtil;
-import ch.alpine.subare.api.StandardModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.val.DiscreteValueFunctions;
 import ch.alpine.subare.val.DiscreteVs;
 import ch.alpine.subare.val.DiscreteVsSupplier;
@@ -35,14 +35,14 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
   /** @param standardModel
    * @param threshold
    * @return */
-  public static DiscreteVs solve(StandardModel standardModel, Chop chop) {
+  public static DiscreteVs solve(SmallModel standardModel, Chop chop) {
     ValueIteration valueIteration = new ValueIteration(standardModel);
     valueIteration.untilBelow(chop);
     return valueIteration.vs();
   }
 
   // ---
-  private final StandardModel standardModel;
+  private final SmallModel standardModel;
   private final AviUtil aviUtil;
   private final Scalar gamma;
   private DiscreteVs vs_new;
@@ -50,7 +50,7 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
   private int alternate = 0;
 
   /** @param standardModel */
-  public ValueIteration(StandardModel standardModel) {
+  public ValueIteration(SmallModel standardModel) {
     this.standardModel = standardModel;
     aviUtil = new AviUtil((ActionValueInterface) standardModel);
     this.gamma = standardModel.gamma();

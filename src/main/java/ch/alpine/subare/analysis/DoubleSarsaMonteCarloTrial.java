@@ -4,7 +4,8 @@ package ch.alpine.subare.analysis;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyBase;
@@ -22,31 +23,31 @@ import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.tensor.RealScalar;
 
 class DoubleSarsaMonteCarloTrial implements MonteCarloTrial {
-  public static MonteCarloTrial of(MonteCarloInterface monteCarloInterface, SarsaType sarsaType) {
-    DiscreteQsa qsa1 = DiscreteQsa.build(monteCarloInterface);
-    DiscreteQsa qsa2 = DiscreteQsa.build(monteCarloInterface);
+  public static MonteCarloTrial of(DiscreteModel monteCarloInterface, SarsaType sarsaType) {
+    DiscreteQsa qsa1 = DiscreteQsa.build((SmallModel) monteCarloInterface);
+    DiscreteQsa qsa2 = DiscreteQsa.build((SmallModel) monteCarloInterface);
     StateActionCounter sac1 = new DiscreteStateActionCounter();
     StateActionCounter sac2 = new DiscreteStateActionCounter();
-    PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa1, sac1);
-    PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa2, sac2);
+    PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, qsa1, sac1);
+    PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, qsa2, sac2);
     return new DoubleSarsaMonteCarloTrial(monteCarloInterface, sarsaType, //
         ConstantLearningRate.of(RealScalar.of(0.05)), qsa1, qsa2, sac1, sac2, policy1, policy2);
   }
 
   private final static int DIGEST_DEPTH = 1;
   // ---
-  private final MonteCarloInterface monteCarloInterface;
+  private final DiscreteModel monteCarloInterface;
   private final DoubleSarsa doubleSarsa;
   private final Deque<StepRecord> deque = new ArrayDeque<>();
 
   public DoubleSarsaMonteCarloTrial( //
-      MonteCarloInterface monteCarloInterface, SarsaType sarsaType, //
+      DiscreteModel monteCarloInterface, SarsaType sarsaType, //
       LearningRate learningRate, //
       DiscreteQsa qsa1, DiscreteQsa qsa2, //
       StateActionCounter sac1, StateActionCounter sac2, //
       PolicyExt policy1, PolicyExt policy2) {
     this.monteCarloInterface = monteCarloInterface;
-    doubleSarsa = sarsaType.doubleSarsa(monteCarloInterface, //
+    doubleSarsa = sarsaType.doubleSarsa((SmallModel) monteCarloInterface, //
         learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
   }
 

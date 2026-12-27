@@ -1,7 +1,7 @@
 // code by jph
 package ch.alpine.subare.util;
 
-import ch.alpine.subare.api.StandardModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.math.FairArg;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteVs;
@@ -27,7 +27,7 @@ public enum Loss {
    * @param ref ground truth
    * @param qsa
    * @return */
-  public static DiscreteQsa asQsa(StandardModel discreteModel, DiscreteQsa ref, DiscreteQsa qsa) {
+  public static DiscreteQsa asQsa(SmallModel discreteModel, DiscreteQsa ref, DiscreteQsa qsa) {
     DiscreteQsa loss = DiscreteQsa.build(discreteModel);
     for (Tensor state : discreteModel.states()) {
       Tensor actions = discreteModel.actions(state);
@@ -52,7 +52,7 @@ public enum Loss {
    * @param qsa
    * @return map that assigns each state a non-negative number which is the deficiency
    * of the evaluation of the state from the optimal evaluation */
-  public static DiscreteVs perState(StandardModel discreteModel, DiscreteQsa ref, DiscreteQsa qsa) {
+  public static DiscreteVs perState(SmallModel discreteModel, DiscreteQsa ref, DiscreteQsa qsa) {
     return DiscreteUtils.reduce(discreteModel, asQsa(discreteModel, ref, qsa), Scalar::add);
   }
 
@@ -60,7 +60,7 @@ public enum Loss {
    * @param ref ground truth
    * @param qsa
    * @return non-negative number which should be subtracted from the optimal gains */
-  public static Scalar accumulation(StandardModel discreteModel, DiscreteQsa ref, DiscreteQsa qsa) {
+  public static Scalar accumulation(SmallModel discreteModel, DiscreteQsa ref, DiscreteQsa qsa) {
     return Vector1Norm.of(perState(discreteModel, ref, qsa).values());
   }
 }

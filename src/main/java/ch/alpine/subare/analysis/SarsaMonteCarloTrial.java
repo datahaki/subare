@@ -4,7 +4,8 @@ package ch.alpine.subare.analysis;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyBase;
@@ -21,23 +22,23 @@ import ch.alpine.tensor.sca.Sign;
 /** class is used externally */
 public class SarsaMonteCarloTrial implements MonteCarloTrial {
   public static MonteCarloTrial of( //
-      MonteCarloInterface monteCarloInterface, SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
+      DiscreteModel monteCarloInterface, SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
       StateActionCounter sac, PolicyBase policy, int digestDepth) {
     return new SarsaMonteCarloTrial(monteCarloInterface, sarsaType, learningRate, qsa, sac, policy, digestDepth);
   }
 
   // ---
-  private final MonteCarloInterface monteCarloInterface;
+  private final DiscreteModel monteCarloInterface;
   private final Sarsa sarsa;
   private final Deque<StepRecord> deque = new ArrayDeque<>();
   private final PolicyBase policy;
   private final int digestDepth; // 0 is equal to the MonteCarlo approach
 
   private SarsaMonteCarloTrial( //
-      MonteCarloInterface monteCarloInterface, SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
+      DiscreteModel monteCarloInterface, SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
       StateActionCounter sac, PolicyBase policy, int digestDepth) {
     this.monteCarloInterface = monteCarloInterface;
-    sarsa = sarsaType.sarsa(monteCarloInterface, learningRate, qsa, sac, policy);
+    sarsa = sarsaType.sarsa((SmallModel) monteCarloInterface, learningRate, qsa, sac, policy);
     this.policy = policy;
     this.digestDepth = digestDepth;
     Sign.requirePositiveOrZero(RealScalar.of(digestDepth));

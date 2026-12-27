@@ -1,7 +1,8 @@
 // code by fluric
 package ch.alpine.subare.analysis;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.mc.MonteCarloExploringStarts;
 import ch.alpine.subare.pol.PolicyBase;
@@ -10,13 +11,13 @@ import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.QsaInterface;
 
 class EpisodeMonteCarloTrial implements MonteCarloTrial {
-  private final MonteCarloInterface monteCarloInterface;
+  private final DiscreteModel monteCarloInterface;
   private final MonteCarloExploringStarts mces;
   private final PolicyBase policy;
 
-  public EpisodeMonteCarloTrial(MonteCarloInterface monteCarloInterface, PolicyBase policy) {
+  public EpisodeMonteCarloTrial(DiscreteModel monteCarloInterface, PolicyBase policy) {
     this.monteCarloInterface = monteCarloInterface;
-    this.mces = new MonteCarloExploringStarts(monteCarloInterface);
+    this.mces = new MonteCarloExploringStarts((SmallModel) monteCarloInterface);
     this.policy = policy;
   }
 

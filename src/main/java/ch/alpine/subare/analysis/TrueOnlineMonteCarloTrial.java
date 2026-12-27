@@ -1,7 +1,8 @@
 // code by fluric
 package ch.alpine.subare.analysis;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.PolicyType;
@@ -25,20 +26,20 @@ class TrueOnlineMonteCarloTrial implements MonteCarloTrial {
   private static final Scalar ALPHA = RealScalar.of(0.05);
   private static final Scalar LAMBDA = RealScalar.of(0.3);
 
-  public static MonteCarloTrial of(MonteCarloInterface monteCarloInterface, SarsaType sarsaType) {
-    FeatureMapper featureMapper = ExactFeatureMapper.of(monteCarloInterface);
-    QsaInterface qsa = DiscreteQsa.build(monteCarloInterface);
+  public static MonteCarloTrial of(DiscreteModel monteCarloInterface, SarsaType sarsaType) {
+    FeatureMapper featureMapper = ExactFeatureMapper.of((SmallModel) monteCarloInterface);
+    QsaInterface qsa = DiscreteQsa.build((SmallModel) monteCarloInterface);
     StateActionCounter sac = new DiscreteStateActionCounter();
     return new TrueOnlineMonteCarloTrial(monteCarloInterface, sarsaType, featureMapper, ConstantLearningRate.of(ALPHA), new FeatureWeight(featureMapper), sac,
-        PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac));
+        PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, qsa, sac));
   }
 
   // ---
-  private final MonteCarloInterface monteCarloInterface;
+  private final DiscreteModel monteCarloInterface;
   private final TrueOnlineSarsa trueOnlineSarsa;
   private final PolicyBase policy;
 
-  private TrueOnlineMonteCarloTrial(MonteCarloInterface monteCarloInterface, SarsaType sarsaType, //
+  private TrueOnlineMonteCarloTrial(DiscreteModel monteCarloInterface, SarsaType sarsaType, //
       FeatureMapper featureMapper, LearningRate learningRate, FeatureWeight w, StateActionCounter sac, PolicyBase policy) {
     this.monteCarloInterface = monteCarloInterface;
     this.policy = policy;

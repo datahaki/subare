@@ -1,7 +1,7 @@
 // code by jph, fluric
 package ch.alpine.subare.util;
 
-import ch.alpine.subare.api.StandardModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.QsaInterface;
@@ -15,7 +15,7 @@ import ch.alpine.tensor.sca.pow.Sqrt;
 
 public enum UcbUtils {
   ;
-  public static DiscreteQsa getUcbInQsa(StandardModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
+  public static DiscreteQsa getUcbInQsa(SmallModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
     DiscreteQsa qsaWithUcb = DiscreteQsa.build(discreteModel);
     for (Tensor state : discreteModel.states())
       for (Tensor action : discreteModel.actions(state))

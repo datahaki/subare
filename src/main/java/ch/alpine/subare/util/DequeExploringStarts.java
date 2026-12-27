@@ -5,7 +5,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.pol.DequeDigest;
@@ -15,7 +15,7 @@ public abstract class DequeExploringStarts extends AbstractExploringStarts {
   private final List<DequeDigest> list;
 
   protected DequeExploringStarts( //
-      MonteCarloInterface monteCarloInterface, int nstep, DequeDigest... dequeDigest) {
+      DiscreteModel monteCarloInterface, int nstep, DequeDigest... dequeDigest) {
     super(monteCarloInterface);
     this.nstep = nstep;
     list = List.of(dequeDigest);

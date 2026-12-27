@@ -1,7 +1,7 @@
 // code by jph
 package ch.alpine.subare.pol;
 
-import ch.alpine.subare.api.StandardModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.math.FairArg;
 import ch.alpine.subare.math.Index;
 import ch.alpine.subare.util.UcbUtils;
@@ -17,11 +17,11 @@ import ch.alpine.tensor.pdf.d.CategoricalDistribution;
 /** upper confidence bound is greedy except that it encourages
  * exploration if an action has not been encountered often relative to other actions */
 class UcbPolicy extends PolicyBase {
-  UcbPolicy(StandardModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
+  UcbPolicy(SmallModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
     super(discreteModel, qsa, sac);
   }
 
-  UcbPolicy(StandardModel standardModel, VsInterface vs, StateActionCounter sac) {
+  UcbPolicy(SmallModel standardModel, VsInterface vs, StateActionCounter sac) {
     super(standardModel, vs, sac);
   }
 

@@ -1,7 +1,8 @@
 // code by jph, fluric
 package ch.alpine.subare.td;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.pol.StateActionCounterSupplier;
 import ch.alpine.subare.pol.TrueOnlineInterface;
 import ch.alpine.subare.rate.LearningRate;
@@ -13,14 +14,14 @@ import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.sca.Clips;
 
 abstract class AbstractTrueOnlineSarsa implements TrueOnlineInterface, StateActionCounterSupplier {
-  final MonteCarloInterface monteCarloInterface;
+  final DiscreteModel monteCarloInterface;
   final FeatureMapper featureMapper;
   final LearningRate learningRate;
   final SarsaEvaluation evaluationType;
   final Scalar gamma;
   final Scalar gamma_lambda;
 
-  protected AbstractTrueOnlineSarsa(MonteCarloInterface monteCarloInterface, SarsaEvaluation evaluationType, //
+  protected AbstractTrueOnlineSarsa(DiscreteModel monteCarloInterface, SarsaEvaluation evaluationType, //
       Scalar lambda, LearningRate learningRate, //
       FeatureMapper featureMapper) {
     this.monteCarloInterface = monteCarloInterface;
@@ -35,9 +36,10 @@ abstract class AbstractTrueOnlineSarsa implements TrueOnlineInterface, StateActi
    * Only use this function, when the state-action space is small enough. */
   @Override // from DiscreteQsaSupplier
   public final DiscreteQsa qsa() {
-    DiscreteQsa qsa = DiscreteQsa.build(monteCarloInterface);
-    for (Tensor state : monteCarloInterface.states())
-      for (Tensor action : monteCarloInterface.actions(state)) {
+    SmallModel smallModel = (SmallModel) monteCarloInterface;
+    DiscreteQsa qsa = DiscreteQsa.build(smallModel);
+    for (Tensor state : smallModel.states())
+      for (Tensor action : smallModel.actions(state)) {
         Tensor stateActionPair = StateAction.key(state, action);
         qsa.assign(state, action, (Scalar) featureMapper.getFeature(stateActionPair).dot(getW()));
       }

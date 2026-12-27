@@ -5,6 +5,10 @@ import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 
 public interface DiscreteModel {
+  /** @return states that are candidates to start an episode, or null if states are too numerous
+   * @throws Exception */
+  Tensor startStates();
+
   /** @param state
    * @return all actions possible to execute from given state */
   Tensor actions(Tensor state);

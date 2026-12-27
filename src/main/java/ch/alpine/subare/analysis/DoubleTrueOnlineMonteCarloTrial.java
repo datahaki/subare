@@ -1,7 +1,8 @@
 // code by fluric
 package ch.alpine.subare.analysis;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.PolicyType;
@@ -25,14 +26,14 @@ class DoubleTrueOnlineMonteCarloTrial implements MonteCarloTrial, StateActionCou
   private static final Scalar ALPHA = RealScalar.of(0.05);
   private static final Scalar LAMBDA = RealScalar.of(0.3);
 
-  public static MonteCarloTrial create(MonteCarloInterface monteCarloInterface, SarsaType sarsaType) {
-    DiscreteQsa qsa1 = DiscreteQsa.build(monteCarloInterface);
-    DiscreteQsa qsa2 = DiscreteQsa.build(monteCarloInterface);
+  public static MonteCarloTrial create(DiscreteModel monteCarloInterface, SarsaType sarsaType) {
+    DiscreteQsa qsa1 = DiscreteQsa.build((SmallModel) monteCarloInterface);
+    DiscreteQsa qsa2 = DiscreteQsa.build((SmallModel) monteCarloInterface);
     StateActionCounter sac1 = new DiscreteStateActionCounter();
     StateActionCounter sac2 = new DiscreteStateActionCounter();
-    PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa1, sac1);
-    PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa2, sac2);
-    FeatureMapper featureMapper = ExactFeatureMapper.of(monteCarloInterface);
+    PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, qsa1, sac1);
+    PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, qsa2, sac2);
+    FeatureMapper featureMapper = ExactFeatureMapper.of((SmallModel) monteCarloInterface);
     return new DoubleTrueOnlineMonteCarloTrial(monteCarloInterface, sarsaType, featureMapper, //
         ConstantLearningRate.of(ALPHA), sac1, sac2, //
         new FeatureWeight(featureMapper), new FeatureWeight(featureMapper), //
@@ -40,12 +41,12 @@ class DoubleTrueOnlineMonteCarloTrial implements MonteCarloTrial, StateActionCou
   }
 
   // ---
-  private final MonteCarloInterface monteCarloInterface;
+  private final DiscreteModel monteCarloInterface;
   private final DoubleTrueOnlineSarsa doubleTrueOnlineSarsa;
 
   // has convergence problems, don't use it yet!
   private DoubleTrueOnlineMonteCarloTrial( //
-      MonteCarloInterface monteCarloInterface, SarsaType sarsaType, //
+      DiscreteModel monteCarloInterface, SarsaType sarsaType, //
       FeatureMapper featureMapper, //
       LearningRate learningRate, //
       StateActionCounter sac1, StateActionCounter sac2, //

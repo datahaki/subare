@@ -5,7 +5,7 @@ import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.val.FeatureMapper;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.alg.UnitVector;
@@ -16,7 +16,7 @@ import ch.alpine.tensor.alg.UnitVector;
 public class ExactFeatureMapper implements FeatureMapper, Serializable {
   /** @param monteCarloInterface
    * @return */
-  public static FeatureMapper of(MonteCarloInterface monteCarloInterface) {
+  public static FeatureMapper of(SmallModel monteCarloInterface) {
     return new ExactFeatureMapper(monteCarloInterface);
   }
 
@@ -24,7 +24,7 @@ public class ExactFeatureMapper implements FeatureMapper, Serializable {
   private final Map<Tensor, Tensor> stateToFeature = new HashMap<>();
   private final int stateActionSize;
 
-  private ExactFeatureMapper(MonteCarloInterface monteCarloInterface) {
+  private ExactFeatureMapper(SmallModel monteCarloInterface) {
     // count the number of possible state-action pairs first
     stateActionSize = monteCarloInterface.states().stream() //
         // .filter(Predicate.not(monteCarloInterface::isTerminal)) //

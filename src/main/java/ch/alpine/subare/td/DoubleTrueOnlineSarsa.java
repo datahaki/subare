@@ -1,7 +1,8 @@
 // code by fluric
 package ch.alpine.subare.td;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.math.Coinflip;
 import ch.alpine.subare.pol.PolicyBase;
@@ -38,7 +39,7 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
   private Tensor z;
 
   public DoubleTrueOnlineSarsa( //
-      MonteCarloInterface monteCarloInterface, SarsaEvaluation evaluationType, Scalar lambda, //
+      DiscreteModel monteCarloInterface, SarsaEvaluation evaluationType, Scalar lambda, //
       FeatureMapper featureMapper, //
       LearningRate learningRate, //
       FeatureWeight w1, FeatureWeight w2, //
@@ -69,7 +70,7 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
   public PolicyBase getPolicy() {
     PolicyBase copy = (PolicyBase) policy1.copy();
     copy.setQsa(qsaInterface());
-    copy.setSac(StateActionCounterUtil.getSummedSac(sac1, sac2, monteCarloInterface));
+    copy.setSac(StateActionCounterUtil.getSummedSac(sac1, sac2, (SmallModel) monteCarloInterface));
     return copy;
   }
 
@@ -129,6 +130,6 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
 
   @Override
   public StateActionCounter sac() {
-    return StateActionCounterUtil.getSummedSac(sac1, sac2, monteCarloInterface);
+    return StateActionCounterUtil.getSummedSac(sac1, sac2, (SmallModel) monteCarloInterface);
   }
 }

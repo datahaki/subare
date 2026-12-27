@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.Queue;
 import java.util.stream.Collectors;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.math.Index;
 import ch.alpine.subare.mc.MonteCarloEpisode;
@@ -15,14 +16,14 @@ import ch.alpine.subare.pol.Policy;
 import ch.alpine.tensor.Tensor;
 
 class ExploringStartsBatch {
-  private final MonteCarloInterface monteCarloInterface;
+  private final DiscreteModel monteCarloInterface;
   /** list contains all starting start-action pairs, shuffled randomly */
   private final List<Tensor> list;
   private int index = 0;
 
-  ExploringStartsBatch(MonteCarloInterface monteCarloInterface) {
+  ExploringStartsBatch(DiscreteModel monteCarloInterface) {
     this.monteCarloInterface = monteCarloInterface;
-    Index index = DiscreteUtils.build(monteCarloInterface, monteCarloInterface.startStates());
+    Index index = DiscreteUtils.build((SmallModel) monteCarloInterface, monteCarloInterface.startStates());
     list = index.keys().stream().collect(Collectors.toList());
     Collections.shuffle(list);
   }

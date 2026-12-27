@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-import ch.alpine.subare.api.StandardModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.tensor.Rational;
@@ -15,8 +15,8 @@ import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 
 class LossTest {
-  static StandardModel create14() {
-    return new StandardModel() {
+  static SmallModel create14() {
+    return new SmallModel() {
       @Override
       public Scalar gamma() {
         return null;
@@ -36,12 +36,17 @@ class LossTest {
       public StepRecord sample(Tensor state, Tensor action) {
         return null;
       }
+
+      @Override
+      public Tensor startStates() {
+        return Tensors.vector(0);
+      }
     };
   }
 
   @Test
   void testAccumulation0() {
-    StandardModel discreteModel = create14();
+    SmallModel discreteModel = create14();
     DiscreteQsa ref = DiscreteQsa.build(discreteModel).create(Tensors.vector(0, 0, 0, 0).stream());
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel).create(Tensors.vector(0, 0, 0, 0).stream());
     Scalar scalar = Loss.accumulation(discreteModel, ref, qsa);
@@ -50,7 +55,7 @@ class LossTest {
 
   @Test
   void testAccumulation1() {
-    StandardModel discreteModel = create14();
+    SmallModel discreteModel = create14();
     DiscreteQsa ref = DiscreteQsa.build(discreteModel).create(Tensors.vector(0, 0, 1, 0).stream());
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel).create(Tensors.vector(1, 0, 2, -2).stream());
     Scalar scalar = Loss.accumulation(discreteModel, ref, qsa);
@@ -59,7 +64,7 @@ class LossTest {
 
   @Test
   void testAccumulation2() {
-    StandardModel discreteModel = create14();
+    SmallModel discreteModel = create14();
     DiscreteQsa ref = DiscreteQsa.build(discreteModel).create(Tensors.vector(0, 0, 1, 0).stream());
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel).create(Tensors.vector(2, 0, 2, -2).stream());
     Scalar scalar = Loss.accumulation(discreteModel, ref, qsa);
@@ -68,7 +73,7 @@ class LossTest {
 
   @Test
   void testAccumulation3() {
-    StandardModel discreteModel = create14();
+    SmallModel discreteModel = create14();
     DiscreteQsa ref = DiscreteQsa.build(discreteModel).create(Tensors.vector(0, 0, 1, 0).stream());
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel).create(Tensors.vector(2, 2, 1.5, 2).stream());
     Scalar scalar = Loss.accumulation(discreteModel, ref, qsa);

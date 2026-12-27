@@ -1,8 +1,8 @@
 // code by fluric, jph
 package ch.alpine.subare.td;
 
-import ch.alpine.subare.api.MonteCarloInterface;
-import ch.alpine.subare.api.StandardModel;
+import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.rate.LearningRate;
@@ -14,27 +14,27 @@ import ch.alpine.tensor.Scalar;
 public enum SarsaType {
   ORIGINAL {
     @Override
-    SarsaEvaluation sarsaEvaluation(StandardModel discreteModel) {
+    SarsaEvaluation sarsaEvaluation(SmallModel discreteModel) {
       return new OriginalSarsaEvaluation(discreteModel);
     }
   },
   EXPECTED {
     @Override
-    SarsaEvaluation sarsaEvaluation(StandardModel discreteModel) {
+    SarsaEvaluation sarsaEvaluation(SmallModel discreteModel) {
       return new ExpectedSarsaEvaluation(discreteModel);
     }
   },
   QLEARNING {
     @Override
-    SarsaEvaluation sarsaEvaluation(StandardModel discreteModel) {
+    SarsaEvaluation sarsaEvaluation(SmallModel discreteModel) {
       return new QLearningSarsaEvaluation(discreteModel);
     }
   };
 
-  abstract SarsaEvaluation sarsaEvaluation(StandardModel discreteModel);
+  abstract SarsaEvaluation sarsaEvaluation(SmallModel discreteModel);
 
   public Sarsa sarsa( //
-      StandardModel discreteModel, //
+      SmallModel discreteModel, //
       LearningRate learningRate, //
       QsaInterface qsa, //
       StateActionCounter sac, //
@@ -43,7 +43,7 @@ public enum SarsaType {
   }
 
   public DoubleSarsa doubleSarsa( //
-      StandardModel discreteModel, //
+      SmallModel discreteModel, //
       LearningRate learningRate, //
       QsaInterface qsa1, QsaInterface qsa2, //
       StateActionCounter sac1, StateActionCounter sac2, //
@@ -54,18 +54,18 @@ public enum SarsaType {
   /** @param monteCarloInterface
    * @param lambda in [0, 1] Figure 12.14 in the book suggests that lambda in [0.8, 0.9] tends to be a good choice */
   public TrueOnlineSarsa trueOnline( //
-      MonteCarloInterface monteCarloInterface, //
+      DiscreteModel monteCarloInterface, //
       Scalar lambda, //
       FeatureMapper featureMapper, //
       LearningRate learningRate, //
       FeatureWeight w, //
       StateActionCounter sac, //
       PolicyExt policy) {
-    return new TrueOnlineSarsa(monteCarloInterface, sarsaEvaluation(monteCarloInterface), lambda, featureMapper, learningRate, w, sac, policy);
+    return new TrueOnlineSarsa(monteCarloInterface, sarsaEvaluation((SmallModel) monteCarloInterface), lambda, featureMapper, learningRate, w, sac, policy);
   }
 
   public DoubleTrueOnlineSarsa doubleTrueOnline( //
-      MonteCarloInterface monteCarloInterface, //
+      DiscreteModel monteCarloInterface, //
       Scalar lambda, //
       FeatureMapper featureMapper, //
       LearningRate learningRate, //
@@ -74,7 +74,7 @@ public enum SarsaType {
       PolicyExt policy1, PolicyExt policy2) {
     return new DoubleTrueOnlineSarsa( //
         monteCarloInterface, //
-        sarsaEvaluation(monteCarloInterface), //
+        sarsaEvaluation((SmallModel) monteCarloInterface), //
         lambda, featureMapper, learningRate, w1, w2, sac1, sac2, policy1, policy2);
   }
 }

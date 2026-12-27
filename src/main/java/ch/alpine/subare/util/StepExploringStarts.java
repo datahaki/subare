@@ -3,7 +3,7 @@ package ch.alpine.subare.util;
 
 import java.util.List;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.pol.StepDigest;
@@ -11,7 +11,7 @@ import ch.alpine.subare.pol.StepDigest;
 public abstract class StepExploringStarts extends AbstractExploringStarts {
   private final List<StepDigest> list;
 
-  protected StepExploringStarts(MonteCarloInterface monteCarloInterface, StepDigest... dequeDigest) {
+  protected StepExploringStarts(DiscreteModel monteCarloInterface, StepDigest... dequeDigest) {
     super(monteCarloInterface);
     list = List.of(dequeDigest);
     nextBatch();

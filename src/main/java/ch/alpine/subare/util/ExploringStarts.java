@@ -3,7 +3,7 @@ package ch.alpine.subare.util;
 
 import java.util.List;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.epi.EpisodeDigest;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.pol.DequeDigest;
@@ -16,7 +16,7 @@ import ch.alpine.subare.pol.StepDigest;
 public enum ExploringStarts {
   ;
   public static int batch( //
-      MonteCarloInterface monteCarloInterface, Policy policy, EpisodeDigest episodeDigest) {
+      DiscreteModel monteCarloInterface, Policy policy, EpisodeDigest episodeDigest) {
     ExploringStartsBatch exploringStartBatch = new ExploringStartsBatch(monteCarloInterface);
     int episodes = 0;
     while (exploringStartBatch.hasNext()) {
@@ -28,7 +28,7 @@ public enum ExploringStarts {
   }
 
   public static int batchWithReplay( //
-      MonteCarloInterface monteCarloInterface, Policy policy, EpisodeDigest... episodeDigest) {
+      DiscreteModel monteCarloInterface, Policy policy, EpisodeDigest... episodeDigest) {
     List<EpisodeDigest> list = List.of(episodeDigest);
     ExploringStartsBatch exploringStartBatch = new ExploringStartsBatch(monteCarloInterface);
     int episodes = 0;
@@ -43,7 +43,7 @@ public enum ExploringStarts {
   }
 
   public static int batch( //
-      MonteCarloInterface monteCarloInterface, Policy policy, StepDigest... stepDigest) {
+      DiscreteModel monteCarloInterface, Policy policy, StepDigest... stepDigest) {
     StepExploringStarts stepExploringStarts = //
         new StepExploringStarts(monteCarloInterface, stepDigest) {
           @Override
@@ -62,7 +62,7 @@ public enum ExploringStarts {
    * @param dequeDigest
    * @return */
   public static int batch( //
-      MonteCarloInterface monteCarloInterface, Policy policy, int nstep, DequeDigest... dequeDigest) {
+      DiscreteModel monteCarloInterface, Policy policy, int nstep, DequeDigest... dequeDigest) {
     DequeExploringStarts dequeExploringStarts = //
         new DequeExploringStarts(monteCarloInterface, nstep, dequeDigest) {
           @Override

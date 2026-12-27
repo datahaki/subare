@@ -1,24 +1,24 @@
 // code by jph, fluric
 package ch.alpine.subare.pol;
 
-import ch.alpine.subare.api.StandardModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.util.DiscreteUtils;
 import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.subare.val.VsInterface;
 
 public abstract class PolicyBase implements PolicyExt {
-  protected final StandardModel discreteModel;
+  protected final SmallModel discreteModel;
   // ---
   protected StateActionCounter sac;
   protected QsaInterface qsa;
 
-  protected PolicyBase(StandardModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
+  protected PolicyBase(SmallModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
     this.discreteModel = discreteModel;
     this.sac = sac;
     this.qsa = qsa;
   }
 
-  protected PolicyBase(StandardModel standardModel, VsInterface vs, StateActionCounter sac) {
+  protected PolicyBase(SmallModel standardModel, VsInterface vs, StateActionCounter sac) {
     this.discreteModel = standardModel;
     this.sac = sac;
     // might be inefficient or even stale information

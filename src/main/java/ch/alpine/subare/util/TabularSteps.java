@@ -3,7 +3,7 @@ package ch.alpine.subare.util;
 
 import java.util.List;
 
-import ch.alpine.subare.api.StandardModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.StepDigest;
 
@@ -15,7 +15,7 @@ public enum TabularSteps {
    * @param standardModel
    * @param sampleModel
    * @param stepDigest */
-  public static void batch(StandardModel standardModel, StepDigest... stepDigest) {
+  public static void batch(SmallModel standardModel, StepDigest... stepDigest) {
     List<StepDigest> list = List.of(stepDigest);
     TabularStepBatch tabularStepBatch = new TabularStepBatch(standardModel);
     while (tabularStepBatch.hasNext()) {

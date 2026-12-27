@@ -1,18 +1,18 @@
 // code by jph
 package ch.alpine.subare.util;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.pol.Policy;
 
 abstract class AbstractExploringStarts {
-  private final MonteCarloInterface monteCarloInterface;
+  private final DiscreteModel monteCarloInterface;
   private int batchIndex = -1; // incremented from constructor
   private Policy policy; // must be private
   private ExploringStartsBatch exploringStartBatch;
   private int episodeIndex = 0;
 
-  protected AbstractExploringStarts(MonteCarloInterface monteCarloInterface) {
+  protected AbstractExploringStarts(DiscreteModel monteCarloInterface) {
     this.monteCarloInterface = monteCarloInterface;
   }
 

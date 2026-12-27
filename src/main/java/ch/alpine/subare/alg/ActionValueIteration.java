@@ -9,7 +9,7 @@ import java.util.Objects;
 import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.AviUtil;
 import ch.alpine.subare.api.SaResult;
-import ch.alpine.subare.api.StandardModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteQsaSupplier;
 import ch.alpine.subare.val.DiscreteValueFunctions;
@@ -34,31 +34,31 @@ import ch.alpine.tensor.sca.N;
  * Jacobi style, i.e. updates take effect only in the next iteration */
 public class ActionValueIteration extends BaseIteration implements DiscreteQsaSupplier {
   /** @param standardModel */
-  public static ActionValueIteration of(StandardModel standardModel) {
+  public static ActionValueIteration of(SmallModel standardModel) {
     return of(standardModel, (ActionValueInterface) standardModel);
   }
 
-  public static ActionValueIteration of(StandardModel standardModel, DiscreteQsa qsa_new) {
+  public static ActionValueIteration of(SmallModel standardModel, DiscreteQsa qsa_new) {
     return new ActionValueIteration(standardModel, (ActionValueInterface) standardModel, qsa_new);
   }
 
   /** @param discreteModel
    * @param actionValueInterface */
-  public static ActionValueIteration of(StandardModel discreteModel, ActionValueInterface actionValueInterface) {
+  public static ActionValueIteration of(SmallModel discreteModel, ActionValueInterface actionValueInterface) {
     return new ActionValueIteration(discreteModel, actionValueInterface, DiscreteQsa.build(discreteModel));
   }
 
   /** @param standardModel
    * @param threshold positive
    * @return */
-  public static DiscreteQsa solve(StandardModel standardModel, Chop chop) {
+  public static DiscreteQsa solve(SmallModel standardModel, Chop chop) {
     ActionValueIteration actionValueIteration = of(standardModel);
     actionValueIteration.untilBelow(chop);
     return actionValueIteration.qsa();
   }
 
   // ---
-  private final StandardModel discreteModel;
+  private final SmallModel discreteModel;
   private final ActionValueInterface actionValueInterface;
   private Scalar gamma;
   private DiscreteQsa qsa_new;
@@ -66,7 +66,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
   private int alternate = 0;
 
   private ActionValueIteration( //
-      StandardModel discreteModel, ActionValueInterface actionValueInterface, DiscreteQsa qsa_new) {
+      SmallModel discreteModel, ActionValueInterface actionValueInterface, DiscreteQsa qsa_new) {
     this.discreteModel = discreteModel;
     this.actionValueInterface = actionValueInterface;
     this.gamma = discreteModel.gamma();

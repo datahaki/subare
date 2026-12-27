@@ -6,7 +6,7 @@ import java.util.Objects;
 
 import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.AviUtil;
-import ch.alpine.subare.api.StandardModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.val.DiscreteValueFunctions;
 import ch.alpine.subare.val.DiscreteVs;
@@ -26,7 +26,7 @@ import ch.alpine.tensor.sca.N;
  * v_*(s) == max_a Sum_{s', r} p(s', r | s, a) * (r + gamma * v_*(s')) */
 public class IterativePolicyEvaluation extends BaseIteration implements DiscreteVsSupplier {
   private final AviUtil aviUtil;
-  private final StandardModel standardModel;
+  private final SmallModel standardModel;
   private final Policy policy;
   private final Scalar gamma;
   private DiscreteVs vs_new;
@@ -44,7 +44,7 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
    * @param standardModel
    * @param policy
    * @return */
-  public IterativePolicyEvaluation(StandardModel standardModel, Policy policy) {
+  public IterativePolicyEvaluation(SmallModel standardModel, Policy policy) {
     this.standardModel = standardModel;
     this.aviUtil = new AviUtil((ActionValueInterface) standardModel);
     this.policy = policy;

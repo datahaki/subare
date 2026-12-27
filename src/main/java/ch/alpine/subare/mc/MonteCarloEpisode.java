@@ -4,7 +4,8 @@ package ch.alpine.subare.mc;
 import java.util.Objects;
 import java.util.Queue;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.pol.Policy;
@@ -14,7 +15,7 @@ import ch.alpine.tensor.Tensor;
 /** useful to generate a trajectory/episode that is result of taking
  * actions according to a given policy from a given start state */
 public final class MonteCarloEpisode implements EpisodeInterface {
-  private final MonteCarloInterface monteCarloInterface;
+  private final DiscreteModel monteCarloInterface;
   private final Policy policy;
   private StepRecord saSample;
   // TODO API ideally saSample and state are one too many
@@ -25,7 +26,7 @@ public final class MonteCarloEpisode implements EpisodeInterface {
    * @param policy
    * @param state start of episode
    * @param openingActions */
-  public MonteCarloEpisode(MonteCarloInterface monteCarloInterface, Policy policy, //
+  public MonteCarloEpisode(DiscreteModel monteCarloInterface, Policy policy, //
       Tensor state, Queue<Tensor> openingActions) {
     this.monteCarloInterface = monteCarloInterface;
     this.policy = policy;
@@ -38,7 +39,7 @@ public final class MonteCarloEpisode implements EpisodeInterface {
     final Tensor action;
     if (openingActions.isEmpty()) {
       PolicyWrap policyWrap = new PolicyWrap(policy);
-      action = policyWrap.next(state, monteCarloInterface);
+      action = policyWrap.next(state, (SmallModel) monteCarloInterface);
     } else {
       action = openingActions.poll();
     }

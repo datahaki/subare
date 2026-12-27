@@ -1,7 +1,7 @@
 // code by fluric
 package ch.alpine.subare.td;
 
-import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.PolicyExt;
@@ -36,7 +36,7 @@ public class TrueOnlineSarsa extends AbstractTrueOnlineSarsa {
   private Scalar nextQOld;
 
   public TrueOnlineSarsa( //
-      MonteCarloInterface monteCarloInterface, SarsaEvaluation evaluationType, //
+      DiscreteModel monteCarloInterface, SarsaEvaluation evaluationType, //
       Scalar lambda, FeatureMapper featureMapper, LearningRate learningRate, //
       FeatureWeight w, StateActionCounter sac, PolicyExt policy) {
     super(monteCarloInterface, evaluationType, lambda, learningRate, featureMapper);

@@ -64,7 +64,7 @@ class DoubleSarsaMonteCarloTrial implements MonteCarloTrial {
   @Override // from MonteCarloTrial
   public void digest(StepRecord stepRecord) {
     deque.add(stepRecord);
-    if (!monteCarloInterface.isTerminal(stepRecord.nextState())) {
+    if (!stepRecord.isTerminal()) {
       if (deque.size() == DIGEST_DEPTH) { // never true, if nstep == 0
         doubleSarsa.digest(deque);
         deque.poll();

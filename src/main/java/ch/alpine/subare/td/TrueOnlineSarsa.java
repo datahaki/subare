@@ -62,10 +62,10 @@ public class TrueOnlineSarsa extends AbstractTrueOnlineSarsa {
   @Override // from StepDigest
   public final void digest(StepRecord stepRecord) {
     ((PolicyBase) policy).setQsa(qsaInterface());
-    Tensor prevState = stepRecord.prevState();
-    Tensor prevAction = stepRecord.action();
-    Tensor nextState = stepRecord.nextState();
-    Scalar reward = stepRecord.reward();
+    final Tensor prevState = stepRecord.prevState();
+    final Tensor prevAction = stepRecord.action();
+    final Scalar reward = stepRecord.reward();
+    final Tensor nextState = stepRecord.nextState();
     // ---
     Scalar alpha = learningRate.alpha(stepRecord, sac);
     Scalar alpha_gamma_lambda = alpha.multiply(gamma_lambda);
@@ -85,7 +85,7 @@ public class TrueOnlineSarsa extends AbstractTrueOnlineSarsa {
     // ---
     sac.digest(stepRecord);
     // ---
-    if (monteCarloInterface.isTerminal(nextState))
+    if (stepRecord.isTerminal())
       resetEligibility();
   }
 

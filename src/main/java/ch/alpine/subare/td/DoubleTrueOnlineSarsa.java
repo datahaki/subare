@@ -90,12 +90,11 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
     PolicyExt Policy1 = flip ? policy1 : policy2;
     PolicyExt Policy2 = flip ? policy2 : policy1;
     // ---
-    Tensor prevState = stepRecord.prevState();
-    Tensor prevAction = stepRecord.action();
-    Tensor nextState = stepRecord.nextState();
+    final Tensor prevState = stepRecord.prevState();
+    final Tensor prevAction = stepRecord.action();
+    final Scalar reward = stepRecord.reward();
+    final Tensor nextState = stepRecord.nextState();
     // ---
-    Scalar reward = stepRecord.reward();
-    // monteCarloInterface.reward(prevState, prevAction, nextState);
     // ---
     Scalar alpha = learningRate.alpha(stepRecord, Sac1);
     Scalar alpha_gamma_lambda = alpha.multiply(gamma_lambda);
@@ -118,7 +117,7 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
     // ---
     Sac1.digest(stepRecord);
     // ---
-    if (monteCarloInterface.isTerminal(nextState))
+    if (stepRecord.isTerminal())
       resetEligibility();
   }
 

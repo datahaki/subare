@@ -118,12 +118,6 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
   }
 
   @Override
-  public Scalar expectedReward(Tensor state, Tensor action) {
-    Tensor key = StateAction.key(state, action);
-    return transitionTrackers.get(key).expectedReward();
-  }
-
-  @Override
   public Tensor transitions(Tensor state, Tensor action) {
     Tensor key = StateAction.key(state, action);
     return transitionTrackers.get(key).transitions();

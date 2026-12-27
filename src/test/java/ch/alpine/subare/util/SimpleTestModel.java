@@ -12,7 +12,6 @@ import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Range;
 import ch.alpine.tensor.num.Boole;
-import ch.alpine.tensor.red.KroneckerDelta;
 
 /** states = 0 1 2 with start = 0 and terminal = 2
  * 
@@ -68,18 +67,8 @@ public enum SimpleTestModel implements MonteCarloInterface, StandardModel {
     return Tensors.of(RealScalar.ZERO);
   }
 
-  @Override // from ActionValueInterface
-  public Scalar expectedReward(Tensor state, Tensor action) {
-    return TWO.subtract(state);
-  }
-
   @Override // from TransitionInterface
   public Tensor transitions(Tensor state, Tensor action) {
     return Tensors.of(move(state, action));
-  }
-
-  @Override // from TransitionInterface
-  public Scalar transitionProbability(Tensor state, Tensor action, Tensor next) {
-    return KroneckerDelta.of(move(state, action), next);
   }
 }

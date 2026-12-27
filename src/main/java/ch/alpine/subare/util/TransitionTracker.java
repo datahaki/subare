@@ -4,9 +4,10 @@ package ch.alpine.subare.util;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import ch.alpine.extern.Integers;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.StepDigest;
-import ch.alpine.tensor.Rational;
+import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
@@ -16,10 +17,8 @@ import ch.alpine.tensor.red.MeanSummaryStatistics;
  * 
  * utility class for {@link ActionValueStatistics} */
 class TransitionTracker implements StepDigest {
-  private final MeanSummaryStatistics average = new MeanSummaryStatistics();
-  private final Map<Tensor, Integer> map = new LinkedHashMap<>();
-  private final Map<Tensor, MeanSummaryStatistics> rewards = new LinkedHashMap<>();
-  private long total = 0;
+  private final Map<Tensor, MeanSummaryStatistics> map = new LinkedHashMap<>();
+  private int total = 0;
 
   @Override
   public void digest(StepRecord stepRecord) {
@@ -29,20 +28,12 @@ class TransitionTracker implements StepDigest {
     Scalar reward = stepRecord.reward();
     Tensor next = stepRecord.nextState();
     // ---
-    average.accept(reward);
-    if (!rewards.containsKey(next))
-      rewards.put(next, new MeanSummaryStatistics());
-    rewards.get(next).accept(reward);
-    map.merge(next, 1, Math::addExact);
+    map.computeIfAbsent(next, _ -> new MeanSummaryStatistics()).accept(reward);
     ++total;
   }
 
-  public Scalar expectedReward() {
-    return average.getMeanScalar();
-  }
-
   public Scalar expectedReward(Tensor next) {
-    return rewards.get(next).getMeanScalar();
+    return map.get(next).getMeanScalar();
   }
 
   public Tensor transitions() {
@@ -50,6 +41,9 @@ class TransitionTracker implements StepDigest {
   }
 
   public Scalar transitionProbability(Tensor next) {
-    return Rational.of(map.getOrDefault(next, 0), total);
+    Integers.requirePositive(total);
+    if (map.containsKey(next))
+      return map.get(next).getCount().divide(RealScalar.of(total));
+    return RealScalar.ZERO;
   }
 }

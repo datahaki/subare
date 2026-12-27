@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import ch.alpine.subare.val.VsInterface;
+import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.chq.AffineVectorQ;
@@ -24,12 +25,13 @@ public interface ActionValueInterface {
    * @param action
    * @param next
    * @return probability to reach next as a result of taking action in given state */
-  Scalar transitionProbability(Tensor state, Tensor action, Tensor next);
-
-  /** @param state
-   * @param action
-   * @return expected reward when action is taken in state */
-  Scalar expectedReward(Tensor state, Tensor action);
+  default Scalar transitionProbability(Tensor state, Tensor action, Tensor next) {
+    return saResult(state, action).stream() //
+        .filter(sar -> sar.next().equals(next)) //
+        .map(SaResult::probability) //
+        .reduce(Scalar::add) //
+        .orElse(RealScalar.ZERO);
+  }
 
   /** function implements the formula
    * Sum_{s', r} p(s', r | s, a) * [r + gamma * v_*(s')]

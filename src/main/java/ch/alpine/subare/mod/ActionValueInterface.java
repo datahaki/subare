@@ -1,11 +1,20 @@
 // code by jph
 package ch.alpine.subare.mod;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
 import ch.alpine.subare.val.VsInterface;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.chq.AffineVectorQ;
+import ch.alpine.tensor.chq.DeterminateScalarQ;
 
 public interface ActionValueInterface {
+  List<SaResult> saResult(Tensor state, Tensor action);
+
   /** @param state
    * @param action
    * @return all states that are a possible result of taking action in given state */
@@ -41,10 +50,23 @@ public interface ActionValueInterface {
    * @param gvalues value function already discounted by gamma
    * @return expected return for the best action for that state */
   default Scalar qsa(Tensor state, Tensor action, VsInterface gvalues) {
-    Scalar sum = transitions(state, action).stream() //
-        .map(next -> transitionProbability(state, action, next).multiply(gvalues.value(next))) //
-        .reduce(Scalar::add) //
-        .orElseThrow();
-    return expectedReward(state, action).add(sum);
+    List<SaResult> list = saResult(state, action);
+    Map<Tensor, Scalar> gQn = new HashMap<>();
+    for (Tensor next : list.stream().map(SaResult::next).distinct().toList()) {
+      Scalar value = gvalues.value(next);
+      if (DeterminateScalarQ.of(value))
+        gQn.put(next, value);
+    }
+    Tensor weights = Tensor.of(list.stream().map(SaResult::probability), list.size());
+    AffineVectorQ.INSTANCE.require(weights);
+    Tensor sequence = Tensor.of(list.stream() //
+        .map(saResult -> {
+          Scalar value = saResult.expectedReward();
+          Scalar max_gamma = gQn.get(saResult.next());
+          return Objects.isNull(max_gamma) //
+              ? value
+              : value.add(max_gamma);
+        }), list.size());
+    return (Scalar) weights.dot(sequence);
   }
 }

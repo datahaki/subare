@@ -16,7 +16,10 @@ public class DiscreteVs implements VsInterface, DiscreteValueFunction, Serializa
    * @param states
    * @return */
   public static DiscreteVs build(Tensor states) {
-    return build(states, Array.zeros(states.length()));
+    Tensor values =
+        // Array.same(DoubleScalar.INDETERMINATE, states.length());
+        Array.zeros(states.length());
+    return build(states, values);
   }
 
   public static DiscreteVs build(Tensor states, Tensor values) {

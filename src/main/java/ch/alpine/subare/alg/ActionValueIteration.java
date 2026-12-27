@@ -1,10 +1,14 @@
 // code by jph
 package ch.alpine.subare.alg;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import ch.alpine.subare.mod.ActionValueInterface;
 import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.SaResult;
 import ch.alpine.subare.mod.StandardModel;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteQsaSupplier;
@@ -13,6 +17,8 @@ import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.chq.AffineVectorQ;
+import ch.alpine.tensor.chq.DeterminateScalarQ;
 import ch.alpine.tensor.qty.Quantity;
 import ch.alpine.tensor.qty.Timing;
 import ch.alpine.tensor.red.Max;
@@ -109,22 +115,29 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
     qsa_old = qsa_new.copy();
     qsa_new = qsa_new.create(qsa_new.keys().stream() //
         .parallel() //
-        .map(pair -> jacobiMax(pair.get(0), pair.get(1))));
+        .map(pair -> jacobiMax(pair.ref(0), pair.ref(1))));
   }
 
-  // helper function
   private Scalar jacobiMax(Tensor state, Tensor action) {
-    Scalar ersa = actionValueInterface.expectedReward(state, action);
-    Scalar eqsa = ersa.zero();
-    for (Tensor next : actionValueInterface.transitions(state, action)) {
-      Scalar prob = actionValueInterface.transitionProbability(state, action, next);
-      Scalar max = discreteModel.actions(next).stream() //
+    List<SaResult> list = actionValueInterface.saResult(state, action);
+    Map<Tensor, Scalar> gQn = new HashMap<>();
+    for (Tensor next : list.stream().map(SaResult::next).distinct().toList())
+      discreteModel.actions(next).stream() //
           .map(actionN -> qsa_new.value(next, actionN)) //
+          .filter(DeterminateScalarQ::of) //
           .reduce(Max::of) //
-          .orElseThrow();
-      eqsa = eqsa.add(prob.multiply(max));
-    }
-    return ersa.add(gamma.multiply(eqsa));
+          .ifPresent(max -> gQn.put(next, max.multiply(gamma)));
+    Tensor weights = Tensor.of(list.stream().map(SaResult::probability), list.size());
+    AffineVectorQ.INSTANCE.require(weights);
+    Tensor sequence = Tensor.of(list.stream() //
+        .map(saResult -> {
+          Scalar value = saResult.expectedReward();
+          Scalar max_gamma = gQn.get(saResult.next());
+          return Objects.isNull(max_gamma) //
+              ? value
+              : value.add(max_gamma);
+        }), list.size());
+    return (Scalar) weights.dot(sequence);
   }
 
   @Override

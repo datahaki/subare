@@ -37,7 +37,7 @@ public class Index implements Serializable {
   }
 
   public Tensor get(int index) {
-    return keys.get(index).unmodifiable();
+    return keys.ref(index).unmodifiable();
   }
 
   public boolean containsKey(Tensor key) {

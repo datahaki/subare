@@ -71,7 +71,9 @@ public class FirstVisitPolicyEvaluation implements EpisodeVsEstimator {
   public DiscreteVs vs() {
     Tensor states = discreteModel.states();
     Index index = Index.build(states);
-    Tensor values = Array.zeros(index.size());
+    Tensor values =
+        // Array.same(DoubleScalar.INDETERMINATE, index.size());
+        Array.zeros(index.size());
     for (Entry<Tensor, MeanSummaryStatistics> entry : map.entrySet())
       values.set(entry.getValue().getMeanScalar(), index.of(entry.getKey()));
     return new DiscreteVs(index, values);

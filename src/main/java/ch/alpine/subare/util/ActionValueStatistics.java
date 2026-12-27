@@ -1,8 +1,10 @@
 // code by jph
 package ch.alpine.subare.util;
 
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -12,6 +14,7 @@ import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.mod.ActionValueInterface;
 import ch.alpine.subare.mod.DiscreteModel;
 import ch.alpine.subare.mod.RewardInterface;
+import ch.alpine.subare.mod.SaResult;
 import ch.alpine.subare.mod.TerminalInterface;
 import ch.alpine.subare.pol.DequeDigest;
 import ch.alpine.tensor.Rational;
@@ -101,6 +104,19 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
   }
 
   // ---
+  @Override
+  public List<SaResult> saResult(Tensor state, Tensor action) {
+    List<SaResult> list = new ArrayList<>();
+    Tensor key = StateAction.key(state, action);
+    for (Tensor next : transitions(state, action)) {
+      list.add(new SaResult( //
+          transitionTrackers.get(key).expectedReward(next), //
+          next, //
+          transitionProbability(state, action, next)));
+    }
+    return list;
+  }
+
   @Override
   public Scalar expectedReward(Tensor state, Tensor action) {
     Tensor key = StateAction.key(state, action);

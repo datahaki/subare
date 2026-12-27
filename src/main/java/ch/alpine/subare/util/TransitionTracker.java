@@ -18,6 +18,7 @@ import ch.alpine.tensor.red.MeanSummaryStatistics;
 class TransitionTracker implements StepDigest {
   private final MeanSummaryStatistics average = new MeanSummaryStatistics();
   private final Map<Tensor, Integer> map = new LinkedHashMap<>();
+  private final Map<Tensor, MeanSummaryStatistics> rewards = new LinkedHashMap<>();
   private long total = 0;
 
   @Override
@@ -29,12 +30,19 @@ class TransitionTracker implements StepDigest {
     Tensor next = stepRecord.nextState();
     // ---
     average.accept(reward);
+    if (!rewards.containsKey(next))
+      rewards.put(next, new MeanSummaryStatistics());
+    rewards.get(next).accept(reward);
     map.merge(next, 1, Math::addExact);
     ++total;
   }
 
   public Scalar expectedReward() {
     return average.getMeanScalar();
+  }
+
+  public Scalar expectedReward(Tensor next) {
+    return rewards.get(next).getMeanScalar();
   }
 
   public Tensor transitions() {

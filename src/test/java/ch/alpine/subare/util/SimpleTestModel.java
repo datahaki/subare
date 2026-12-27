@@ -1,7 +1,10 @@
 // code by jph
 package ch.alpine.subare.util;
 
+import java.util.List;
+
 import ch.alpine.subare.mod.MonteCarloInterface;
+import ch.alpine.subare.mod.SaResult;
 import ch.alpine.subare.mod.StandardModel;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -43,8 +46,16 @@ public enum SimpleTestModel implements MonteCarloInterface, StandardModel {
   }
 
   @Override
+  public List<SaResult> saResult(Tensor state, Tensor action) {
+    return List.of(new SaResult( //
+        TWO.subtract(state), //
+        move(state, action), //
+        RealScalar.ONE));
+  }
+
+  @Override
   public Scalar reward(Tensor state, Tensor action, Tensor next) {
-    return expectedReward(state, action);
+    return TWO.subtract(state);
   }
 
   @Override // from TerminalInterface

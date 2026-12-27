@@ -5,6 +5,7 @@ import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 
 public interface DiscreteModel {
+  // TODO states() is not suitable for ...
   /** @return all states, elements are unique */
   Tensor states();
 

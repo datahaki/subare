@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 import ch.alpine.subare.mod.FullDiscreteModel;
+import ch.alpine.subare.mod.SaSample;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
@@ -29,6 +30,11 @@ class LossTest {
       @Override
       public Tensor actions(Tensor state) {
         return Tensors.vector(0, 1, 2, 3);
+      }
+
+      @Override
+      public SaSample saSample(Tensor state, Tensor action) {
+        return null;
       }
     };
   }

@@ -1,7 +1,7 @@
 // code by jph and fluric
 package ch.alpine.subare.td;
 
-import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.pol.PolicyWrap;
 import ch.alpine.subare.util.StateAction;
@@ -10,9 +10,9 @@ import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 
 class AbstractSarsaEvaluation implements SarsaEvaluation {
-  final DiscreteModel discreteModel;
+  final FullDiscreteModel discreteModel;
 
-  public AbstractSarsaEvaluation(DiscreteModel discreteModel) {
+  public AbstractSarsaEvaluation(FullDiscreteModel discreteModel) {
     this.discreteModel = discreteModel;
   }
 

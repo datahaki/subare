@@ -6,7 +6,7 @@ import java.util.List;
 import ch.alpine.subare.api.DiscountFunction;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeVsEstimator;
-import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.rate.LearningRate;
 import ch.alpine.subare.util.DiscreteStateActionCounter;
@@ -19,7 +19,7 @@ import ch.alpine.tensor.Tensor;
  * 
  * (6.1) p.127 */
 public class ConstantAlphaMonteCarloVs extends ConstantAlphaMonteCarloBase implements EpisodeVsEstimator {
-  public static EpisodeVsEstimator create(DiscreteModel discreteModel, LearningRate learningRate) {
+  public static EpisodeVsEstimator create(FullDiscreteModel discreteModel, LearningRate learningRate) {
     return new ConstantAlphaMonteCarloVs( //
         DiscountFunction.of(discreteModel.gamma()), //
         DiscreteVs.build(discreteModel.states()), //

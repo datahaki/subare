@@ -12,7 +12,7 @@ import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeDigest;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.mod.ActionValueInterface;
-import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.mod.SaResult;
 import ch.alpine.subare.mod.TerminalInterface;
 import ch.alpine.subare.pol.DequeDigest;
@@ -33,9 +33,9 @@ import ch.alpine.tensor.Throw;
  * (s, a, r, s') originate from episodes, or single step trials */
 public class ActionValueStatistics implements DequeDigest, EpisodeDigest, ActionValueInterface {
   private final Map<Tensor, TransitionTracker> transitionTrackers = new HashMap<>();
-  private final DiscreteModel discreteModel;
+  private final FullDiscreteModel discreteModel;
 
-  public ActionValueStatistics(DiscreteModel discreteModel) {
+  public ActionValueStatistics(FullDiscreteModel discreteModel) {
     this.discreteModel = discreteModel;
     if (discreteModel instanceof TerminalInterface terminalInterface)
       for (Tensor state : discreteModel.states())
@@ -80,7 +80,7 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
     // if (!compare.equals(reward))
     // throw new Throw(state, compare, reward);
     // }
-    digest(new StepRecord(state, action, reward, state, null));
+    digest(new StepRecord(state, action, reward, state, true)); // !?!?!¿
   }
 
   /** @return true, if all states from model have been digested at least once

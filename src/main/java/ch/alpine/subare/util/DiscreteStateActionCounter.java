@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import ch.alpine.subare.api.StepRecord;
-import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.tensor.DoubleScalar;
@@ -61,7 +61,7 @@ public class DiscreteStateActionCounter implements StateActionCounter, Serializa
         : DoubleScalar.NEGATIVE_INFINITY;
   }
 
-  public DiscreteQsa inQsa(DiscreteModel discreteModel) {
+  public DiscreteQsa inQsa(FullDiscreteModel discreteModel) {
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
     for (Tensor state : discreteModel.states())
       for (Tensor action : discreteModel.actions(state))

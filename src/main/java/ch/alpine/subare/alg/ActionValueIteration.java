@@ -8,7 +8,7 @@ import java.util.Objects;
 
 import ch.alpine.subare.mod.ActionValueInterface;
 import ch.alpine.subare.mod.AviUtil;
-import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.mod.SaResult;
 import ch.alpine.subare.mod.StandardModel;
 import ch.alpine.subare.val.DiscreteQsa;
@@ -45,7 +45,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
 
   /** @param discreteModel
    * @param actionValueInterface */
-  public static ActionValueIteration of(DiscreteModel discreteModel, ActionValueInterface actionValueInterface) {
+  public static ActionValueIteration of(FullDiscreteModel discreteModel, ActionValueInterface actionValueInterface) {
     return new ActionValueIteration(discreteModel, actionValueInterface, DiscreteQsa.build(discreteModel));
   }
 
@@ -59,7 +59,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
   }
 
   // ---
-  private final DiscreteModel discreteModel;
+  private final FullDiscreteModel discreteModel;
   private final ActionValueInterface actionValueInterface;
   private Scalar gamma;
   private DiscreteQsa qsa_new;
@@ -67,7 +67,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
   private int alternate = 0;
 
   private ActionValueIteration( //
-      DiscreteModel discreteModel, ActionValueInterface actionValueInterface, DiscreteQsa qsa_new) {
+      FullDiscreteModel discreteModel, ActionValueInterface actionValueInterface, DiscreteQsa qsa_new) {
     this.discreteModel = discreteModel;
     this.actionValueInterface = actionValueInterface;
     this.gamma = discreteModel.gamma();

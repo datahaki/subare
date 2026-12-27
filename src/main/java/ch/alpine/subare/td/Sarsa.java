@@ -5,7 +5,7 @@ import java.util.Deque;
 
 import ch.alpine.subare.api.DiscountFunction;
 import ch.alpine.subare.api.StepRecord;
-import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.pol.DequeDigest;
 import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.pol.StateActionCounter;
@@ -49,7 +49,7 @@ public class Sarsa extends DequeDigestAdapter implements DiscreteQsaSupplier, St
    * @param policy */
   protected Sarsa( //
       SarsaEvaluation sarsaEvaluation, //
-      DiscreteModel discreteModel, //
+      FullDiscreteModel discreteModel, //
       LearningRate learningRate, //
       QsaInterface qsa, //
       StateActionCounter sac, //

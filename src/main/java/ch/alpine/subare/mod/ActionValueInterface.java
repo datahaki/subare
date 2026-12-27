@@ -5,6 +5,7 @@ import java.util.List;
 
 import ch.alpine.tensor.Tensor;
 
+@FunctionalInterface
 public interface ActionValueInterface {
   /** @param state
    * @param action

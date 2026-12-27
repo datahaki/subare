@@ -6,7 +6,7 @@ import java.util.function.Function;
 
 import ch.alpine.subare.math.Index;
 import ch.alpine.subare.mod.AviUtil;
-import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.mod.StandardModel;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteVs;
@@ -26,7 +26,7 @@ public enum DiscreteUtils {
    * @param discreteModel
    * @param states
    * @return index for state-action */
-  public static Index build(DiscreteModel discreteModel, Tensor states) {
+  public static Index build(FullDiscreteModel discreteModel, Tensor states) {
     Tensor tensor = Tensors.empty();
     for (Tensor state : states)
       for (Tensor action : discreteModel.actions(state))
@@ -40,7 +40,7 @@ public enum DiscreteUtils {
    * @param binaryOperator
    * @return */
   public static DiscreteVs reduce( //
-      DiscreteModel discreteModel, QsaInterface qsa, BinaryOperator<Scalar> binaryOperator) {
+      FullDiscreteModel discreteModel, QsaInterface qsa, BinaryOperator<Scalar> binaryOperator) {
     return DiscreteVs.build(discreteModel.states(), //
         TensorMap.of(state -> discreteModel.actions(state).stream() //
             .map(action -> qsa.value(state, action)) //
@@ -52,7 +52,7 @@ public enum DiscreteUtils {
    * @param discreteModel
    * @param qsa
    * @return state values */
-  public static DiscreteVs createVs(DiscreteModel discreteModel, QsaInterface qsa) {
+  public static DiscreteVs createVs(FullDiscreteModel discreteModel, QsaInterface qsa) {
     return reduce(discreteModel, qsa, Max::of);
   }
 
@@ -78,7 +78,7 @@ public enum DiscreteUtils {
   }
 
   // ---
-  public static void print(DiscreteModel discreteModel, VsInterface vs, Function<Scalar, Scalar> round) {
+  public static void print(FullDiscreteModel discreteModel, VsInterface vs, Function<Scalar, Scalar> round) {
     for (Tensor key : discreteModel.states()) {
       Scalar value = vs.value(key);
       System.out.println(key + " " + value.maps(round));

@@ -38,6 +38,6 @@ class TabularStepBatch {
 
   private StepRecord step(Tensor state, Tensor action) {
     SaSample saSample = tabularModel.saSample(state, action);
-    return new StepRecord(state, action, saSample.reward(), saSample.next(), null);
+    return new StepRecord(state, action, saSample.reward(), saSample.next(), saSample.isTerminal());
   }
 }

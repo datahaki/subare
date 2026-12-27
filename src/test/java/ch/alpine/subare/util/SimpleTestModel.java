@@ -38,7 +38,6 @@ public enum SimpleTestModel implements MonteCarloInterface, StandardModel {
   public Scalar gamma() {
     return RealScalar.ONE;
   }
-
   // ---
 
   @Override
@@ -49,11 +48,10 @@ public enum SimpleTestModel implements MonteCarloInterface, StandardModel {
         RealScalar.ONE));
   }
 
-
   @Override
   public SaSample saSample(Tensor state, Tensor action) {
     Tensor next = state.add(action);
-    return new SaSample(TWO.subtract(state), next);
+    return new SaSample(TWO.subtract(state), next, isTerminal(next));
   }
 
   @Override // from TerminalInterface

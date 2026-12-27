@@ -6,7 +6,7 @@ import java.util.stream.Stream;
 
 import ch.alpine.extern.Integers;
 import ch.alpine.subare.math.Index;
-import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.mod.MonteCarloInterface;
 import ch.alpine.subare.util.DiscreteUtils;
 import ch.alpine.subare.util.StateAction;
@@ -22,7 +22,7 @@ import ch.alpine.tensor.red.Min;
 public class DiscreteQsa implements QsaInterface, DiscreteValueFunction, Serializable {
   /** @param discreteModel
    * @return qsa with q(s, a) == 0 for all state-action pairs */
-  public static DiscreteQsa build(DiscreteModel discreteModel) {
+  public static DiscreteQsa build(FullDiscreteModel discreteModel) {
     Index index = DiscreteUtils.build(discreteModel, discreteModel.states());
     return new DiscreteQsa(index, Array.zeros(index.size()));
   }

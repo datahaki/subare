@@ -19,13 +19,13 @@ class DiscreteStateActionCounterTest {
     int scalar = stateActionCounter.stateCount(Tensors.vector(1, 2, 3));
     assertEquals(scalar, 0);
     {
-      StepRecord stepRecord = new StepRecord(Tensors.vector(1, 2, 3), Tensors.vector(3), RealScalar.ZERO, Tensors.vector(1, 5), null);
+      StepRecord stepRecord = new StepRecord(Tensors.vector(1, 2, 3), Tensors.vector(3), RealScalar.ZERO, Tensors.vector(1, 5), false);
       stateActionCounter.digest(stepRecord);
       assertEquals(stateActionCounter.stateCount(Tensors.vector(1, 2, 3)), 1);
       assertEquals(stateActionCounter.stateActionCount(StateAction.key(stepRecord)), 1);
     }
     {
-      StepRecord stepRecord = new StepRecord(Tensors.vector(1, 2, 3), Tensors.vector(4), RealScalar.ZERO, Tensors.vector(1, 5), null);
+      StepRecord stepRecord = new StepRecord(Tensors.vector(1, 2, 3), Tensors.vector(4), RealScalar.ZERO, Tensors.vector(1, 5), false);
       assertEquals(stateActionCounter.stateCount(Tensors.vector(1, 2, 3)), 1);
       assertEquals(stateActionCounter.stateActionCount(StateAction.key(stepRecord)), 0);
     }

@@ -6,7 +6,7 @@ import java.util.List;
 import ch.alpine.subare.api.DiscountFunction;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeQsaEstimator;
-import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.rate.LearningRate;
 import ch.alpine.subare.val.DiscreteQsa;
@@ -22,7 +22,7 @@ public class ConstantAlphaMonteCarloQsa extends ConstantAlphaMonteCarloBase impl
   /** @param discreteModel
    * @param learningRate
    * @param sac */
-  public ConstantAlphaMonteCarloQsa(DiscreteModel discreteModel, LearningRate learningRate, StateActionCounter sac) {
+  public ConstantAlphaMonteCarloQsa(FullDiscreteModel discreteModel, LearningRate learningRate, StateActionCounter sac) {
     super(DiscountFunction.of(discreteModel.gamma()), learningRate, sac);
     qsa = DiscreteQsa.build(discreteModel); // <- "arbitrary"
   }

@@ -1,7 +1,7 @@
 // code by jph
 package ch.alpine.subare.pol;
 
-import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
@@ -27,7 +27,7 @@ public record PolicyWrap(Policy policy) {
   /** @param state
    * @param discreteModel
    * @return */
-  public Tensor next(Tensor state, DiscreteModel discreteModel) {
+  public Tensor next(Tensor state, FullDiscreteModel discreteModel) {
     Distribution distribution = policy.getDistribution(state);
     return discreteModel.actions(state).get(Scalars.intValueExact(RandomVariate.of(distribution)));
   }

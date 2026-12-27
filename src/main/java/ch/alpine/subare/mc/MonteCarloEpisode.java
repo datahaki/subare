@@ -43,7 +43,7 @@ public final class MonteCarloEpisode implements EpisodeInterface {
     }
     SaSample saSample = monteCarloInterface.saSample(state, action);
     state = saSample.next();
-    return new StepRecord(prev, action, saSample.reward(), saSample.next(), null);
+    return new StepRecord(prev, action, saSample.reward(), saSample.next(), saSample.isTerminal());
   }
 
   @Override // from EpisodeInterface

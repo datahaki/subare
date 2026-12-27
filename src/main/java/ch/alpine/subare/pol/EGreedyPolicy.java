@@ -3,7 +3,7 @@ package ch.alpine.subare.pol;
 
 import ch.alpine.subare.math.FairArg;
 import ch.alpine.subare.math.Index;
-import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.mod.StandardModel;
 import ch.alpine.subare.rate.ConstantExplorationRate;
 import ch.alpine.subare.rate.ExplorationRate;
@@ -23,7 +23,7 @@ public class EGreedyPolicy extends PolicyBase {
   // TODO make explorationRate final
   private ExplorationRate explorationRate;
 
-  public EGreedyPolicy(DiscreteModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
+  public EGreedyPolicy(FullDiscreteModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
     super(discreteModel, qsa, sac);
     explorationRate = ConstantExplorationRate.of(0.1); // TODO magic const
   }

@@ -10,7 +10,7 @@ import java.util.Map.Entry;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.epi.EpisodeQsaEstimator;
-import ch.alpine.subare.mod.DiscreteModel;
+import ch.alpine.subare.mod.FullDiscreteModel;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.pol.StateActionCounterSupplier;
 import ch.alpine.subare.util.DiscreteStateActionCounter;
@@ -36,7 +36,7 @@ public class MonteCarloExploringStarts implements EpisodeQsaEstimator, StateActi
   private final Map<Tensor, MeanSummaryStatistics> map = new HashMap<>();
 
   /** @param discreteModel */
-  public MonteCarloExploringStarts(DiscreteModel discreteModel) {
+  public MonteCarloExploringStarts(FullDiscreteModel discreteModel) {
     this.gamma = discreteModel.gamma();
     this.qsa = DiscreteQsa.build(discreteModel); // <- "arbitrary"
     this.sac = new DiscreteStateActionCounter();

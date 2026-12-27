@@ -1,7 +1,7 @@
 // code by jph
 package ch.alpine.subare.alg;
 
-import ch.alpine.subare.api.FullDiscreteModel;
+import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.pol.StateActionCounterSupplier;
@@ -29,12 +29,12 @@ public class Random1StepTabularQPlanning implements StepDigest, StateActionCount
    * @param qsa
    * @param learningRate
    * @return */
-  public static Random1StepTabularQPlanning of(FullDiscreteModel discreteModel, QsaInterface qsa, LearningRate learningRate) {
+  public static Random1StepTabularQPlanning of(StandardModel discreteModel, QsaInterface qsa, LearningRate learningRate) {
     return new Random1StepTabularQPlanning(discreteModel, qsa, learningRate, new DiscreteStateActionCounter());
   }
 
   // ---
-  private final FullDiscreteModel discreteModel;
+  private final StandardModel discreteModel;
   private final DiscreteQsa qsa;
   private final Scalar gamma;
   private final LearningRate learningRate;
@@ -44,7 +44,7 @@ public class Random1StepTabularQPlanning implements StepDigest, StateActionCount
    * @param qsa
    * @param learningRate for deterministic tasks, a learning rate of constant == 1 is feasible */
   private Random1StepTabularQPlanning( //
-      FullDiscreteModel discreteModel, QsaInterface qsa, LearningRate learningRate, StateActionCounter sac) {
+      StandardModel discreteModel, QsaInterface qsa, LearningRate learningRate, StateActionCounter sac) {
     this.discreteModel = discreteModel;
     this.qsa = (DiscreteQsa) qsa;
     this.gamma = discreteModel.gamma();

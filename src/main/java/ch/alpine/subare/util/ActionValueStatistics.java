@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.Objects;
 
 import ch.alpine.subare.api.ActionValueInterface;
-import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.api.SaResult;
+import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeDigest;
 import ch.alpine.subare.epi.EpisodeInterface;
@@ -32,9 +32,9 @@ import ch.alpine.tensor.Throw;
  * (s, a, r, s') originate from episodes, or single step trials */
 public class ActionValueStatistics implements DequeDigest, EpisodeDigest, ActionValueInterface {
   private final Map<Tensor, TransitionTracker> transitionTrackers = new HashMap<>();
-  private final FullDiscreteModel discreteModel;
+  private final StandardModel discreteModel;
 
-  public ActionValueStatistics(FullDiscreteModel discreteModel) {
+  public ActionValueStatistics(StandardModel discreteModel) {
     this.discreteModel = discreteModel;
     // if (discreteModel instanceof TerminalInterface terminalInterface)
     // for (Tensor state : discreteModel.states())

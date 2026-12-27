@@ -3,7 +3,7 @@ package ch.alpine.subare.td;
 
 import java.util.Objects;
 
-import ch.alpine.subare.api.FullDiscreteModel;
+import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.math.FairArg;
 import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.util.StateAction;
@@ -15,9 +15,9 @@ import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.red.Max;
 
 class QLearningSarsaEvaluation implements SarsaEvaluation {
-  private final FullDiscreteModel discreteModel;
+  private final StandardModel discreteModel;
 
-  public QLearningSarsaEvaluation(FullDiscreteModel discreteModel) {
+  public QLearningSarsaEvaluation(StandardModel discreteModel) {
     this.discreteModel = Objects.requireNonNull(discreteModel);
   }
 

@@ -1,7 +1,7 @@
 // code by fluric
 package ch.alpine.subare.util;
 
-import ch.alpine.subare.api.FullDiscreteModel;
+import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.tensor.Tensor;
 
@@ -11,7 +11,7 @@ public enum StateActionCounterUtil {
    * @param sac2
    * @param discreteModel
    * @return new instance of DiscreteStateActionCounter that combines given sac1 and sac2 */
-  public static StateActionCounter getSummedSac(StateActionCounter sac1, StateActionCounter sac2, FullDiscreteModel discreteModel) {
+  public static StateActionCounter getSummedSac(StateActionCounter sac1, StateActionCounter sac2, StandardModel discreteModel) {
     DiscreteStateActionCounter sac = new DiscreteStateActionCounter();
     for (Tensor state : discreteModel.states())
       for (Tensor action : discreteModel.actions(state)) {

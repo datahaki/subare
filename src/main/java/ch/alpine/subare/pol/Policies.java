@@ -1,7 +1,7 @@
 // code by jph
 package ch.alpine.subare.pol;
 
-import ch.alpine.subare.api.FullDiscreteModel;
+import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteValueFunctions;
@@ -38,7 +38,7 @@ public enum Policies {
    * @param discreteModel
    * @param policy
    * @return */
-  public static DiscreteQsa toQsa(FullDiscreteModel discreteModel, Policy policy) {
+  public static DiscreteQsa toQsa(StandardModel discreteModel, Policy policy) {
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
     return qsa.create(qsa.keys().stream() //
         .map(sap -> policy.probability(sap.get(0), sap.get(1))));
@@ -48,7 +48,7 @@ public enum Policies {
    * @param pi1
    * @param pi2
    * @return true, if pi1 and pi2 are equal for all state-action pairs */
-  public static boolean equals(FullDiscreteModel discreteModel, Policy pi1, Policy pi2) {
+  public static boolean equals(StandardModel discreteModel, Policy pi1, Policy pi2) {
     for (Tensor state : discreteModel.states())
       for (Tensor action : discreteModel.actions(state)) {
         Scalar value1 = pi1.probability(state, action);
@@ -64,14 +64,14 @@ public enum Policies {
    * @param pi2
    * @return distance between probabilities */
   // not used yet
-  public static Scalar p_distance(FullDiscreteModel discreteModel, Policy pi1, Policy pi2) {
+  public static Scalar p_distance(StandardModel discreteModel, Policy pi1, Policy pi2) {
     return DiscreteValueFunctions.distance( //
         toQsa(discreteModel, pi1), //
         toQsa(discreteModel, pi2));
   }
 
   // not used yet
-  public static Scalar expectedQvalue(FullDiscreteModel discreteModel, QsaInterface qsa, Policy policy) {
+  public static Scalar expectedQvalue(StandardModel discreteModel, QsaInterface qsa, Policy policy) {
     Scalar sum = RealScalar.ZERO;
     for (Tensor state : discreteModel.states())
       for (Tensor action : discreteModel.actions(state))

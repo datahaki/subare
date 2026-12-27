@@ -4,6 +4,7 @@ package ch.alpine.subare.alg;
 
 import java.util.Objects;
 
+import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.AviUtil;
 import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.pol.Policy;
@@ -45,7 +46,7 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
    * @return */
   public IterativePolicyEvaluation(StandardModel standardModel, Policy policy) {
     this.standardModel = standardModel;
-    this.aviUtil = new AviUtil(standardModel);
+    this.aviUtil = new AviUtil((ActionValueInterface) standardModel);
     this.policy = policy;
     this.gamma = standardModel.gamma();
     vs_new = DiscreteVs.build(standardModel.states());

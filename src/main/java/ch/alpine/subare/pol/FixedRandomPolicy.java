@@ -4,7 +4,7 @@ package ch.alpine.subare.pol;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import ch.alpine.subare.api.FullDiscreteModel;
+import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
@@ -15,10 +15,10 @@ import ch.alpine.tensor.pdf.RandomChoice;
 import ch.alpine.tensor.pdf.d.CategoricalDistribution;
 
 public class FixedRandomPolicy implements Policy {
-  private final FullDiscreteModel discreteModel;
+  private final StandardModel discreteModel;
   private final Set<Tensor> set;
 
-  public FixedRandomPolicy(FullDiscreteModel discreteModel) {
+  public FixedRandomPolicy(StandardModel discreteModel) {
     this.discreteModel = discreteModel;
     set = discreteModel.states().stream() //
         .map(state -> StateAction.key(state, RandomChoice.of(discreteModel.actions(state)))) //

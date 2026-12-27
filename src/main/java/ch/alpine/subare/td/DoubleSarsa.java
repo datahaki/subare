@@ -4,7 +4,7 @@ package ch.alpine.subare.td;
 import java.util.Deque;
 
 import ch.alpine.subare.api.DiscountFunction;
-import ch.alpine.subare.api.FullDiscreteModel;
+import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.math.Coinflip;
 import ch.alpine.subare.pol.PolicyBase;
@@ -38,7 +38,7 @@ import ch.alpine.tensor.Tensor;
 public class DoubleSarsa extends DequeDigestAdapter implements DiscreteQsaSupplier, StateActionCounterSupplier {
   private final Coinflip coinflip = Coinflip.fair();
   // ---
-  private final FullDiscreteModel discreteModel;
+  private final StandardModel discreteModel;
   private final DiscountFunction discountFunction;
   private final SarsaEvaluation sarsaEvaluation;
   private final QsaInterface qsa1;
@@ -58,7 +58,7 @@ public class DoubleSarsa extends DequeDigestAdapter implements DiscreteQsaSuppli
    * @param sac2 */
   public DoubleSarsa( //
       SarsaEvaluation sarsaEvaluation, //
-      FullDiscreteModel discreteModel, //
+      StandardModel discreteModel, //
       LearningRate learningRate, //
       QsaInterface qsa1, //
       QsaInterface qsa2, //

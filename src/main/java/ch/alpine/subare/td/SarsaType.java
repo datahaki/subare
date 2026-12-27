@@ -1,8 +1,8 @@
 // code by fluric, jph
 package ch.alpine.subare.td;
 
-import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.api.MonteCarloInterface;
+import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.rate.LearningRate;
@@ -14,27 +14,27 @@ import ch.alpine.tensor.Scalar;
 public enum SarsaType {
   ORIGINAL {
     @Override
-    SarsaEvaluation sarsaEvaluation(FullDiscreteModel discreteModel) {
+    SarsaEvaluation sarsaEvaluation(StandardModel discreteModel) {
       return new OriginalSarsaEvaluation(discreteModel);
     }
   },
   EXPECTED {
     @Override
-    SarsaEvaluation sarsaEvaluation(FullDiscreteModel discreteModel) {
+    SarsaEvaluation sarsaEvaluation(StandardModel discreteModel) {
       return new ExpectedSarsaEvaluation(discreteModel);
     }
   },
   QLEARNING {
     @Override
-    SarsaEvaluation sarsaEvaluation(FullDiscreteModel discreteModel) {
+    SarsaEvaluation sarsaEvaluation(StandardModel discreteModel) {
       return new QLearningSarsaEvaluation(discreteModel);
     }
   };
 
-  abstract SarsaEvaluation sarsaEvaluation(FullDiscreteModel discreteModel);
+  abstract SarsaEvaluation sarsaEvaluation(StandardModel discreteModel);
 
   public Sarsa sarsa( //
-      FullDiscreteModel discreteModel, //
+      StandardModel discreteModel, //
       LearningRate learningRate, //
       QsaInterface qsa, //
       StateActionCounter sac, //
@@ -43,7 +43,7 @@ public enum SarsaType {
   }
 
   public DoubleSarsa doubleSarsa( //
-      FullDiscreteModel discreteModel, //
+      StandardModel discreteModel, //
       LearningRate learningRate, //
       QsaInterface qsa1, QsaInterface qsa2, //
       StateActionCounter sac1, StateActionCounter sac2, //

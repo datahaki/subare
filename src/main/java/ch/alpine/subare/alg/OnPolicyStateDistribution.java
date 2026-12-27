@@ -4,6 +4,7 @@ package ch.alpine.subare.alg;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.AviUtil;
 import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.pol.Policy;
@@ -17,7 +18,7 @@ import ch.alpine.tensor.Tensor;
  * output is denoted with eta: S -> R */
 public record OnPolicyStateDistribution(StandardModel standardModel, Policy policy) {
   public DiscreteVs iterate(DiscreteVs vs_old) {
-    AviUtil aviUtil = new AviUtil(standardModel);
+    AviUtil aviUtil = new AviUtil((ActionValueInterface) standardModel);
     DiscreteVs vs_new = vs_old.discounted(RealScalar.ZERO);
     for (Tensor state : standardModel.states()) {
       for (Tensor action : standardModel.actions(state)) {

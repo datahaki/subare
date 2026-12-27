@@ -8,7 +8,6 @@ import java.util.Objects;
 
 import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.AviUtil;
-import ch.alpine.subare.api.FullDiscreteModel;
 import ch.alpine.subare.api.SaResult;
 import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.val.DiscreteQsa;
@@ -36,16 +35,16 @@ import ch.alpine.tensor.sca.N;
 public class ActionValueIteration extends BaseIteration implements DiscreteQsaSupplier {
   /** @param standardModel */
   public static ActionValueIteration of(StandardModel standardModel) {
-    return of(standardModel, standardModel);
+    return of(standardModel, (ActionValueInterface) standardModel);
   }
 
   public static ActionValueIteration of(StandardModel standardModel, DiscreteQsa qsa_new) {
-    return new ActionValueIteration(standardModel, standardModel, qsa_new);
+    return new ActionValueIteration(standardModel, (ActionValueInterface) standardModel, qsa_new);
   }
 
   /** @param discreteModel
    * @param actionValueInterface */
-  public static ActionValueIteration of(FullDiscreteModel discreteModel, ActionValueInterface actionValueInterface) {
+  public static ActionValueIteration of(StandardModel discreteModel, ActionValueInterface actionValueInterface) {
     return new ActionValueIteration(discreteModel, actionValueInterface, DiscreteQsa.build(discreteModel));
   }
 
@@ -59,7 +58,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
   }
 
   // ---
-  private final FullDiscreteModel discreteModel;
+  private final StandardModel discreteModel;
   private final ActionValueInterface actionValueInterface;
   private Scalar gamma;
   private DiscreteQsa qsa_new;
@@ -67,7 +66,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
   private int alternate = 0;
 
   private ActionValueIteration( //
-      FullDiscreteModel discreteModel, ActionValueInterface actionValueInterface, DiscreteQsa qsa_new) {
+      StandardModel discreteModel, ActionValueInterface actionValueInterface, DiscreteQsa qsa_new) {
     this.discreteModel = discreteModel;
     this.actionValueInterface = actionValueInterface;
     this.gamma = discreteModel.gamma();

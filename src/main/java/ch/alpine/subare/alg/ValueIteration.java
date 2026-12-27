@@ -3,6 +3,7 @@ package ch.alpine.subare.alg;
 
 import java.util.Objects;
 
+import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.AviUtil;
 import ch.alpine.subare.api.StandardModel;
 import ch.alpine.subare.val.DiscreteValueFunctions;
@@ -51,7 +52,7 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
   /** @param standardModel */
   public ValueIteration(StandardModel standardModel) {
     this.standardModel = standardModel;
-    aviUtil = new AviUtil(standardModel);
+    aviUtil = new AviUtil((ActionValueInterface) standardModel);
     this.gamma = standardModel.gamma();
     vs_new = DiscreteVs.build(standardModel.states());
   }

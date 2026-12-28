@@ -51,7 +51,13 @@ public class DiscreteQsa implements QsaInterface, DiscreteValueFunction, Seriali
 
   @Override // from QsaInterface
   public void blend(Tensor state, Tensor action, Scalar value, Scalar alpha) {
-    int i = index.of(StateAction.key(state, action));
+    Tensor key = StateAction.key(state, action);
+    if (!index.containsKey(key))
+      System.err.println("unknown: " + key);
+    int i = index.of(key);
+    // IO.println(myI);
+    // if (Objects.isNull(myI))
+    // System.err.println("unknown "+key);
     // the function has to permits "Infinity", or NaN as initial qsa value
     // and return value for alpha == 1
     values.set(v_old -> LinearBinaryAverage.INSTANCE.split(v_old, value, alpha), i);

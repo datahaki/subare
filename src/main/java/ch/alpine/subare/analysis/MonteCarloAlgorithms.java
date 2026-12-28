@@ -127,7 +127,8 @@ public enum MonteCarloAlgorithms {
 
   abstract MonteCarloTrial create(DiscreteModel discreteModel);
 
-  public Tensor analyseNTimes(DiscreteModel discreteModel, int batches, DiscreteQsa optimalQsa, List<DiscreteModelErrorAnalysis> errorAnalysis, int nTimes) {
+  public Tensor analyseNTimes(DiscreteModel discreteModel, int batches, //
+      DiscreteQsa optimalQsa, List<DiscreteModelErrorAnalysis> errorAnalysis, int nTimes) {
     Tensor nSamples = Tensors.empty();
     Timing timing = Timing.started();
     Timing subWatch = Timing.started();
@@ -142,7 +143,8 @@ public enum MonteCarloAlgorithms {
     return Mean.of(nSamples);
   }
 
-  private Tensor analyseAlgorithm(DiscreteModel discreteModel, int batches, DiscreteQsa optimalQsa, List<DiscreteModelErrorAnalysis> errorAnalysisList) {
+  private Tensor analyseAlgorithm(DiscreteModel discreteModel, int batches, //
+      DiscreteQsa optimalQsa, List<DiscreteModelErrorAnalysis> errorAnalysisList) {
     MonteCarloTrial monteCarloTrial = create(discreteModel);
     Tensor samples = Tensors.empty();
     for (int index = 0; index < batches; ++index) {

@@ -12,12 +12,12 @@ import ch.alpine.tensor.sca.ply.Polynomial;
  * in case gamma == 1, the rewards are simply added, else the horner scheme is used */
 @FunctionalInterface
 public interface DiscountFunction extends TensorScalarFunction {
-  /** @param gamma in the interval [0, 1]
+  /** @param gamma in the interval [-1, 1]
    * @return */
   static DiscountFunction of(Scalar gamma) {
     if (gamma.equals(RealScalar.ONE))
       return Total::ofVector;
-    Clips.unit().requireInside(gamma);
+    Clips.absoluteOne().requireInside(gamma);
     return rewards -> Polynomial.of(rewards).apply(gamma);
   }
 }

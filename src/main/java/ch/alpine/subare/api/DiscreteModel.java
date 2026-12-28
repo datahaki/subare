@@ -13,7 +13,8 @@ public interface DiscreteModel {
   Tensor startStates();
 
   /** @param state
-   * @return all actions possible to execute from given state */
+   * @return all actions possible to execute from given state
+   * @implSpec repeated calls return equal results */
   Tensor actions(Tensor state);
 
   /** @param state
@@ -21,6 +22,9 @@ public interface DiscreteModel {
    * @return one specific result of the transition from state by action */
   StepRecord sample(Tensor state, Tensor action);
 
-  /** @return discount factor in the interval [0, 1] */
+  /** the discount factor can be negative for minimax turn based games
+   * as in tic tac toe
+   * 
+   * @return discount factor in the interval [-1, 1] */
   Scalar gamma();
 }

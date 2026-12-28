@@ -11,8 +11,6 @@ import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.pdf.Distribution;
-import ch.alpine.tensor.pdf.d.CategoricalDistribution;
 
 /** upper confidence bound is greedy except that it encourages
  * exploration if an action has not been encountered often relative to other actions */
@@ -34,14 +32,17 @@ class UcbPolicy extends PolicyBase {
     return Tensor.of(fairArg.options().stream().map(actions::get));
   }
 
-  @Override // from Policy
-  public Distribution getDistribution(Tensor state) {
+  @Override
+  public Tensor pdf(Tensor state) {
     Tensor bestActions = getBestActions(state);
     Index index = Index.build(bestActions);
     final int optimalCount = bestActions.length();
-    Tensor pdf = Tensor.of(discreteModel.actions(state).stream() //
-        .map(action -> index.containsKey(action) ? Rational.of(1, optimalCount) : RealScalar.ZERO));
-    return CategoricalDistribution.fromUnscaledPDF(pdf);
+    Tensor actions = discreteModel.actions(state);
+    return Tensor.of(actions.stream() //
+        .map(action -> index.containsKey(action) //
+            ? Rational.of(1, optimalCount)
+            : RealScalar.ZERO), //
+        actions.length());
   }
 
   @Override // from Policy

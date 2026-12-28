@@ -3,7 +3,6 @@ package ch.alpine.subare.td;
 
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.pol.PolicyExt;
-import ch.alpine.subare.pol.PolicyWrap;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -21,7 +20,7 @@ class OriginalSarsaEvaluation extends AbstractSarsaEvaluation {
         .filter(action -> policy1.sac().isEncountered(StateAction.key(state, action))));
     if (Tensors.isEmpty(actions))
       return RealScalar.ZERO;
-    Tensor action = new PolicyWrap(policy1).next(state, discreteModel);
+    Tensor action = policy1.sample(state);
     return policy2.qsaInterface().value(state, action);
   }
 }

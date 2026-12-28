@@ -13,9 +13,7 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
-import ch.alpine.tensor.pdf.Distribution;
-import ch.alpine.tensor.pdf.d.CategoricalDistribution;
-import ch.alpine.tensor.pdf.d.DiscreteUniformDistribution;
+import ch.alpine.tensor.alg.ConstantArray;
 
 /** p.33 */
 public class EGreedyPolicy extends PolicyBase {
@@ -45,23 +43,24 @@ public class EGreedyPolicy extends PolicyBase {
   }
 
   @Override
-  public Distribution getDistribution(Tensor state) {
+  public Tensor pdf(Tensor state) {
+    Tensor actions = discreteModel.actions(state);
     Tensor bestActions = getBestActions(state);
     Index index = Index.build(bestActions);
     final int optimalCount = bestActions.length();
-    final int nonOptimalCount = discreteModel.actions(state).length() - optimalCount;
+    final int nonOptimalCount = actions.length() - optimalCount;
     Scalar epsilon = explorationRate.epsilon(state, sac);
     // TODO check logic
     if (nonOptimalCount == 0) {
-      return DiscreteUniformDistribution.forArray(bestActions.length());
+      int n = actions.length();
+      return ConstantArray.of(Rational.of(1, n), n);
       // Tensor pdf = Tensors.vector(v -> Rational.of(1, optimalCount), bestActions.length());
       // return EmpiricalDistribution.fromUnscaledPDF(pdf);
     }
-    Tensor pdf = Tensor.of(discreteModel.actions(state).stream() //
+    return Tensor.of(discreteModel.actions(state).stream() //
         .map(action -> index.containsKey(action) //
             ? RealScalar.ONE.subtract(epsilon).divide(RealScalar.of(optimalCount))
             : epsilon.divide(RealScalar.of(nonOptimalCount))));
-    return CategoricalDistribution.fromUnscaledPDF(pdf);
   }
 
   @Override

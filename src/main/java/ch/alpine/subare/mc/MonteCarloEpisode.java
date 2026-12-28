@@ -8,7 +8,6 @@ import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.pol.Policy;
-import ch.alpine.subare.pol.PolicyWrap;
 import ch.alpine.tensor.Tensor;
 
 /** useful to generate a trajectory/episode that is result of taking
@@ -37,8 +36,7 @@ public final class MonteCarloEpisode implements EpisodeInterface {
   public StepRecord step() {
     final Tensor action;
     if (openingActions.isEmpty()) {
-      PolicyWrap policyWrap = new PolicyWrap(policy);
-      action = policyWrap.next(state, discreteModel);
+      action = policy.sample(state);
     } else {
       action = openingActions.poll();
     }

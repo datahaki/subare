@@ -8,7 +8,6 @@ import ch.alpine.subare.val.VsInterface;
 
 public abstract class PolicyBase implements PolicyExt {
   protected final DiscreteModel discreteModel;
-  // ---
   protected StateActionCounter sac;
   protected QsaInterface qsa;
 
@@ -16,6 +15,11 @@ public abstract class PolicyBase implements PolicyExt {
     this.discreteModel = discreteModel;
     this.sac = sac;
     this.qsa = qsa;
+  }
+
+  @Override
+  public DiscreteModel discreteModel() {
+    return discreteModel;
   }
 
   protected PolicyBase(DiscreteModel discreteModel, VsInterface vs, StateActionCounter sac) {

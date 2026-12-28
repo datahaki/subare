@@ -12,8 +12,6 @@ import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.Throw;
-import ch.alpine.tensor.pdf.Distribution;
-import ch.alpine.tensor.pdf.d.CategoricalDistribution;
 
 /** the term "equiprobable" appears in Exercise 4.1 */
 public class EquiprobablePolicy implements Policy {
@@ -32,6 +30,11 @@ public class EquiprobablePolicy implements Policy {
   }
 
   @Override
+  public DiscreteModel discreteModel() {
+    return discreteModel;
+  }
+
+  @Override
   public synchronized Scalar probability(Tensor state, Tensor action) {
     Index index = map.computeIfAbsent(state, s -> Index.build(discreteModel.actions(s)));
     // Index index = map.get(state);
@@ -45,8 +48,7 @@ public class EquiprobablePolicy implements Policy {
   }
 
   @Override
-  public Distribution getDistribution(Tensor state) {
-    Tensor pdf = TensorMap.of(action -> probability(state, action), discreteModel.actions(state));
-    return CategoricalDistribution.fromUnscaledPDF(pdf);
+  public Tensor pdf(Tensor state) {
+    return TensorMap.of(action -> probability(state, action), discreteModel.actions(state));
   }
 }

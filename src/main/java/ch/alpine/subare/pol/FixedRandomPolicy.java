@@ -10,9 +10,7 @@ import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.num.Boole;
-import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.RandomChoice;
-import ch.alpine.tensor.pdf.d.CategoricalDistribution;
 
 public class FixedRandomPolicy implements Policy {
   private final DiscreteModel discreteModel;
@@ -25,14 +23,18 @@ public class FixedRandomPolicy implements Policy {
         .collect(Collectors.toSet());
   }
 
+  @Override
+  public DiscreteModel discreteModel() {
+    return discreteModel;
+  }
+
   @Override // from Policy
   public final Scalar probability(Tensor state, Tensor action) {
     return Boole.of(set.contains(StateAction.key(state, action)));
   }
 
-  @Override // from Policy
-  public Distribution getDistribution(Tensor state) {
-    Tensor pdf = TensorMap.of(action -> probability(state, action), discreteModel.actions(state));
-    return CategoricalDistribution.fromUnscaledPDF(pdf);
+  @Override
+  public Tensor pdf(Tensor state) {
+    return TensorMap.of(action -> probability(state, action), discreteModel.actions(state));
   }
 }

@@ -20,9 +20,9 @@ class ExpectedSarsaEvaluation extends AbstractSarsaEvaluation {
         .filter(action -> policy1.sac().isEncountered(StateAction.key(state, action))));
     if (Tensors.isEmpty(actions))
       return RealScalar.ZERO;
-    return actions.stream() //
-        .map(action -> policy1.probability(state, action).multiply(policy2.qsaInterface().value(state, action))) //
-        .reduce(Scalar::add) //
-        .orElseThrow();
+    Tensor pdf = policy1.pdf(state);
+    Tensor values = Tensor.of(actions.stream() //
+        .map(action -> policy2.qsaInterface().value(state, action))); //
+    return (Scalar) pdf.dot(values);
   }
 }

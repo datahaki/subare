@@ -1,6 +1,7 @@
 // code by jph
 package ch.alpine.subare.pol;
 
+import ch.alpine.extern.Cache;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.subare.val.DiscreteQsa;
@@ -10,6 +11,7 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
+import ch.alpine.tensor.red.FirstPosition;
 
 public enum Policies {
   ;
@@ -38,10 +40,18 @@ public enum Policies {
    * @param discreteModel
    * @param policy
    * @return */
-  public static DiscreteQsa toQsa(DiscreteModel discreteModel, Policy policy) {
+  public static DiscreteQsa toQsa(Policy policy) {
+    DiscreteModel discreteModel = policy.discreteModel();
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
+    Cache<Tensor, Tensor> cache = Cache.of(policy::pdf, qsa.keys().length());
     return qsa.create(qsa.keys().stream() //
-        .map(sap -> policy.probability(sap.get(0), sap.get(1))));
+        .map(sap -> {
+          Tensor state = sap.ref(0);
+          Tensor pdf = cache.apply(state);
+          Tensor actions = discreteModel.actions(state);
+          int index = FirstPosition.of(actions, sap.ref(1)).getAsInt();
+          return pdf.Get(index);
+        }));
   }
 
   /** @param discreteModel
@@ -49,13 +59,12 @@ public enum Policies {
    * @param pi2
    * @return true, if pi1 and pi2 are equal for all state-action pairs */
   public static boolean equals(DiscreteModel discreteModel, Policy pi1, Policy pi2) {
-    for (Tensor state : discreteModel.allStates())
-      for (Tensor action : discreteModel.actions(state)) {
-        Scalar value1 = pi1.probability(state, action);
-        Scalar value2 = pi2.probability(state, action);
-        if (!value1.equals(value2))
-          return false;
-      }
+    for (Tensor state : discreteModel.allStates()) {
+      Tensor value1 = pi1.pdf(state);
+      Tensor value2 = pi2.pdf(state);
+      if (!value1.equals(value2))
+        return false;
+    }
     return true;
   }
 
@@ -64,18 +73,20 @@ public enum Policies {
    * @param pi2
    * @return distance between probabilities */
   // not used yet
-  public static Scalar p_distance(DiscreteModel discreteModel, Policy pi1, Policy pi2) {
+  public static Scalar p_distance(Policy pi1, Policy pi2) {
     return DiscreteValueFunctions.distance( //
-        toQsa(discreteModel, pi1), //
-        toQsa(discreteModel, pi2));
+        toQsa(pi1), //
+        toQsa(pi2));
   }
 
   // not used yet
   public static Scalar expectedQvalue(DiscreteModel discreteModel, QsaInterface qsa, Policy policy) {
     Scalar sum = RealScalar.ZERO;
-    for (Tensor state : discreteModel.allStates())
-      for (Tensor action : discreteModel.actions(state))
-        sum = sum.add(policy.probability(state, action).multiply(qsa.value(state, action)));
+    for (Tensor state : discreteModel.allStates()) {
+      Tensor pdf = policy.pdf(state);
+      Tensor values = Tensor.of(discreteModel.actions(state).stream().map(action -> qsa.value(state, action)));
+      sum = sum.add(pdf.dot(values));
+    }
     return sum;
   }
 }

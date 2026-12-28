@@ -28,8 +28,7 @@ public class FixedRandomPolicy implements Policy {
     return discreteModel;
   }
 
-  @Override // from Policy
-  public final Scalar probability(Tensor state, Tensor action) {
+  Scalar probability(Tensor state, Tensor action) {
     return Boole.of(set.contains(StateAction.key(state, action)));
   }
 

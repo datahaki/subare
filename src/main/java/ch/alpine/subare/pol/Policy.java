@@ -3,9 +3,9 @@ package ch.alpine.subare.pol;
 
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.val.QsaInterface;
-import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.chq.AffineVectorQ;
 import ch.alpine.tensor.pdf.Distribution;
 import ch.alpine.tensor.pdf.RandomVariate;
 import ch.alpine.tensor.pdf.d.CategoricalDistribution;
@@ -20,16 +20,6 @@ import ch.alpine.tensor.pdf.d.CategoricalDistribution;
 public interface Policy {
   DiscreteModel discreteModel();
 
-  /** Hint: for bulk calls use {@link #getDistribution(Tensor)} because
-   * function {@link #probability(Tensor, Tensor)} may not scale.
-   * 
-   * @param state
-   * @param action
-   * @return probability that action is taken when in given state,
-   * the probability is in the interval [0, 1], and the sum of
-   * probabilities of all actions for a given state has to equal 1 */
-  Scalar probability(Tensor state, Tensor action);
-
   /** @param state
    * @return distribution over all possible actions for given state */
   Tensor pdf(Tensor state);
@@ -40,6 +30,7 @@ public interface Policy {
   default Tensor sample(Tensor state) {
     DiscreteModel discreteModel = discreteModel();
     Tensor pdf = pdf(state);
+    AffineVectorQ.INSTANCE.require(pdf);
     Distribution distribution = CategoricalDistribution.fromUnscaledPDF(pdf);
     int index = Scalars.intValueExact(RandomVariate.of(distribution));
     return discreteModel.actions(state).ref(index);

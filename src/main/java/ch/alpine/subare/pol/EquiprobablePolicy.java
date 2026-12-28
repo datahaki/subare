@@ -34,8 +34,7 @@ public class EquiprobablePolicy implements Policy {
     return discreteModel;
   }
 
-  @Override
-  public synchronized Scalar probability(Tensor state, Tensor action) {
+  synchronized Scalar probability(Tensor state, Tensor action) {
     Index index = map.computeIfAbsent(state, s -> Index.build(discreteModel.actions(s)));
     // Index index = map.get(state);
     // if (Objects.isNull(index)) {

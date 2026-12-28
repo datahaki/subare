@@ -81,7 +81,7 @@ public class DiscreteQsa implements QsaInterface, DiscreteValueFunction, Seriali
 
   @Override // from DiscreteValueFunction
   public DiscreteQsa create(Stream<? extends Tensor> stream) {
-    return new DiscreteQsa(index, Tensor.of(stream));
+    return new DiscreteQsa(index, Tensor.of(stream, index.size()));
   }
 
   // ---

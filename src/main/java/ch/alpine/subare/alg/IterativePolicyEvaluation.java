@@ -90,11 +90,10 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
 
   // helper function
   private Scalar jacobiAdd(Tensor state, VsInterface gvalues) {
-    return discreteModel.actions(state).stream() //
-        .map(action -> policy.probability(state, action).multiply( //
-            aviUtil.qsa(state, action, gvalues))) //
-        .reduce(Scalar::add) //
-        .orElseThrow();
+    Tensor pdf = policy.pdf(state);
+    Tensor values = Tensor.of(discreteModel.actions(state).stream() //
+        .map(action -> aviUtil.qsa(state, action, gvalues)));
+    return (Scalar) pdf.dot(values);
   }
 
   @Override

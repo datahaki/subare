@@ -62,20 +62,19 @@ public class EGreedyPolicy extends PolicyBase {
             ? RealScalar.ONE.subtract(epsilon).divide(RealScalar.of(optimalCount))
             : epsilon.divide(RealScalar.of(nonOptimalCount))));
   }
-
-  @Override
-  public Scalar probability(Tensor state, Tensor action) {
-    Tensor bestActions = getBestActions(state);
-    Index index = Index.build(bestActions);
-    final int optimalCount = bestActions.length();
-    final int nonOptimalCount = discreteModel.actions(state).length() - optimalCount;
-    if (nonOptimalCount == 0) // no non-optimal action exists
-      return Rational.of(1, optimalCount);
-    Scalar epsilon = explorationRate.epsilon(state, sac);
-    if (index.containsKey(action))
-      return RealScalar.ONE.subtract(epsilon).divide(RealScalar.of(optimalCount));
-    return epsilon.divide(RealScalar.of(nonOptimalCount));
-  }
+  // @Override
+  // public Scalar probability(Tensor state, Tensor action) {
+  // Tensor bestActions = getBestActions(state);
+  // Index index = Index.build(bestActions);
+  // final int optimalCount = bestActions.length();
+  // final int nonOptimalCount = discreteModel.actions(state).length() - optimalCount;
+  // if (nonOptimalCount == 0) // no non-optimal action exists
+  // return Rational.of(1, optimalCount);
+  // Scalar epsilon = explorationRate.epsilon(state, sac);
+  // if (index.containsKey(action))
+  // return RealScalar.ONE.subtract(epsilon).divide(RealScalar.of(optimalCount));
+  // return epsilon.divide(RealScalar.of(nonOptimalCount));
+  // }
 
   @Override // from PolicyBase
   public EGreedyPolicy copy() {

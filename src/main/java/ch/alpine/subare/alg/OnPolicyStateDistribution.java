@@ -21,13 +21,16 @@ public record OnPolicyStateDistribution(DiscreteModel discreteModel, Policy poli
     AviUtil aviUtil = new AviUtil((ActionValueInterface) discreteModel);
     DiscreteVs vs_new = vs_old.discounted(RealScalar.ZERO);
     for (Tensor state : discreteModel.allStates()) {
+      Tensor pdf = policy.pdf(state);
+      int index = 0;
       for (Tensor action : discreteModel.actions(state)) {
-        Scalar pi = policy.probability(state, action);
+        Scalar pi = pdf.Get(index);
         Scalar value = vs_old.value(state);
         Map<Tensor, Scalar> map = aviUtil.transitionProbabilities(state, action);
         for (Entry<Tensor, Scalar> entry : map.entrySet()) {
           vs_new.increment(entry.getKey(), pi.multiply(entry.getValue()).multiply(value));
         }
+        ++index;
       }
     }
     return vs_new;

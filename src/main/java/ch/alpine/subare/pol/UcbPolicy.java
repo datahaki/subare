@@ -9,7 +9,6 @@ import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.subare.val.VsInterface;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
-import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 
 /** upper confidence bound is greedy except that it encourages
@@ -45,14 +44,14 @@ class UcbPolicy extends PolicyBase {
         actions.length());
   }
 
-  @Override // from Policy
-  public Scalar probability(Tensor state, Tensor action) {
-    Tensor actions = getBestActions(state);
-    return actions.stream().anyMatch(action::equals) // computational complexity is O(n)
-        ? Rational.of(1, actions.length())
-        : RealScalar.ZERO;
-  }
-
+  // @Override // from Policy
+  // public Scalar probability(Tensor state, Tensor action) {
+  // Tensor actions = getBestActions(state);
+  // return actions.stream().anyMatch(action::equals) // computational complexity is O(n)
+  // ? Rational.of(1, actions.length())
+  // : RealScalar.ZERO;
+  // }
+  //
   @Override // from PolicyBase
   public UcbPolicy copy() {
     return new UcbPolicy(discreteModel, qsa, sac);

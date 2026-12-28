@@ -1,6 +1,7 @@
 // code by jph
 package ch.alpine.subare.pol;
 
+import ch.alpine.extern.Integers;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.tensor.Scalars;
@@ -25,14 +26,16 @@ public interface Policy {
   Tensor pdf(Tensor state);
 
   /** @param state
-   * @param discreteModel
-   * @return */
+   * @return
+   * @throws Exception if state is terminal */
   default Tensor sample(Tensor state) {
     DiscreteModel discreteModel = discreteModel();
+    Tensor actions = discreteModel.actions(state);
+    Integers.requirePositive(actions.length());
     Tensor pdf = pdf(state);
     AffineVectorQ.INSTANCE.require(pdf);
     Distribution distribution = CategoricalDistribution.fromUnscaledPDF(pdf);
     int index = Scalars.intValueExact(RandomVariate.of(distribution));
-    return discreteModel.actions(state).ref(index);
+    return actions.ref(index);
   }
 }

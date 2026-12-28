@@ -10,12 +10,9 @@ import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 
 class OriginalSarsaEvaluation extends AbstractSarsaEvaluation {
-  public OriginalSarsaEvaluation(DiscreteModel discreteModel) {
-    super(discreteModel);
-  }
-
   @Override
   public Scalar crossEvaluate(Tensor state, PolicyExt policy1, PolicyExt policy2) {
+    DiscreteModel discreteModel = policy1.discreteModel();
     Tensor actions = Tensor.of(discreteModel.actions(state).stream() //
         .filter(action -> policy1.sac().isEncountered(StateAction.key(state, action))));
     if (Tensors.isEmpty(actions))

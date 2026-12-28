@@ -12,6 +12,7 @@ import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteVs;
 import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.subare.val.VsInterface;
+import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
@@ -44,7 +45,9 @@ public enum DiscreteUtils {
     return DiscreteVs.build(discreteModel.allStates(), //
         TensorMap.of(state -> discreteModel.actions(state).stream() //
             .map(action -> qsa.value(state, action)) //
-            .reduce(binaryOperator).orElseThrow(), discreteModel.allStates())); // <- assumes greedy policy
+            .reduce(binaryOperator) //
+            .orElse(RealScalar.ZERO), // TODO this is a hack?
+            discreteModel.allStates())); // <- assumes greedy policy
   }
 
   /** compute state value function v(s) based on given action-value function q(s, a)

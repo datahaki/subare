@@ -10,6 +10,7 @@ import ch.alpine.subare.val.DiscreteValueFunctions;
 import ch.alpine.subare.val.DiscreteVs;
 import ch.alpine.subare.val.DiscreteVsSupplier;
 import ch.alpine.subare.val.VsInterface;
+import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
@@ -102,7 +103,7 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
     return discreteModel.actions(state).stream() //
         .map(action -> aviUtil.qsa(state, action, gvalues)) //
         .reduce(Max::of) //
-        .orElseThrow();
+        .orElse(RealScalar.ZERO); // IN CASE OF TERMINAL STATE, when ACTIONS = {}
   }
 
   @Override

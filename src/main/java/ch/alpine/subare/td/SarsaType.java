@@ -13,24 +13,24 @@ import ch.alpine.tensor.Scalar;
 public enum SarsaType {
   ORIGINAL {
     @Override
-    SarsaEvaluation sarsaEvaluation(DiscreteModel discreteModel) {
-      return new OriginalSarsaEvaluation(discreteModel);
+    SarsaEvaluation sarsaEvaluation() {
+      return new OriginalSarsaEvaluation();
     }
   },
   EXPECTED {
     @Override
-    SarsaEvaluation sarsaEvaluation(DiscreteModel discreteModel) {
-      return new ExpectedSarsaEvaluation(discreteModel);
+    SarsaEvaluation sarsaEvaluation() {
+      return new ExpectedSarsaEvaluation();
     }
   },
   QLEARNING {
     @Override
-    SarsaEvaluation sarsaEvaluation(DiscreteModel discreteModel) {
-      return new QLearningSarsaEvaluation(discreteModel);
+    SarsaEvaluation sarsaEvaluation() {
+      return new QLearningSarsaEvaluation();
     }
   };
 
-  abstract SarsaEvaluation sarsaEvaluation(DiscreteModel discreteModel);
+  abstract SarsaEvaluation sarsaEvaluation();
 
   public Sarsa sarsa( //
       DiscreteModel discreteModel, //
@@ -38,7 +38,7 @@ public enum SarsaType {
       QsaInterface qsa, //
       StateActionCounter sac, //
       PolicyExt policy) {
-    return new Sarsa(sarsaEvaluation(discreteModel), discreteModel, learningRate, qsa, sac, policy);
+    return new Sarsa(sarsaEvaluation(), discreteModel, learningRate, qsa, sac, policy);
   }
 
   public DoubleSarsa doubleSarsa( //
@@ -47,7 +47,7 @@ public enum SarsaType {
       QsaInterface qsa1, QsaInterface qsa2, //
       StateActionCounter sac1, StateActionCounter sac2, //
       PolicyExt policy1, PolicyExt policy2) {
-    return new DoubleSarsa(sarsaEvaluation(discreteModel), discreteModel, learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
+    return new DoubleSarsa(sarsaEvaluation(), discreteModel, learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
   }
 
   /** @param discreteModel
@@ -60,7 +60,7 @@ public enum SarsaType {
       FeatureWeight w, //
       StateActionCounter sac, //
       PolicyExt policy) {
-    return new TrueOnlineSarsa(discreteModel, sarsaEvaluation(discreteModel), lambda, featureMapper, learningRate, w, sac, policy);
+    return new TrueOnlineSarsa(discreteModel, sarsaEvaluation(), lambda, featureMapper, learningRate, w, sac, policy);
   }
 
   public DoubleTrueOnlineSarsa doubleTrueOnline( //
@@ -73,7 +73,7 @@ public enum SarsaType {
       PolicyExt policy1, PolicyExt policy2) {
     return new DoubleTrueOnlineSarsa( //
         discreteModel, //
-        sarsaEvaluation(discreteModel), //
+        sarsaEvaluation(), //
         lambda, featureMapper, learningRate, w1, w2, sac1, sac2, policy1, policy2);
   }
 }

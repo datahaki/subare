@@ -1,4 +1,4 @@
-// code by jph and fluric
+// code by jph, fluric
 package ch.alpine.subare.td;
 
 import ch.alpine.subare.api.DiscreteModel;
@@ -9,18 +9,13 @@ import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 
 class AbstractSarsaEvaluation implements SarsaEvaluation {
-  final DiscreteModel discreteModel;
-
-  public AbstractSarsaEvaluation(DiscreteModel discreteModel) {
-    this.discreteModel = discreteModel;
-  }
-
   @Override
   public final Scalar evaluate(Tensor state, PolicyExt policy) {
+    DiscreteModel discreteModel = policy.discreteModel();
     return discreteModel.actions(state).stream() //
         .anyMatch(action -> policy.sac().isEncountered(StateAction.key(state, action))) //
             ? crossEvaluate(state, policy, policy)
-            : RealScalar.ZERO;
+            : RealScalar.ZERO; // case if empty, i.e. state is terminal, ideally DO NOT CALL !
   }
 
   @Override

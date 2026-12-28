@@ -14,6 +14,7 @@ import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
 import ch.alpine.tensor.alg.ConstantArray;
+import ch.alpine.tensor.chq.AffineVectorQ;
 
 /** p.33 */
 public class EGreedyPolicy extends PolicyBase {
@@ -54,27 +55,14 @@ public class EGreedyPolicy extends PolicyBase {
     if (nonOptimalCount == 0) {
       int n = actions.length();
       return ConstantArray.of(Rational.of(1, n), n);
-      // Tensor pdf = Tensors.vector(v -> Rational.of(1, optimalCount), bestActions.length());
-      // return EmpiricalDistribution.fromUnscaledPDF(pdf);
     }
-    return Tensor.of(discreteModel.actions(state).stream() //
+    Tensor pdf = Tensor.of(discreteModel.actions(state).stream() //
         .map(action -> index.containsKey(action) //
             ? RealScalar.ONE.subtract(epsilon).divide(RealScalar.of(optimalCount))
             : epsilon.divide(RealScalar.of(nonOptimalCount))));
+    AffineVectorQ.INSTANCE.require(pdf);
+    return pdf;
   }
-  // @Override
-  // public Scalar probability(Tensor state, Tensor action) {
-  // Tensor bestActions = getBestActions(state);
-  // Index index = Index.build(bestActions);
-  // final int optimalCount = bestActions.length();
-  // final int nonOptimalCount = discreteModel.actions(state).length() - optimalCount;
-  // if (nonOptimalCount == 0) // no non-optimal action exists
-  // return Rational.of(1, optimalCount);
-  // Scalar epsilon = explorationRate.epsilon(state, sac);
-  // if (index.containsKey(action))
-  // return RealScalar.ONE.subtract(epsilon).divide(RealScalar.of(optimalCount));
-  // return epsilon.divide(RealScalar.of(nonOptimalCount));
-  // }
 
   @Override // from PolicyBase
   public EGreedyPolicy copy() {

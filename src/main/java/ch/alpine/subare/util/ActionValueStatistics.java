@@ -20,6 +20,7 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Throw;
+import ch.alpine.tensor.num.Boole;
 
 /** class digests (s, a, r, s') and maintains a statistic to estimate
  * 
@@ -95,7 +96,7 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
     for (Tensor state : discreteModel.allStates())
       for (Tensor action : discreteModel.actions(state)) {
         Tensor key = StateAction.key(state, action);
-        num += transitionTrackers.containsKey(key) ? 1 : 0;
+        num += Boole.intValue(transitionTrackers.containsKey(key));
         ++den;
       }
     return Rational.of(num, den);

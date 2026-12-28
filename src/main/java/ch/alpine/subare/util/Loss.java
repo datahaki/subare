@@ -9,6 +9,7 @@ import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
+import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.nrm.Vector1Norm;
 import ch.alpine.tensor.red.Max;
 import ch.alpine.tensor.sca.Sign;
@@ -31,17 +32,19 @@ public enum Loss {
     DiscreteQsa loss = DiscreteQsa.build(discreteModel);
     for (Tensor state : discreteModel.allStates()) {
       Tensor actions = discreteModel.actions(state);
-      Scalar max = actions.stream() //
-          .map(action -> ref.value(state, action)) //
-          .reduce(Max::of).orElseThrow();
-      // ---
-      FairArg fairArg = FairArg.max(TensorMap.of(action -> qsa.value(state, action), actions));
-      Scalar weight = Rational.of(1, fairArg.optionsCount());
-      for (int index : fairArg.options()) {
-        Tensor action = actions.get(index);
-        Scalar delta = max.subtract(ref.value(state, action));
-        Sign.requirePositiveOrZero(delta);
-        loss.assign(state, action, delta.multiply(weight));
+      if (!Tensors.isEmpty(actions)) {
+        Scalar max = actions.stream() //
+            .map(action -> ref.value(state, action)) //
+            .reduce(Max::of).orElseThrow();
+        // ---
+        FairArg fairArg = FairArg.max(TensorMap.of(action -> qsa.value(state, action), actions));
+        Scalar weight = Rational.of(1, fairArg.optionsCount());
+        for (int index : fairArg.options()) {
+          Tensor action = actions.get(index);
+          Scalar delta = max.subtract(ref.value(state, action));
+          Sign.requirePositiveOrZero(delta);
+          loss.assign(state, action, delta.multiply(weight));
+        }
       }
     }
     return loss;

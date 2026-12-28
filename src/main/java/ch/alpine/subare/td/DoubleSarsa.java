@@ -90,22 +90,22 @@ public class DoubleSarsa extends DequeDigestAdapter implements DiscreteQsaSuppli
   public void digest(Deque<StepRecord> deque) {
     // randomly select which qsa to read and write
     boolean flip = coinflip.tossHead(); // flip coin, probability 0.5 each
-    PolicyExt Policy1 = flip ? policy2 : policy1;
-    PolicyExt Policy2 = flip ? policy1 : policy2;
+    PolicyExt _policy1 = flip ? policy2 : policy1;
+    PolicyExt _policy2 = flip ? policy1 : policy2;
     // ---
     Tensor rewards = Tensor.of(deque.stream().map(StepRecord::reward), deque.size());
     Tensor nextState = deque.getLast().nextState();
-    Scalar expectedReward = sarsaEvaluation.crossEvaluate(nextState, Policy1, Policy2);
+    Scalar expectedReward = sarsaEvaluation.crossEvaluate(nextState, _policy1, _policy2);
     rewards.append(expectedReward);
     // ---
     // the code below is identical to Sarsa
     StepRecord first = deque.getFirst();
     Tensor state0 = first.prevState(); // state-action pair that is being updated in Q
     Tensor action0 = first.action();
-    Scalar alpha = learningRate.alpha(first, Policy1.sac());
+    Scalar alpha = learningRate.alpha(first, _policy1.sac());
     Scalar gain = discountFunction.apply(rewards);
-    Policy1.qsaInterface().blend(state0, action0, gain, alpha); // update Qsa1
-    Policy1.sac().digest(first); // signal to LearningRate1
+    _policy1.qsaInterface().blend(state0, action0, gain, alpha); // update Qsa1
+    _policy1.sac().digest(first); // signal to LearningRate1
   }
 
   @Override // from DiscreteQsaSupplier

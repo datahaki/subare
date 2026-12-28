@@ -68,6 +68,7 @@ public class Sarsa extends DequeDigestAdapter implements DiscreteQsaSupplier, St
     Tensor nextState = deque.getLast().nextState();
     // ---
     // for terminal state in queue, "=last.next"
+    // TODO handle terminal case
     // ---
     final StepRecord stepRecord = deque.getFirst(); // first step in queue
     Tensor state0 = stepRecord.prevState();

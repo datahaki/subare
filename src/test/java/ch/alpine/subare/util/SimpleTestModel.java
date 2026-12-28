@@ -58,7 +58,7 @@ public enum SimpleTestModel implements DiscreteModel, ActionValueInterface {
     return state.equals(TWO);
   }
 
-  @Override // from MonteCarloInterface
+  @Override
   public Tensor startStates() {
     return Tensors.of(RealScalar.ZERO);
   }

@@ -60,7 +60,7 @@ public enum DiscreteUtils {
   public static void print(DiscreteQsa qsa, Function<Scalar, Scalar> round) {
     for (Tensor key : qsa.keys()) {
       Scalar value = qsa.value(key.get(0), key.get(1));
-      System.out.println(key + " " + value.maps(round));
+      IO.println(key + " " + value.maps(round));
     }
   }
 
@@ -81,14 +81,14 @@ public enum DiscreteUtils {
   public static void print(DiscreteModel discreteModel, VsInterface vs, Function<Scalar, Scalar> round) {
     for (Tensor key : discreteModel.allStates()) {
       Scalar value = vs.value(key);
-      System.out.println(key + " " + value.maps(round));
+      IO.println(key + " " + value.maps(round));
     }
   }
 
   public static void print(DiscreteVs vs, ScalarUnaryOperator round) {
     for (Tensor key : vs.keys()) {
       Scalar value = vs.value(key);
-      System.out.println(key + " " + value.maps(round));
+      IO.println(key + " " + value.maps(round));
     }
   }
 

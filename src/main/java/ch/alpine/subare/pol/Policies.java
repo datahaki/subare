@@ -15,9 +15,9 @@ public enum Policies {
   ;
   public static void print(Policy policy, Tensor states) {
     PolicyBase policyBase = (PolicyBase) policy;
-    System.out.println("best actions:");
+    IO.println("best actions:");
     for (Tensor state : states)
-      System.out.println(state + " -> " + policyBase.getBestActions(state));
+      IO.println(state + " -> " + policyBase.getBestActions(state));
   }
 
   /** useful for export to Mathematica

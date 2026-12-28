@@ -11,8 +11,8 @@ import ch.alpine.subare.pol.StepDigest;
 public abstract class StepExploringStarts extends AbstractExploringStarts {
   private final List<StepDigest> list;
 
-  protected StepExploringStarts(DiscreteModel monteCarloInterface, StepDigest... dequeDigest) {
-    super(monteCarloInterface);
+  protected StepExploringStarts(DiscreteModel discreteModel, StepDigest... dequeDigest) {
+    super(discreteModel);
     list = List.of(dequeDigest);
     nextBatch();
   }

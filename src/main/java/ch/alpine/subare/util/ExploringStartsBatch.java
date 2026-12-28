@@ -15,14 +15,14 @@ import ch.alpine.subare.pol.Policy;
 import ch.alpine.tensor.Tensor;
 
 class ExploringStartsBatch {
-  private final DiscreteModel monteCarloInterface;
+  private final DiscreteModel discreteModel;
   /** list contains all starting start-action pairs, shuffled randomly */
   private final List<Tensor> list;
   private int index = 0;
 
-  ExploringStartsBatch(DiscreteModel monteCarloInterface) {
-    this.monteCarloInterface = monteCarloInterface;
-    Index index = DiscreteUtils.build(monteCarloInterface, monteCarloInterface.startStates());
+  ExploringStartsBatch(DiscreteModel discreteModel) {
+    this.discreteModel = discreteModel;
+    Index index = DiscreteUtils.build(discreteModel, discreteModel.startStates());
     list = index.keys().stream().collect(Collectors.toList());
     Collections.shuffle(list);
   }
@@ -39,11 +39,11 @@ class ExploringStartsBatch {
     Tensor key = list.get(index);
     Tensor state = key.get(0); // first state
     Tensor action = key.get(1); // first action
-    // if (monteCarloInterface.isTerminal(state)) // consistency check
+    // if (discreteModel.isTerminal(state)) // consistency check
     // throw new IllegalStateException();
     Queue<Tensor> queue = new ArrayDeque<>();
     queue.add(action);
     ++index;
-    return new MonteCarloEpisode(monteCarloInterface, policy, state, queue);
+    return new MonteCarloEpisode(discreteModel, policy, state, queue);
   }
 }

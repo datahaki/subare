@@ -13,10 +13,10 @@ import ch.alpine.subare.util.SimpleTestModels;
 class MonteCarloExploringStartsTest {
   @Test
   void testSimple() {
-    DiscreteModel monteCarloInterface = SimpleTestModel.INSTANCE;
-    MonteCarloExploringStarts mces = new MonteCarloExploringStarts(monteCarloInterface);
-    Policy policy = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, mces.qsa(), mces.sac());
-    ExploringStarts.batch(monteCarloInterface, policy, mces);
+    DiscreteModel discreteModel = SimpleTestModel.INSTANCE;
+    MonteCarloExploringStarts mces = new MonteCarloExploringStarts(discreteModel);
+    Policy policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, mces.qsa(), mces.sac());
+    ExploringStarts.batch(discreteModel, policy, mces);
     // DiscreteUtils.print(mces.qsa());
     SimpleTestModels._checkExact(mces.qsa());
   }

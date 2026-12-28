@@ -92,7 +92,7 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
   public Scalar coverage() {
     int num = 0;
     int den = 0;
-    for (Tensor state : discreteModel.states())
+    for (Tensor state : discreteModel.allStates())
       for (Tensor action : discreteModel.actions(state)) {
         Tensor key = StateAction.key(state, action);
         num += transitionTrackers.containsKey(key) ? 1 : 0;

@@ -10,19 +10,19 @@ import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.QsaInterface;
 
 class EpisodeMonteCarloTrial implements MonteCarloTrial {
-  private final DiscreteModel monteCarloInterface;
+  private final DiscreteModel discreteModel;
   private final MonteCarloExploringStarts mces;
   private final PolicyBase policy;
 
-  public EpisodeMonteCarloTrial(DiscreteModel monteCarloInterface, PolicyBase policy) {
-    this.monteCarloInterface = monteCarloInterface;
-    this.mces = new MonteCarloExploringStarts(monteCarloInterface);
+  public EpisodeMonteCarloTrial(DiscreteModel discreteModel, PolicyBase policy) {
+    this.discreteModel = discreteModel;
+    this.mces = new MonteCarloExploringStarts(discreteModel);
     this.policy = policy;
   }
 
   @Override // from MonteCarloTrial
   public void executeBatch() {
-    ExploringStarts.batch(monteCarloInterface, policy, mces);
+    ExploringStarts.batch(discreteModel, policy, mces);
   }
 
   @Override // from MonteCarloTrial

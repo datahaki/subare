@@ -23,7 +23,7 @@ class LossTest {
       }
 
       @Override
-      public Tensor states() {
+      public Tensor allStates() {
         return Tensors.vector(0);
       }
 

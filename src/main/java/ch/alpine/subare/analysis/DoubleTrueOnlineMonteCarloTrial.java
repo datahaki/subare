@@ -25,39 +25,39 @@ class DoubleTrueOnlineMonteCarloTrial implements MonteCarloTrial, StateActionCou
   private static final Scalar ALPHA = RealScalar.of(0.05);
   private static final Scalar LAMBDA = RealScalar.of(0.3);
 
-  public static MonteCarloTrial create(DiscreteModel monteCarloInterface, SarsaType sarsaType) {
-    DiscreteQsa qsa1 = DiscreteQsa.build(monteCarloInterface);
-    DiscreteQsa qsa2 = DiscreteQsa.build(monteCarloInterface);
+  public static MonteCarloTrial create(DiscreteModel discreteModel, SarsaType sarsaType) {
+    DiscreteQsa qsa1 = DiscreteQsa.build(discreteModel);
+    DiscreteQsa qsa2 = DiscreteQsa.build(discreteModel);
     StateActionCounter sac1 = new DiscreteStateActionCounter();
     StateActionCounter sac2 = new DiscreteStateActionCounter();
-    PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa1, sac1);
-    PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa2, sac2);
-    FeatureMapper featureMapper = ExactFeatureMapper.of(monteCarloInterface);
-    return new DoubleTrueOnlineMonteCarloTrial(monteCarloInterface, sarsaType, featureMapper, //
+    PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa1, sac1);
+    PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa2, sac2);
+    FeatureMapper featureMapper = ExactFeatureMapper.of(discreteModel);
+    return new DoubleTrueOnlineMonteCarloTrial(discreteModel, sarsaType, featureMapper, //
         ConstantLearningRate.of(ALPHA), sac1, sac2, //
         new FeatureWeight(featureMapper), new FeatureWeight(featureMapper), //
         policy1, policy2);
   }
 
   // ---
-  private final DiscreteModel monteCarloInterface;
+  private final DiscreteModel discreteModel;
   private final DoubleTrueOnlineSarsa doubleTrueOnlineSarsa;
 
   // has convergence problems, don't use it yet!
   private DoubleTrueOnlineMonteCarloTrial( //
-      DiscreteModel monteCarloInterface, SarsaType sarsaType, //
+      DiscreteModel discreteModel, SarsaType sarsaType, //
       FeatureMapper featureMapper, //
       LearningRate learningRate, //
       StateActionCounter sac1, StateActionCounter sac2, //
       FeatureWeight w1, FeatureWeight w2, //
       PolicyBase policy1, PolicyBase policy2) {
-    this.monteCarloInterface = monteCarloInterface;
-    doubleTrueOnlineSarsa = sarsaType.doubleTrueOnline(monteCarloInterface, LAMBDA, featureMapper, learningRate, w1, w2, sac1, sac2, policy1, policy2);
+    this.discreteModel = discreteModel;
+    doubleTrueOnlineSarsa = sarsaType.doubleTrueOnline(discreteModel, LAMBDA, featureMapper, learningRate, w1, w2, sac1, sac2, policy1, policy2);
   }
 
   @Override // from MonteCarloTrial
   public void executeBatch() {
-    ExploringStarts.batch(monteCarloInterface, doubleTrueOnlineSarsa.getPolicy(), doubleTrueOnlineSarsa);
+    ExploringStarts.batch(discreteModel, doubleTrueOnlineSarsa.getPolicy(), doubleTrueOnlineSarsa);
   }
 
   @Override // from MonteCarloTrial

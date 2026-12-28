@@ -20,7 +20,7 @@ public class FixedRandomPolicy implements Policy {
 
   public FixedRandomPolicy(DiscreteModel discreteModel) {
     this.discreteModel = discreteModel;
-    set = discreteModel.states().stream() //
+    set = discreteModel.allStates().stream() //
         .map(state -> StateAction.key(state, RandomChoice.of(discreteModel.actions(state)))) //
         .collect(Collectors.toSet());
   }

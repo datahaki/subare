@@ -20,7 +20,7 @@ class TabularStepBatch {
    * collection consists of all state-action pairs including terminal states */
   public TabularStepBatch(DiscreteModel discreteModel) {
     this.discreteModel = discreteModel;
-    Index index = DiscreteUtils.build(discreteModel, discreteModel.states());
+    Index index = DiscreteUtils.build(discreteModel, discreteModel.allStates());
     list = index.keys().stream().collect(Collectors.toList());
     Collections.shuffle(list);
   }

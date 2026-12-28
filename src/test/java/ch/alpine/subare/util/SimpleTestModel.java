@@ -25,7 +25,7 @@ public enum SimpleTestModel implements DiscreteModel, ActionValueInterface {
   private static final Scalar TWO = RealScalar.of(2);
 
   @Override // from DiscreteModel
-  public Tensor states() {
+  public Tensor allStates() {
     return Range.of(0, 3);
   }
 

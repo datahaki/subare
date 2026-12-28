@@ -63,7 +63,7 @@ public class DiscreteStateActionCounter implements StateActionCounter, Serializa
 
   public DiscreteQsa inQsa(DiscreteModel discreteModel) {
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
-    for (Tensor state : discreteModel.states())
+    for (Tensor state : discreteModel.allStates())
       for (Tensor action : discreteModel.actions(state))
         qsa.assign(state, action, getLogarithmicStateActionCount(state, action));
     return qsa;

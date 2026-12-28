@@ -25,30 +25,30 @@ class TrueOnlineMonteCarloTrial implements MonteCarloTrial {
   private static final Scalar ALPHA = RealScalar.of(0.05);
   private static final Scalar LAMBDA = RealScalar.of(0.3);
 
-  public static MonteCarloTrial of(DiscreteModel monteCarloInterface, SarsaType sarsaType) {
-    FeatureMapper featureMapper = ExactFeatureMapper.of(monteCarloInterface);
-    QsaInterface qsa = DiscreteQsa.build(monteCarloInterface);
+  public static MonteCarloTrial of(DiscreteModel discreteModel, SarsaType sarsaType) {
+    FeatureMapper featureMapper = ExactFeatureMapper.of(discreteModel);
+    QsaInterface qsa = DiscreteQsa.build(discreteModel);
     StateActionCounter sac = new DiscreteStateActionCounter();
-    return new TrueOnlineMonteCarloTrial(monteCarloInterface, sarsaType, featureMapper, ConstantLearningRate.of(ALPHA), new FeatureWeight(featureMapper), sac,
-        PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac));
+    return new TrueOnlineMonteCarloTrial(discreteModel, sarsaType, featureMapper, ConstantLearningRate.of(ALPHA), new FeatureWeight(featureMapper), sac,
+        PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac));
   }
 
   // ---
-  private final DiscreteModel monteCarloInterface;
+  private final DiscreteModel discreteModel;
   private final TrueOnlineSarsa trueOnlineSarsa;
   private final PolicyBase policy;
 
-  private TrueOnlineMonteCarloTrial(DiscreteModel monteCarloInterface, SarsaType sarsaType, //
+  private TrueOnlineMonteCarloTrial(DiscreteModel discreteModel, SarsaType sarsaType, //
       FeatureMapper featureMapper, LearningRate learningRate, FeatureWeight w, StateActionCounter sac, PolicyBase policy) {
-    this.monteCarloInterface = monteCarloInterface;
+    this.discreteModel = discreteModel;
     this.policy = policy;
-    trueOnlineSarsa = sarsaType.trueOnline(monteCarloInterface, LAMBDA, featureMapper, learningRate, w, sac, policy);
+    trueOnlineSarsa = sarsaType.trueOnline(discreteModel, LAMBDA, featureMapper, learningRate, w, sac, policy);
   }
 
   @Override // from MonteCarloTrial
   public void executeBatch() {
     policy.setQsa(trueOnlineSarsa.qsaInterface());
-    ExploringStarts.batch(monteCarloInterface, policy, trueOnlineSarsa);
+    ExploringStarts.batch(discreteModel, policy, trueOnlineSarsa);
   }
 
   @Override // from MonteCarloTrial

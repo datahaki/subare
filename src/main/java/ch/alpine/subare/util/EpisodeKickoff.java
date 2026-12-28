@@ -12,15 +12,15 @@ import ch.alpine.tensor.Tensor;
 
 public enum EpisodeKickoff {
   ;
-  public static EpisodeInterface single(DiscreteModel monteCarloInterface, Policy policy) {
-    Tensor starts = monteCarloInterface.startStates();
+  public static EpisodeInterface single(DiscreteModel discreteModel, Policy policy) {
+    Tensor starts = discreteModel.startStates();
     Tensor start = starts.get(ThreadLocalRandom.current().nextInt(starts.length()));
-    return single(monteCarloInterface, policy, start);
+    return single(discreteModel, policy, start);
   }
 
-  public static EpisodeInterface single(DiscreteModel monteCarloInterface, Policy policy, Tensor start) {
-    // if (monteCarloInterface.isTerminal(start))
+  public static EpisodeInterface single(DiscreteModel discreteModel, Policy policy, Tensor start) {
+    // if (discreteModel.isTerminal(start))
     // throw new IllegalStateException();
-    return new MonteCarloEpisode(monteCarloInterface, policy, start, new ArrayDeque<>());
+    return new MonteCarloEpisode(discreteModel, policy, start, new ArrayDeque<>());
   }
 }

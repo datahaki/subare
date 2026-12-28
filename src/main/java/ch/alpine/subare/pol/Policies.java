@@ -49,7 +49,7 @@ public enum Policies {
    * @param pi2
    * @return true, if pi1 and pi2 are equal for all state-action pairs */
   public static boolean equals(DiscreteModel discreteModel, Policy pi1, Policy pi2) {
-    for (Tensor state : discreteModel.states())
+    for (Tensor state : discreteModel.allStates())
       for (Tensor action : discreteModel.actions(state)) {
         Scalar value1 = pi1.probability(state, action);
         Scalar value2 = pi2.probability(state, action);
@@ -73,7 +73,7 @@ public enum Policies {
   // not used yet
   public static Scalar expectedQvalue(DiscreteModel discreteModel, QsaInterface qsa, Policy policy) {
     Scalar sum = RealScalar.ZERO;
-    for (Tensor state : discreteModel.states())
+    for (Tensor state : discreteModel.allStates())
       for (Tensor action : discreteModel.actions(state))
         sum = sum.add(policy.probability(state, action).multiply(qsa.value(state, action)));
     return sum;

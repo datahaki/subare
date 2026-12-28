@@ -50,21 +50,21 @@ public enum SarsaType {
     return new DoubleSarsa(sarsaEvaluation(discreteModel), discreteModel, learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
   }
 
-  /** @param monteCarloInterface
+  /** @param discreteModel
    * @param lambda in [0, 1] Figure 12.14 in the book suggests that lambda in [0.8, 0.9] tends to be a good choice */
   public TrueOnlineSarsa trueOnline( //
-      DiscreteModel monteCarloInterface, //
+      DiscreteModel discreteModel, //
       Scalar lambda, //
       FeatureMapper featureMapper, //
       LearningRate learningRate, //
       FeatureWeight w, //
       StateActionCounter sac, //
       PolicyExt policy) {
-    return new TrueOnlineSarsa(monteCarloInterface, sarsaEvaluation(monteCarloInterface), lambda, featureMapper, learningRate, w, sac, policy);
+    return new TrueOnlineSarsa(discreteModel, sarsaEvaluation(discreteModel), lambda, featureMapper, learningRate, w, sac, policy);
   }
 
   public DoubleTrueOnlineSarsa doubleTrueOnline( //
-      DiscreteModel monteCarloInterface, //
+      DiscreteModel discreteModel, //
       Scalar lambda, //
       FeatureMapper featureMapper, //
       LearningRate learningRate, //
@@ -72,8 +72,8 @@ public enum SarsaType {
       StateActionCounter sac1, StateActionCounter sac2, //
       PolicyExt policy1, PolicyExt policy2) {
     return new DoubleTrueOnlineSarsa( //
-        monteCarloInterface, //
-        sarsaEvaluation(monteCarloInterface), //
+        discreteModel, //
+        sarsaEvaluation(discreteModel), //
         lambda, featureMapper, learningRate, w1, w2, sac1, sac2, policy1, policy2);
   }
 }

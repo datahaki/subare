@@ -20,12 +20,12 @@ public class DiscreteQsa implements QsaInterface, DiscreteValueFunction, Seriali
   /** @param discreteModel
    * @return qsa with q(s, a) == 0 for all state-action pairs */
   public static DiscreteQsa build(DiscreteModel discreteModel) {
-    Index index = DiscreteUtils.build(discreteModel, discreteModel.states());
+    Index index = DiscreteUtils.build(discreteModel, discreteModel.allStates());
     return new DiscreteQsa(index, Array.zeros(index.size()));
   }
 
   public static DiscreteQsa build(DiscreteModel smallModel, Scalar init) {
-    Index index = DiscreteUtils.build(smallModel, smallModel.states());
+    Index index = DiscreteUtils.build(smallModel, smallModel.allStates());
     return new DiscreteQsa(index, Array.same(init, index.size()));
   }
 

@@ -13,19 +13,19 @@ import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.sca.Clips;
 
 abstract class AbstractTrueOnlineSarsa implements TrueOnlineInterface, StateActionCounterSupplier {
-  final DiscreteModel monteCarloInterface;
+  final DiscreteModel discreteModel;
   final FeatureMapper featureMapper;
   final LearningRate learningRate;
   final SarsaEvaluation evaluationType;
   final Scalar gamma;
   final Scalar gamma_lambda;
 
-  protected AbstractTrueOnlineSarsa(DiscreteModel monteCarloInterface, SarsaEvaluation evaluationType, //
+  protected AbstractTrueOnlineSarsa(DiscreteModel discreteModel, SarsaEvaluation evaluationType, //
       Scalar lambda, LearningRate learningRate, //
       FeatureMapper featureMapper) {
-    this.monteCarloInterface = monteCarloInterface;
+    this.discreteModel = discreteModel;
     this.evaluationType = evaluationType;
-    this.gamma = monteCarloInterface.gamma();
+    this.gamma = discreteModel.gamma();
     gamma_lambda = gamma.multiply(Clips.unit().requireInside(lambda));
     this.learningRate = learningRate;
     this.featureMapper = featureMapper;
@@ -35,9 +35,9 @@ abstract class AbstractTrueOnlineSarsa implements TrueOnlineInterface, StateActi
    * Only use this function, when the state-action space is small enough. */
   @Override // from DiscreteQsaSupplier
   public final DiscreteQsa qsa() {
-    DiscreteModel smallModel = monteCarloInterface;
+    DiscreteModel smallModel = discreteModel;
     DiscreteQsa qsa = DiscreteQsa.build(smallModel);
-    for (Tensor state : smallModel.states())
+    for (Tensor state : smallModel.allStates())
       for (Tensor action : smallModel.actions(state)) {
         Tensor stateActionPair = StateAction.key(state, action);
         qsa.assign(state, action, (Scalar) featureMapper.getFeature(stateActionPair).dot(getW()));

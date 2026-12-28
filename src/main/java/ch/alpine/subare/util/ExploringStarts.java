@@ -16,8 +16,8 @@ import ch.alpine.subare.pol.StepDigest;
 public enum ExploringStarts {
   ;
   public static int batch( //
-      DiscreteModel monteCarloInterface, Policy policy, EpisodeDigest episodeDigest) {
-    ExploringStartsBatch exploringStartBatch = new ExploringStartsBatch(monteCarloInterface);
+      DiscreteModel discreteModel, Policy policy, EpisodeDigest episodeDigest) {
+    ExploringStartsBatch exploringStartBatch = new ExploringStartsBatch(discreteModel);
     int episodes = 0;
     while (exploringStartBatch.hasNext()) {
       EpisodeInterface episodeInterface = exploringStartBatch.nextEpisode(policy);
@@ -28,9 +28,9 @@ public enum ExploringStarts {
   }
 
   public static int batchWithReplay( //
-      DiscreteModel monteCarloInterface, Policy policy, EpisodeDigest... episodeDigest) {
+      DiscreteModel discreteModel, Policy policy, EpisodeDigest... episodeDigest) {
     List<EpisodeDigest> list = List.of(episodeDigest);
-    ExploringStartsBatch exploringStartBatch = new ExploringStartsBatch(monteCarloInterface);
+    ExploringStartsBatch exploringStartBatch = new ExploringStartsBatch(discreteModel);
     int episodes = 0;
     while (exploringStartBatch.hasNext()) {
       EpisodeInterface episodeInterface = exploringStartBatch.nextEpisode(policy);
@@ -43,9 +43,9 @@ public enum ExploringStarts {
   }
 
   public static int batch( //
-      DiscreteModel monteCarloInterface, Policy policy, StepDigest... stepDigest) {
+      DiscreteModel discreteModel, Policy policy, StepDigest... stepDigest) {
     StepExploringStarts stepExploringStarts = //
-        new StepExploringStarts(monteCarloInterface, stepDigest) {
+        new StepExploringStarts(discreteModel, stepDigest) {
           @Override
           public Policy batchPolicy(int batch) {
             return policy;
@@ -56,15 +56,15 @@ public enum ExploringStarts {
     return stepExploringStarts.episodeIndex();
   }
 
-  /** @param monteCarloInterface
+  /** @param discreteModel
    * @param policy
    * @param nstep of deque (if nstep == 0 then deque contains a complete episode)
    * @param dequeDigest
    * @return */
   public static int batch( //
-      DiscreteModel monteCarloInterface, Policy policy, int nstep, DequeDigest... dequeDigest) {
+      DiscreteModel discreteModel, Policy policy, int nstep, DequeDigest... dequeDigest) {
     DequeExploringStarts dequeExploringStarts = //
-        new DequeExploringStarts(monteCarloInterface, nstep, dequeDigest) {
+        new DequeExploringStarts(discreteModel, nstep, dequeDigest) {
           @Override
           public Policy batchPolicy(int batch) {
             return policy;

@@ -29,7 +29,7 @@ public enum Loss {
    * @return */
   public static DiscreteQsa asQsa(DiscreteModel discreteModel, DiscreteQsa ref, DiscreteQsa qsa) {
     DiscreteQsa loss = DiscreteQsa.build(discreteModel);
-    for (Tensor state : discreteModel.states()) {
+    for (Tensor state : discreteModel.allStates()) {
       Tensor actions = discreteModel.actions(state);
       Scalar max = actions.stream() //
           .map(action -> ref.value(state, action)) //

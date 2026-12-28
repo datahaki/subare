@@ -14,25 +14,25 @@ import ch.alpine.tensor.alg.UnitVector;
  * 
  * the implementation initializes the features as unit vectors */
 public class ExactFeatureMapper implements FeatureMapper, Serializable {
-  /** @param monteCarloInterface
+  /** @param discreteModel
    * @return */
-  public static FeatureMapper of(DiscreteModel monteCarloInterface) {
-    return new ExactFeatureMapper(monteCarloInterface);
+  public static FeatureMapper of(DiscreteModel discreteModel) {
+    return new ExactFeatureMapper(discreteModel);
   }
 
   // ---
   private final Map<Tensor, Tensor> stateToFeature = new HashMap<>();
   private final int stateActionSize;
 
-  private ExactFeatureMapper(DiscreteModel monteCarloInterface) {
+  private ExactFeatureMapper(DiscreteModel discreteModel) {
     // count the number of possible state-action pairs first
-    stateActionSize = monteCarloInterface.states().stream() //
-        // .filter(Predicate.not(monteCarloInterface::isTerminal)) //
-        .mapToInt(state -> monteCarloInterface.actions(state).length()) //
+    stateActionSize = discreteModel.allStates().stream() //
+        // .filter(Predicate.not(discreteModel::isTerminal)) //
+        .mapToInt(state -> discreteModel.actions(state).length()) //
         .sum();
     int index = -1;
-    for (Tensor state : monteCarloInterface.states())
-      for (Tensor action : monteCarloInterface.actions(state))
+    for (Tensor state : discreteModel.allStates())
+      for (Tensor action : discreteModel.actions(state))
         stateToFeature.put(StateAction.key(state, action), //
             UnitVector.of(stateActionSize, ++index));
   }

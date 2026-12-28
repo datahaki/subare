@@ -26,14 +26,14 @@ class SarsaTest {
   @ParameterizedTest
   @EnumSource
   void testConstantOneExact(SarsaType sarsaType) {
-    DiscreteModel monteCarloInterface = SimpleTestModel.INSTANCE;
+    DiscreteModel discreteModel = SimpleTestModel.INSTANCE;
     LearningRate learningRate = ConstantLearningRate.one();
-    DiscreteQsa qsa = DiscreteQsa.build(monteCarloInterface);
+    DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
     StateActionCounter sac = new DiscreteStateActionCounter();
-    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac);
-    Sarsa sarsa = sarsaType.sarsa(monteCarloInterface, learningRate, qsa, sac, policy);
+    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
+    Sarsa sarsa = sarsaType.sarsa(discreteModel, learningRate, qsa, sac, policy);
     assertFalse(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
-    ExploringStarts.batch(monteCarloInterface, policy, 2, sarsa); // nstep > 1 required
+    ExploringStarts.batch(discreteModel, policy, 2, sarsa); // nstep > 1 required
     // DiscreteUtils.print(qsa);
     SimpleTestModels._checkExact(qsa);
     assertTrue(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
@@ -42,14 +42,14 @@ class SarsaTest {
   @ParameterizedTest
   @EnumSource
   void testConstantNonOneExact(SarsaType sarsaType) {
-    DiscreteModel monteCarloInterface = SimpleTestModel.INSTANCE;
-    DiscreteQsa qsa = DiscreteQsa.build(monteCarloInterface);
+    DiscreteModel discreteModel = SimpleTestModel.INSTANCE;
+    DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
     LearningRate learningRate = ConstantLearningRate.of(RealScalar.of(.8));
     StateActionCounter sac = new DiscreteStateActionCounter();
-    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac);
-    Sarsa sarsa = sarsaType.sarsa(monteCarloInterface, learningRate, qsa, sac, policy);
+    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
+    Sarsa sarsa = sarsaType.sarsa(discreteModel, learningRate, qsa, sac, policy);
     assertFalse(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
-    ExploringStarts.batch(monteCarloInterface, policy, 2, sarsa); // nstep > 1 required
+    ExploringStarts.batch(discreteModel, policy, 2, sarsa); // nstep > 1 required
     // DiscreteUtils.print(qsa);
     SimpleTestModels._checkExact(qsa);
     assertTrue(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
@@ -58,14 +58,14 @@ class SarsaTest {
   @ParameterizedTest
   @EnumSource
   void testDefaultExact(SarsaType sarsaType) {
-    DiscreteModel monteCarloInterface = SimpleTestModel.INSTANCE;
+    DiscreteModel discreteModel = SimpleTestModel.INSTANCE;
     LearningRate learningRate = DefaultLearningRate.of(1.5, 0.6);
-    DiscreteQsa qsa = DiscreteQsa.build(monteCarloInterface);
+    DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
     StateActionCounter sac = new DiscreteStateActionCounter();
-    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac);
-    Sarsa sarsa = sarsaType.sarsa(monteCarloInterface, learningRate, qsa, sac, policy);
+    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
+    Sarsa sarsa = sarsaType.sarsa(discreteModel, learningRate, qsa, sac, policy);
     assertFalse(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
-    ExploringStarts.batch(monteCarloInterface, policy, 2, sarsa); // nstep > 1 required
+    ExploringStarts.batch(discreteModel, policy, 2, sarsa); // nstep > 1 required
     // DiscreteUtils.print(qsa);
     SimpleTestModels._checkExact(qsa);
     assertTrue(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));

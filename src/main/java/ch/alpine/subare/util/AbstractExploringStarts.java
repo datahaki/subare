@@ -6,19 +6,19 @@ import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.pol.Policy;
 
 abstract class AbstractExploringStarts {
-  private final DiscreteModel monteCarloInterface;
+  private final DiscreteModel discreteModel;
   private int batchIndex = -1; // incremented from constructor
   private Policy policy; // must be private
   private ExploringStartsBatch exploringStartBatch;
   private int episodeIndex = 0;
 
-  protected AbstractExploringStarts(DiscreteModel monteCarloInterface) {
-    this.monteCarloInterface = monteCarloInterface;
+  protected AbstractExploringStarts(DiscreteModel discreteModel) {
+    this.discreteModel = discreteModel;
   }
 
   final void nextBatch() {
     ++batchIndex; // holds subsequent batch id that won't change during the next episodes
-    exploringStartBatch = new ExploringStartsBatch(monteCarloInterface);
+    exploringStartBatch = new ExploringStartsBatch(discreteModel);
     policy = batchPolicy(batchIndex);
   }
 

@@ -41,10 +41,10 @@ public enum DiscreteUtils {
    * @return */
   public static DiscreteVs reduce( //
       DiscreteModel discreteModel, QsaInterface qsa, BinaryOperator<Scalar> binaryOperator) {
-    return DiscreteVs.build(discreteModel.states(), //
+    return DiscreteVs.build(discreteModel.allStates(), //
         TensorMap.of(state -> discreteModel.actions(state).stream() //
             .map(action -> qsa.value(state, action)) //
-            .reduce(binaryOperator).orElseThrow(), discreteModel.states())); // <- assumes greedy policy
+            .reduce(binaryOperator).orElseThrow(), discreteModel.allStates())); // <- assumes greedy policy
   }
 
   /** compute state value function v(s) based on given action-value function q(s, a)
@@ -79,7 +79,7 @@ public enum DiscreteUtils {
 
   // ---
   public static void print(DiscreteModel discreteModel, VsInterface vs, Function<Scalar, Scalar> round) {
-    for (Tensor key : discreteModel.states()) {
+    for (Tensor key : discreteModel.allStates()) {
       Scalar value = vs.value(key);
       System.out.println(key + " " + value.maps(round));
     }
@@ -102,7 +102,7 @@ public enum DiscreteUtils {
   public static QsaInterface getQsaFromVs(DiscreteModel discreteModel, VsInterface vs) {
     AviUtil aviUtil = new AviUtil((ActionValueInterface) discreteModel);
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
-    for (Tensor state : discreteModel.states())
+    for (Tensor state : discreteModel.allStates())
       for (Tensor action : discreteModel.actions(state))
         qsa.assign(state, action, aviUtil.qsa(state, action, vs));
     return qsa;

@@ -49,7 +49,7 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
     this.aviUtil = new AviUtil((ActionValueInterface) discreteModel);
     this.policy = policy;
     this.gamma = discreteModel.gamma();
-    vs_new = DiscreteVs.build(discreteModel.states());
+    vs_new = DiscreteVs.build(discreteModel.allStates());
   }
 
   /** @param threshold
@@ -83,7 +83,7 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
   public void step() {
     vs_old = vs_new.copy();
     VsInterface discounted = vs_new.discounted(gamma);
-    vs_new = vs_new.create(discreteModel.states().stream() //
+    vs_new = vs_new.create(discreteModel.allStates().stream() //
         .parallel() //
         .map(state -> jacobiAdd(state, discounted)));
   }

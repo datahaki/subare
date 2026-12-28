@@ -69,7 +69,7 @@ public class FirstVisitPolicyEvaluation implements EpisodeVsEstimator {
 
   @Override
   public DiscreteVs vs() {
-    Tensor states = discreteModel.states();
+    Tensor states = discreteModel.allStates();
     Index index = Index.build(states);
     Tensor values =
         // Array.same(DoubleScalar.INDETERMINATE, index.size());

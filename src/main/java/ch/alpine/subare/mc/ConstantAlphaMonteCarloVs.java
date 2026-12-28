@@ -22,7 +22,7 @@ public class ConstantAlphaMonteCarloVs extends ConstantAlphaMonteCarloBase imple
   public static EpisodeVsEstimator create(DiscreteModel discreteModel, LearningRate learningRate) {
     return new ConstantAlphaMonteCarloVs( //
         DiscountFunction.of(discreteModel.gamma()), //
-        DiscreteVs.build(discreteModel.states()), //
+        DiscreteVs.build(discreteModel.allStates()), //
         learningRate, new DiscreteStateActionCounter());
   }
 

@@ -6,7 +6,7 @@ import ch.alpine.tensor.Tensor;
 
 public interface DiscreteModel {
   /** @return all unique states, or null if states are too numerous */
-  Tensor states();
+  Tensor allStates();
 
   /** @return states that are candidates to start an episode, or null if states are too numerous
    * @throws Exception */

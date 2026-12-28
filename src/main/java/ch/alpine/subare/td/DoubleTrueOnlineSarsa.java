@@ -38,13 +38,13 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
   private Tensor z;
 
   public DoubleTrueOnlineSarsa( //
-      DiscreteModel monteCarloInterface, SarsaEvaluation evaluationType, Scalar lambda, //
+      DiscreteModel discreteModel, SarsaEvaluation evaluationType, Scalar lambda, //
       FeatureMapper featureMapper, //
       LearningRate learningRate, //
       FeatureWeight w1, FeatureWeight w2, //
       StateActionCounter sac1, StateActionCounter sac2, //
       PolicyExt policy1, PolicyExt policy2) {
-    super(monteCarloInterface, evaluationType, lambda, learningRate, featureMapper);
+    super(discreteModel, evaluationType, lambda, learningRate, featureMapper);
     this.sac1 = sac1;
     this.sac2 = sac2;
     this.policy1 = policy1;
@@ -69,7 +69,7 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
   public PolicyBase getPolicy() {
     PolicyBase copy = (PolicyBase) policy1.copy();
     copy.setQsa(qsaInterface());
-    copy.setSac(StateActionCounterUtil.getSummedSac(sac1, sac2, monteCarloInterface));
+    copy.setSac(StateActionCounterUtil.getSummedSac(sac1, sac2, discreteModel));
     return copy;
   }
 
@@ -129,6 +129,6 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
 
   @Override
   public StateActionCounter sac() {
-    return StateActionCounterUtil.getSummedSac(sac1, sac2, monteCarloInterface);
+    return StateActionCounterUtil.getSummedSac(sac1, sac2, discreteModel);
   }
 }

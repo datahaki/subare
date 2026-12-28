@@ -20,7 +20,7 @@ public record OnPolicyStateDistribution(DiscreteModel discreteModel, Policy poli
   public DiscreteVs iterate(DiscreteVs vs_old) {
     AviUtil aviUtil = new AviUtil((ActionValueInterface) discreteModel);
     DiscreteVs vs_new = vs_old.discounted(RealScalar.ZERO);
-    for (Tensor state : discreteModel.states()) {
+    for (Tensor state : discreteModel.allStates()) {
       for (Tensor action : discreteModel.actions(state)) {
         Scalar pi = policy.probability(state, action);
         Scalar value = vs_old.value(state);

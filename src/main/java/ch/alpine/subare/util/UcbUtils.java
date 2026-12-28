@@ -17,7 +17,7 @@ public enum UcbUtils {
   ;
   public static DiscreteQsa getUcbInQsa(DiscreteModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
     DiscreteQsa qsaWithUcb = DiscreteQsa.build(discreteModel);
-    for (Tensor state : discreteModel.states())
+    for (Tensor state : discreteModel.allStates())
       for (Tensor action : discreteModel.actions(state))
         qsaWithUcb.assign(state, action, getUpperConfidenceBound(state, action, qsa.value(state, action), sac));
     return qsaWithUcb;

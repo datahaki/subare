@@ -48,11 +48,11 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
     return new ActionValueIteration(discreteModel, actionValueInterface, DiscreteQsa.build(discreteModel));
   }
 
-  /** @param standardModel
+  /** @param discreteModel
    * @param threshold positive
    * @return */
-  public static DiscreteQsa solve(DiscreteModel standardModel, Chop chop) {
-    ActionValueIteration actionValueIteration = of(standardModel);
+  public static DiscreteQsa solve(DiscreteModel discreteModel, Chop chop) {
+    ActionValueIteration actionValueIteration = of(discreteModel);
     actionValueIteration.untilBelow(chop);
     return actionValueIteration.qsa();
   }

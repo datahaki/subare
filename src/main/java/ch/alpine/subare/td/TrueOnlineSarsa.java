@@ -36,10 +36,10 @@ public class TrueOnlineSarsa extends AbstractTrueOnlineSarsa {
   private Scalar nextQOld;
 
   public TrueOnlineSarsa( //
-      DiscreteModel monteCarloInterface, SarsaEvaluation evaluationType, //
+      DiscreteModel discreteModel, SarsaEvaluation evaluationType, //
       Scalar lambda, FeatureMapper featureMapper, LearningRate learningRate, //
       FeatureWeight w, StateActionCounter sac, PolicyExt policy) {
-    super(monteCarloInterface, evaluationType, lambda, learningRate, featureMapper);
+    super(discreteModel, evaluationType, lambda, learningRate, featureMapper);
     this.sac = sac;
     this.w = w;
     this.policy = policy;

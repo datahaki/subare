@@ -21,23 +21,23 @@ import ch.alpine.tensor.sca.Sign;
 /** class is used externally */
 public class SarsaMonteCarloTrial implements MonteCarloTrial {
   public static MonteCarloTrial of( //
-      DiscreteModel monteCarloInterface, SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
+      DiscreteModel discreteModel, SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
       StateActionCounter sac, PolicyBase policy, int digestDepth) {
-    return new SarsaMonteCarloTrial(monteCarloInterface, sarsaType, learningRate, qsa, sac, policy, digestDepth);
+    return new SarsaMonteCarloTrial(discreteModel, sarsaType, learningRate, qsa, sac, policy, digestDepth);
   }
 
   // ---
-  private final DiscreteModel monteCarloInterface;
+  private final DiscreteModel discreteModel;
   private final Sarsa sarsa;
   private final Deque<StepRecord> deque = new ArrayDeque<>();
   private final PolicyBase policy;
   private final int digestDepth; // 0 is equal to the MonteCarlo approach
 
   private SarsaMonteCarloTrial( //
-      DiscreteModel monteCarloInterface, SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
+      DiscreteModel discreteModel, SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
       StateActionCounter sac, PolicyBase policy, int digestDepth) {
-    this.monteCarloInterface = monteCarloInterface;
-    sarsa = sarsaType.sarsa(monteCarloInterface, learningRate, qsa, sac, policy);
+    this.discreteModel = discreteModel;
+    sarsa = sarsaType.sarsa(discreteModel, learningRate, qsa, sac, policy);
     this.policy = policy;
     this.digestDepth = digestDepth;
     Sign.requirePositiveOrZero(RealScalar.of(digestDepth));
@@ -45,7 +45,7 @@ public class SarsaMonteCarloTrial implements MonteCarloTrial {
 
   @Override // from MonteCarloTrial
   public void executeBatch() {
-    ExploringStarts.batch(monteCarloInterface, policy, digestDepth, sarsa);
+    ExploringStarts.batch(discreteModel, policy, digestDepth, sarsa);
   }
 
   @Override // from MonteCarloTrial

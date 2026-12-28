@@ -54,7 +54,7 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
     this.discreteModel = discreteModel;
     aviUtil = new AviUtil((ActionValueInterface) discreteModel);
     this.gamma = discreteModel.gamma();
-    vs_new = DiscreteVs.build(discreteModel.states());
+    vs_new = DiscreteVs.build(discreteModel.allStates());
   }
 
   /** perform iteration until values don't change more than threshold

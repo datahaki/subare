@@ -22,38 +22,38 @@ import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.tensor.RealScalar;
 
 class DoubleSarsaMonteCarloTrial implements MonteCarloTrial {
-  public static MonteCarloTrial of(DiscreteModel monteCarloInterface, SarsaType sarsaType) {
-    DiscreteQsa qsa1 = DiscreteQsa.build(monteCarloInterface);
-    DiscreteQsa qsa2 = DiscreteQsa.build(monteCarloInterface);
+  public static MonteCarloTrial of(DiscreteModel discreteModel, SarsaType sarsaType) {
+    DiscreteQsa qsa1 = DiscreteQsa.build(discreteModel);
+    DiscreteQsa qsa2 = DiscreteQsa.build(discreteModel);
     StateActionCounter sac1 = new DiscreteStateActionCounter();
     StateActionCounter sac2 = new DiscreteStateActionCounter();
-    PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa1, sac1);
-    PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa2, sac2);
-    return new DoubleSarsaMonteCarloTrial(monteCarloInterface, sarsaType, //
+    PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa1, sac1);
+    PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa2, sac2);
+    return new DoubleSarsaMonteCarloTrial(discreteModel, sarsaType, //
         ConstantLearningRate.of(RealScalar.of(0.05)), qsa1, qsa2, sac1, sac2, policy1, policy2);
   }
 
   private final static int DIGEST_DEPTH = 1;
   // ---
-  private final DiscreteModel monteCarloInterface;
+  private final DiscreteModel discreteModel;
   private final DoubleSarsa doubleSarsa;
   private final Deque<StepRecord> deque = new ArrayDeque<>();
 
   public DoubleSarsaMonteCarloTrial( //
-      DiscreteModel monteCarloInterface, SarsaType sarsaType, //
+      DiscreteModel discreteModel, SarsaType sarsaType, //
       LearningRate learningRate, //
       DiscreteQsa qsa1, DiscreteQsa qsa2, //
       StateActionCounter sac1, StateActionCounter sac2, //
       PolicyExt policy1, PolicyExt policy2) {
-    this.monteCarloInterface = monteCarloInterface;
-    doubleSarsa = sarsaType.doubleSarsa(monteCarloInterface, //
+    this.discreteModel = discreteModel;
+    doubleSarsa = sarsaType.doubleSarsa(discreteModel, //
         learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
   }
 
   @Override // from MonteCarloTrial
   public void executeBatch() {
     Policy policy = doubleSarsa.getPolicy();
-    ExploringStarts.batch(monteCarloInterface, policy, DIGEST_DEPTH, doubleSarsa);
+    ExploringStarts.batch(discreteModel, policy, DIGEST_DEPTH, doubleSarsa);
   }
 
   @Override // from MonteCarloTrial

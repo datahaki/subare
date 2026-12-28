@@ -13,7 +13,7 @@ public enum StateActionCounterUtil {
    * @return new instance of DiscreteStateActionCounter that combines given sac1 and sac2 */
   public static StateActionCounter getSummedSac(StateActionCounter sac1, StateActionCounter sac2, DiscreteModel discreteModel) {
     DiscreteStateActionCounter sac = new DiscreteStateActionCounter();
-    for (Tensor state : discreteModel.states())
+    for (Tensor state : discreteModel.allStates())
       for (Tensor action : discreteModel.actions(state)) {
         Tensor key = StateAction.key(state, action);
         sac.setStateActionCount(key, Math.addExact(sac1.stateActionCount(key), sac2.stateActionCount(key)));

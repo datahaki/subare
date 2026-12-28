@@ -15,8 +15,8 @@ public abstract class DequeExploringStarts extends AbstractExploringStarts {
   private final List<DequeDigest> list;
 
   protected DequeExploringStarts( //
-      DiscreteModel monteCarloInterface, int nstep, DequeDigest... dequeDigest) {
-    super(monteCarloInterface);
+      DiscreteModel discreteModel, int nstep, DequeDigest... dequeDigest) {
+    super(discreteModel);
     this.nstep = nstep;
     list = List.of(dequeDigest);
     nextBatch();

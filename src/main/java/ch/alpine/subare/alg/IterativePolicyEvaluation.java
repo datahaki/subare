@@ -6,7 +6,7 @@ import java.util.Objects;
 
 import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.AviUtil;
-import ch.alpine.subare.api.SmallModel;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.val.DiscreteValueFunctions;
 import ch.alpine.subare.val.DiscreteVs;
@@ -26,7 +26,7 @@ import ch.alpine.tensor.sca.N;
  * v_*(s) == max_a Sum_{s', r} p(s', r | s, a) * (r + gamma * v_*(s')) */
 public class IterativePolicyEvaluation extends BaseIteration implements DiscreteVsSupplier {
   private final AviUtil aviUtil;
-  private final SmallModel standardModel;
+  private final DiscreteModel discreteModel;
   private final Policy policy;
   private final Scalar gamma;
   private DiscreteVs vs_new;
@@ -41,15 +41,15 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
    * initial values are set to zeros
    * Jacobi style, i.e. updates take effect only in the next iteration
    * 
-   * @param standardModel
+   * @param discreteModel
    * @param policy
    * @return */
-  public IterativePolicyEvaluation(SmallModel standardModel, Policy policy) {
-    this.standardModel = standardModel;
-    this.aviUtil = new AviUtil((ActionValueInterface) standardModel);
+  public IterativePolicyEvaluation(DiscreteModel discreteModel, Policy policy) {
+    this.discreteModel = discreteModel;
+    this.aviUtil = new AviUtil((ActionValueInterface) discreteModel);
     this.policy = policy;
-    this.gamma = standardModel.gamma();
-    vs_new = DiscreteVs.build(standardModel.states());
+    this.gamma = discreteModel.gamma();
+    vs_new = DiscreteVs.build(discreteModel.states());
   }
 
   /** @param threshold
@@ -83,14 +83,14 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
   public void step() {
     vs_old = vs_new.copy();
     VsInterface discounted = vs_new.discounted(gamma);
-    vs_new = vs_new.create(standardModel.states().stream() //
+    vs_new = vs_new.create(discreteModel.states().stream() //
         .parallel() //
         .map(state -> jacobiAdd(state, discounted)));
   }
 
   // helper function
   private Scalar jacobiAdd(Tensor state, VsInterface gvalues) {
-    return standardModel.actions(state).stream() //
+    return discreteModel.actions(state).stream() //
         .map(action -> policy.probability(state, action).multiply( //
             aviUtil.qsa(state, action, gvalues))) //
         .reduce(Scalar::add) //

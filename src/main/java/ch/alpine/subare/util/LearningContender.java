@@ -2,7 +2,6 @@
 package ch.alpine.subare.util;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.pol.EGreedyPolicy;
 import ch.alpine.subare.pol.PolicyType;
 import ch.alpine.subare.rate.ExplorationRate;
@@ -20,12 +19,12 @@ public record LearningContender(DiscreteModel monteCarloInterface, Sarsa sarsa, 
 
   // ---
   public void stepAndCompare(ExplorationRate explorationRate, int nstep, DiscreteQsa ref) {
-    EGreedyPolicy policy = (EGreedyPolicy) PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, ref, sarsa.sac());
+    EGreedyPolicy policy = (EGreedyPolicy) PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, ref, sarsa.sac());
     policy.setExplorationRate(explorationRate);
     ExploringStarts.batch(monteCarloInterface, policy, nstep, sarsa);
   }
 
   public Infoline infoline(DiscreteQsa ref) {
-    return Infoline.of((SmallModel) monteCarloInterface, ref, qsa);
+    return Infoline.of(monteCarloInterface, ref, qsa);
   }
 }

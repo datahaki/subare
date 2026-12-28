@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 import ch.alpine.subare.api.DiscountFunction;
-import ch.alpine.subare.api.SmallModel;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.epi.EpisodeVsEstimator;
@@ -29,12 +29,12 @@ import ch.alpine.tensor.red.MeanSummaryStatistics;
  * 
  * for the gambler problem. */
 public class FirstVisitPolicyEvaluation implements EpisodeVsEstimator {
-  private final SmallModel discreteModel;
+  private final DiscreteModel discreteModel;
   // private final DiscreteVs vs;
   private final Map<Tensor, MeanSummaryStatistics> map = new HashMap<>(); // TODO no good!
   private final DiscountFunction discountFunction;
 
-  public FirstVisitPolicyEvaluation(SmallModel discreteModel, DiscreteVs vs) {
+  public FirstVisitPolicyEvaluation(DiscreteModel discreteModel, DiscreteVs vs) {
     this.discreteModel = discreteModel;
     // this.vs = vs; // TODO write results directly in vs!
     discountFunction = DiscountFunction.of(discreteModel.gamma());

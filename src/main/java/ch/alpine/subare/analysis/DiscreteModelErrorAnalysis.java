@@ -1,7 +1,7 @@
 // code by fluric
 package ch.alpine.subare.analysis;
 
-import ch.alpine.subare.api.SmallModel;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.util.Loss;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteValueFunctions;
@@ -14,26 +14,26 @@ import ch.alpine.tensor.sca.pow.Power;
 public enum DiscreteModelErrorAnalysis {
   LINEAR_QSA {
     @Override
-    public Scalar getError(SmallModel discreteModel, DiscreteQsa refQsa, DiscreteQsa currentQsa) {
+    public Scalar getError(DiscreteModel discreteModel, DiscreteQsa refQsa, DiscreteQsa currentQsa) {
       return DiscreteValueFunctions.distance(refQsa, currentQsa);
     }
   },
   SQUARE_QSA {
     @Override
-    public Scalar getError(SmallModel discreteModel, DiscreteQsa refQsa, DiscreteQsa currentQsa) {
+    public Scalar getError(DiscreteModel discreteModel, DiscreteQsa refQsa, DiscreteQsa currentQsa) {
       return Power.of(DiscreteValueFunctions.distance(refQsa, currentQsa, Vector2Norm::of), 2);
     }
   },
   LINEAR_POLICY {
     @Override
-    public Scalar getError(SmallModel discreteModel, DiscreteQsa refQsa, DiscreteQsa currentQsa) {
+    public Scalar getError(DiscreteModel discreteModel, DiscreteQsa refQsa, DiscreteQsa currentQsa) {
       // TODO there should probably be ABS somewhere
       return Total.ofVector(Loss.asQsa(discreteModel, refQsa, currentQsa).values());
     }
   },
   SQUARE_POLICY {
     @Override
-    public Scalar getError(SmallModel discreteModel, DiscreteQsa refQsa, DiscreteQsa currentQsa) {
+    public Scalar getError(DiscreteModel discreteModel, DiscreteQsa refQsa, DiscreteQsa currentQsa) {
       return Vector2NormSquared.of(Loss.asQsa(discreteModel, refQsa, currentQsa).values());
     }
   };
@@ -42,5 +42,5 @@ public enum DiscreteModelErrorAnalysis {
    * @param refQsa
    * @param currentQsa
    * @return */
-  public abstract Scalar getError(SmallModel discreteModel, DiscreteQsa refQsa, DiscreteQsa currentQsa);
+  public abstract Scalar getError(DiscreteModel discreteModel, DiscreteQsa refQsa, DiscreteQsa currentQsa);
 }

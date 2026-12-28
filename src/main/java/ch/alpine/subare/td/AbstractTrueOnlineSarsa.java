@@ -2,7 +2,6 @@
 package ch.alpine.subare.td;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.pol.StateActionCounterSupplier;
 import ch.alpine.subare.pol.TrueOnlineInterface;
 import ch.alpine.subare.rate.LearningRate;
@@ -36,7 +35,7 @@ abstract class AbstractTrueOnlineSarsa implements TrueOnlineInterface, StateActi
    * Only use this function, when the state-action space is small enough. */
   @Override // from DiscreteQsaSupplier
   public final DiscreteQsa qsa() {
-    SmallModel smallModel = (SmallModel) monteCarloInterface;
+    DiscreteModel smallModel = monteCarloInterface;
     DiscreteQsa qsa = DiscreteQsa.build(smallModel);
     for (Tensor state : smallModel.states())
       for (Tensor action : smallModel.actions(state)) {

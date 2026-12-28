@@ -2,7 +2,6 @@
 package ch.alpine.subare.td;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.math.Coinflip;
 import ch.alpine.subare.pol.PolicyBase;
@@ -70,7 +69,7 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
   public PolicyBase getPolicy() {
     PolicyBase copy = (PolicyBase) policy1.copy();
     copy.setQsa(qsaInterface());
-    copy.setSac(StateActionCounterUtil.getSummedSac(sac1, sac2, (SmallModel) monteCarloInterface));
+    copy.setSac(StateActionCounterUtil.getSummedSac(sac1, sac2, monteCarloInterface));
     return copy;
   }
 
@@ -130,6 +129,6 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
 
   @Override
   public StateActionCounter sac() {
-    return StateActionCounterUtil.getSummedSac(sac1, sac2, (SmallModel) monteCarloInterface);
+    return StateActionCounterUtil.getSummedSac(sac1, sac2, monteCarloInterface);
   }
 }

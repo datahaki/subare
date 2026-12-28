@@ -5,7 +5,6 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyBase;
@@ -38,7 +37,7 @@ public class SarsaMonteCarloTrial implements MonteCarloTrial {
       DiscreteModel monteCarloInterface, SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
       StateActionCounter sac, PolicyBase policy, int digestDepth) {
     this.monteCarloInterface = monteCarloInterface;
-    sarsa = sarsaType.sarsa((SmallModel) monteCarloInterface, learningRate, qsa, sac, policy);
+    sarsa = sarsaType.sarsa(monteCarloInterface, learningRate, qsa, sac, policy);
     this.policy = policy;
     this.digestDepth = digestDepth;
     Sign.requirePositiveOrZero(RealScalar.of(digestDepth));

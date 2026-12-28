@@ -6,7 +6,7 @@ import java.util.function.Function;
 
 import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.AviUtil;
-import ch.alpine.subare.api.SmallModel;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.math.Index;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteVs;
@@ -26,7 +26,7 @@ public enum DiscreteUtils {
    * @param discreteModel
    * @param states
    * @return index for state-action */
-  public static Index build(SmallModel discreteModel, Tensor states) {
+  public static Index build(DiscreteModel discreteModel, Tensor states) {
     Tensor tensor = Tensors.empty();
     for (Tensor state : states)
       for (Tensor action : discreteModel.actions(state))
@@ -40,7 +40,7 @@ public enum DiscreteUtils {
    * @param binaryOperator
    * @return */
   public static DiscreteVs reduce( //
-      SmallModel discreteModel, QsaInterface qsa, BinaryOperator<Scalar> binaryOperator) {
+      DiscreteModel discreteModel, QsaInterface qsa, BinaryOperator<Scalar> binaryOperator) {
     return DiscreteVs.build(discreteModel.states(), //
         TensorMap.of(state -> discreteModel.actions(state).stream() //
             .map(action -> qsa.value(state, action)) //
@@ -52,7 +52,7 @@ public enum DiscreteUtils {
    * @param discreteModel
    * @param qsa
    * @return state values */
-  public static DiscreteVs createVs(SmallModel discreteModel, QsaInterface qsa) {
+  public static DiscreteVs createVs(DiscreteModel discreteModel, QsaInterface qsa) {
     return reduce(discreteModel, qsa, Max::of);
   }
 
@@ -78,7 +78,7 @@ public enum DiscreteUtils {
   }
 
   // ---
-  public static void print(SmallModel discreteModel, VsInterface vs, Function<Scalar, Scalar> round) {
+  public static void print(DiscreteModel discreteModel, VsInterface vs, Function<Scalar, Scalar> round) {
     for (Tensor key : discreteModel.states()) {
       Scalar value = vs.value(key);
       System.out.println(key + " " + value.maps(round));
@@ -96,14 +96,14 @@ public enum DiscreteUtils {
     print(vs, scalar -> scalar);
   }
 
-  /** @param standardModel
+  /** @param discreteModel
    * @param vs
    * @return */
-  public static QsaInterface getQsaFromVs(SmallModel standardModel, VsInterface vs) {
-    AviUtil aviUtil = new AviUtil((ActionValueInterface) standardModel);
-    DiscreteQsa qsa = DiscreteQsa.build(standardModel);
-    for (Tensor state : standardModel.states())
-      for (Tensor action : standardModel.actions(state))
+  public static QsaInterface getQsaFromVs(DiscreteModel discreteModel, VsInterface vs) {
+    AviUtil aviUtil = new AviUtil((ActionValueInterface) discreteModel);
+    DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
+    for (Tensor state : discreteModel.states())
+      for (Tensor action : discreteModel.actions(state))
         qsa.assign(state, action, aviUtil.qsa(state, action, vs));
     return qsa;
   }

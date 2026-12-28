@@ -5,7 +5,7 @@ import java.util.Objects;
 
 import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.AviUtil;
-import ch.alpine.subare.api.SmallModel;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.val.DiscreteValueFunctions;
 import ch.alpine.subare.val.DiscreteVs;
 import ch.alpine.subare.val.DiscreteVsSupplier;
@@ -32,29 +32,29 @@ import ch.alpine.tensor.sca.N;
 public class ValueIteration extends BaseIteration implements DiscreteVsSupplier {
   public static final ThreadLocal<Boolean> PRINT = ThreadLocal.withInitial(() -> false);
 
-  /** @param standardModel
+  /** @param discreteModel
    * @param threshold
    * @return */
-  public static DiscreteVs solve(SmallModel standardModel, Chop chop) {
-    ValueIteration valueIteration = new ValueIteration(standardModel);
+  public static DiscreteVs solve(DiscreteModel discreteModel, Chop chop) {
+    ValueIteration valueIteration = new ValueIteration(discreteModel);
     valueIteration.untilBelow(chop);
     return valueIteration.vs();
   }
 
   // ---
-  private final SmallModel standardModel;
+  private final DiscreteModel discreteModel;
   private final AviUtil aviUtil;
   private final Scalar gamma;
   private DiscreteVs vs_new;
   private DiscreteVs vs_old;
   private int alternate = 0;
 
-  /** @param standardModel */
-  public ValueIteration(SmallModel standardModel) {
-    this.standardModel = standardModel;
-    aviUtil = new AviUtil((ActionValueInterface) standardModel);
-    this.gamma = standardModel.gamma();
-    vs_new = DiscreteVs.build(standardModel.states());
+  /** @param discreteModel */
+  public ValueIteration(DiscreteModel discreteModel) {
+    this.discreteModel = discreteModel;
+    aviUtil = new AviUtil((ActionValueInterface) discreteModel);
+    this.gamma = discreteModel.gamma();
+    vs_new = DiscreteVs.build(discreteModel.states());
   }
 
   /** perform iteration until values don't change more than threshold
@@ -99,7 +99,7 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
   }
 
   private Scalar jacobiMax(Tensor state, VsInterface gvalues) {
-    return standardModel.actions(state).stream() //
+    return discreteModel.actions(state).stream() //
         .map(action -> aviUtil.qsa(state, action, gvalues)) //
         .reduce(Max::of) //
         .orElseThrow();

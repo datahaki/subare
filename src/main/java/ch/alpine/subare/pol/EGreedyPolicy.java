@@ -1,7 +1,7 @@
 // code by jph, fluric
 package ch.alpine.subare.pol;
 
-import ch.alpine.subare.api.SmallModel;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.math.FairArg;
 import ch.alpine.subare.math.Index;
 import ch.alpine.subare.rate.ConstantExplorationRate;
@@ -22,13 +22,13 @@ public class EGreedyPolicy extends PolicyBase {
   // TODO make explorationRate final
   private ExplorationRate explorationRate;
 
-  public EGreedyPolicy(SmallModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
+  public EGreedyPolicy(DiscreteModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
     super(discreteModel, qsa, sac);
     explorationRate = ConstantExplorationRate.of(0.1); // TODO magic const
   }
 
-  public EGreedyPolicy(SmallModel standardModel, VsInterface vs, StateActionCounter sac) {
-    super(standardModel, vs, sac);
+  public EGreedyPolicy(DiscreteModel discreteModel, VsInterface vs, StateActionCounter sac) {
+    super(discreteModel, vs, sac);
     explorationRate = ConstantExplorationRate.of(0.1); // TODO magic const
   }
 

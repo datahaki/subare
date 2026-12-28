@@ -4,7 +4,7 @@ package ch.alpine.subare.td;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-import ch.alpine.subare.api.SmallModel;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.PolicyType;
 import ch.alpine.subare.pol.StateActionCounter;
@@ -22,7 +22,7 @@ class DoubleSarsaTest {
   @ParameterizedTest
   @EnumSource
   void testExact(SarsaType sarsaType) {
-    SmallModel smallModel = SimpleTestModel.INSTANCE;
+    DiscreteModel smallModel = SimpleTestModel.INSTANCE;
     LearningRate learningRate = DefaultLearningRate.of(RealScalar.of(2.3), RealScalar.of(0.6));
     DiscreteQsa qsa = DiscreteQsa.build(smallModel, RealScalar.ZERO);
     DiscreteQsa qsa1 = DiscreteQsa.build(smallModel, RealScalar.ZERO);
@@ -43,7 +43,7 @@ class DoubleSarsaTest {
   @ParameterizedTest
   @EnumSource
   void testExact2(SarsaType sarsaType) {
-    SmallModel smallModel = SimpleTestModel.INSTANCE;
+    DiscreteModel smallModel = SimpleTestModel.INSTANCE;
     LearningRate learningRate = ConstantLearningRate.one();
     DiscreteQsa qsa = DiscreteQsa.build(smallModel, RealScalar.ZERO);
     DiscreteQsa qsa1 = DiscreteQsa.build(smallModel, RealScalar.ZERO);

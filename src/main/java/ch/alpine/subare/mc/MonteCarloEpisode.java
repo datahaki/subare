@@ -5,7 +5,6 @@ import java.util.Objects;
 import java.util.Queue;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.pol.Policy;
@@ -39,7 +38,7 @@ public final class MonteCarloEpisode implements EpisodeInterface {
     final Tensor action;
     if (openingActions.isEmpty()) {
       PolicyWrap policyWrap = new PolicyWrap(policy);
-      action = policyWrap.next(state, (SmallModel) monteCarloInterface);
+      action = policyWrap.next(state, monteCarloInterface);
     } else {
       action = openingActions.poll();
     }

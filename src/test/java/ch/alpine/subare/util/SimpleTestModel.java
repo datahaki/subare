@@ -4,8 +4,8 @@ package ch.alpine.subare.util;
 import java.util.List;
 
 import ch.alpine.subare.api.ActionValueInterface;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.SaResult;
-import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -19,7 +19,7 @@ import ch.alpine.tensor.num.Boole;
  * only single action is possible */
 // DO NOT MODIFY THIS IMPLEMENTATION
 // MODIFY AND ADAPT A COPY IF NEEDED
-public enum SimpleTestModel implements SmallModel, ActionValueInterface {
+public enum SimpleTestModel implements DiscreteModel, ActionValueInterface {
   INSTANCE;
 
   private static final Scalar TWO = RealScalar.of(2);

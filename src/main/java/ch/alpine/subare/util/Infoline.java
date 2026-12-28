@@ -1,7 +1,7 @@
 // code by jph
 package ch.alpine.subare.util;
 
-import ch.alpine.subare.api.SmallModel;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteValueFunctions;
 import ch.alpine.tensor.RealScalar;
@@ -12,7 +12,7 @@ import ch.alpine.tensor.io.DecimalForm;
 import ch.alpine.tensor.sca.Chop;
 
 public record Infoline(Scalar error, Scalar loss) {
-  public static Infoline of(SmallModel discreteModel, DiscreteQsa ref, DiscreteQsa qsa) {
+  public static Infoline of(DiscreteModel discreteModel, DiscreteQsa ref, DiscreteQsa qsa) {
     return new Infoline( //
         DiscreteValueFunctions.distance(qsa, ref), //
         Loss.accumulation(discreteModel, DiscreteValueFunctions.numeric(ref), qsa));

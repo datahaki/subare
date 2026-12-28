@@ -6,7 +6,7 @@ import java.util.Map.Entry;
 
 import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.AviUtil;
-import ch.alpine.subare.api.SmallModel;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.val.DiscreteVs;
 import ch.alpine.tensor.RealScalar;
@@ -16,12 +16,12 @@ import ch.alpine.tensor.Tensor;
 /** box in 9.2, p.161
  * 
  * output is denoted with eta: S -> R */
-public record OnPolicyStateDistribution(SmallModel standardModel, Policy policy) {
+public record OnPolicyStateDistribution(DiscreteModel discreteModel, Policy policy) {
   public DiscreteVs iterate(DiscreteVs vs_old) {
-    AviUtil aviUtil = new AviUtil((ActionValueInterface) standardModel);
+    AviUtil aviUtil = new AviUtil((ActionValueInterface) discreteModel);
     DiscreteVs vs_new = vs_old.discounted(RealScalar.ZERO);
-    for (Tensor state : standardModel.states()) {
-      for (Tensor action : standardModel.actions(state)) {
+    for (Tensor state : discreteModel.states()) {
+      for (Tensor action : discreteModel.actions(state)) {
         Scalar pi = policy.probability(state, action);
         Scalar value = vs_old.value(state);
         Map<Tensor, Scalar> map = aviUtil.transitionProbabilities(state, action);

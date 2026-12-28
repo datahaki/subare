@@ -2,7 +2,6 @@
 package ch.alpine.subare.analysis;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.PolicyType;
@@ -27,11 +26,11 @@ class TrueOnlineMonteCarloTrial implements MonteCarloTrial {
   private static final Scalar LAMBDA = RealScalar.of(0.3);
 
   public static MonteCarloTrial of(DiscreteModel monteCarloInterface, SarsaType sarsaType) {
-    FeatureMapper featureMapper = ExactFeatureMapper.of((SmallModel) monteCarloInterface);
-    QsaInterface qsa = DiscreteQsa.build((SmallModel) monteCarloInterface);
+    FeatureMapper featureMapper = ExactFeatureMapper.of(monteCarloInterface);
+    QsaInterface qsa = DiscreteQsa.build(monteCarloInterface);
     StateActionCounter sac = new DiscreteStateActionCounter();
     return new TrueOnlineMonteCarloTrial(monteCarloInterface, sarsaType, featureMapper, ConstantLearningRate.of(ALPHA), new FeatureWeight(featureMapper), sac,
-        PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, qsa, sac));
+        PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac));
   }
 
   // ---

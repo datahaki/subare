@@ -4,7 +4,7 @@ package ch.alpine.subare.td;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-import ch.alpine.subare.api.SmallModel;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.PolicyType;
 import ch.alpine.subare.pol.StateActionCounter;
@@ -30,7 +30,7 @@ class TrueOnlineSarsaTest {
   @ParameterizedTest
   @EnumSource
   void testExact(SarsaType sarsaType) {
-    SmallModel smallModel = SimpleTestModel.INSTANCE;
+    DiscreteModel smallModel = SimpleTestModel.INSTANCE;
     FeatureMapper featureMapper = ExactFeatureMapper.of(smallModel);
     LearningRate learningRate = ConstantLearningRate.of(Rational.HALF);
     FeatureWeight w = new FeatureWeight(featureMapper);
@@ -47,7 +47,7 @@ class TrueOnlineSarsaTest {
   @ParameterizedTest
   @EnumSource
   void testLambda(SarsaType sarsaType) {
-    SmallModel smallModel = SimpleTestModel.INSTANCE;
+    DiscreteModel smallModel = SimpleTestModel.INSTANCE;
     FeatureMapper featureMapper = ExactFeatureMapper.of(smallModel);
     LearningRate learningRate = ConstantLearningRate.of(Rational.HALF);
     FeatureWeight w = new FeatureWeight(featureMapper);

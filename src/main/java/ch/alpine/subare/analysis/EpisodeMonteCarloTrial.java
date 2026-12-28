@@ -2,7 +2,6 @@
 package ch.alpine.subare.analysis;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.mc.MonteCarloExploringStarts;
 import ch.alpine.subare.pol.PolicyBase;
@@ -17,7 +16,7 @@ class EpisodeMonteCarloTrial implements MonteCarloTrial {
 
   public EpisodeMonteCarloTrial(DiscreteModel monteCarloInterface, PolicyBase policy) {
     this.monteCarloInterface = monteCarloInterface;
-    this.mces = new MonteCarloExploringStarts((SmallModel) monteCarloInterface);
+    this.mces = new MonteCarloExploringStarts(monteCarloInterface);
     this.policy = policy;
   }
 

@@ -4,7 +4,6 @@ package ch.alpine.subare.analysis;
 import java.util.List;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.pol.EGreedyPolicy;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.PolicyType;
@@ -28,9 +27,9 @@ public enum MonteCarloAlgorithms {
   ORIGINAL_SARSA {
     @Override
     MonteCarloTrial create(DiscreteModel monteCarloInterface) {
-      DiscreteQsa qsa = DiscreteQsa.build((SmallModel) monteCarloInterface);
+      DiscreteQsa qsa = DiscreteQsa.build(monteCarloInterface);
       StateActionCounter sac = new DiscreteStateActionCounter();
-      PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, qsa, sac);
+      PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac);
       return SarsaMonteCarloTrial.of(monteCarloInterface, SarsaType.ORIGINAL, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
     }
   },
@@ -43,9 +42,9 @@ public enum MonteCarloAlgorithms {
   EXPECTED_SARSA {
     @Override
     MonteCarloTrial create(DiscreteModel monteCarloInterface) {
-      DiscreteQsa qsa = DiscreteQsa.build((SmallModel) monteCarloInterface);
+      DiscreteQsa qsa = DiscreteQsa.build(monteCarloInterface);
       StateActionCounter sac = new DiscreteStateActionCounter();
-      PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, qsa, sac);
+      PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac);
       return SarsaMonteCarloTrial.of(monteCarloInterface, SarsaType.EXPECTED, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
     }
   },
@@ -58,27 +57,27 @@ public enum MonteCarloAlgorithms {
   QLEARNING_SARSA {
     @Override
     MonteCarloTrial create(DiscreteModel monteCarloInterface) {
-      DiscreteQsa qsa = DiscreteQsa.build((SmallModel) monteCarloInterface);
+      DiscreteQsa qsa = DiscreteQsa.build(monteCarloInterface);
       StateActionCounter sac = new DiscreteStateActionCounter();
-      PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, qsa, sac);
+      PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac);
       return SarsaMonteCarloTrial.of(monteCarloInterface, SarsaType.QLEARNING, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
     }
   },
   QLEARNING_SARSA_UCB {
     @Override
     MonteCarloTrial create(DiscreteModel monteCarloInterface) {
-      DiscreteQsa qsa = DiscreteQsa.build((SmallModel) monteCarloInterface);
+      DiscreteQsa qsa = DiscreteQsa.build(monteCarloInterface);
       StateActionCounter sac = new DiscreteStateActionCounter();
-      PolicyBase policy = PolicyType.UCB.bestEquiprobable((SmallModel) monteCarloInterface, qsa, sac);
+      PolicyBase policy = PolicyType.UCB.bestEquiprobable(monteCarloInterface, qsa, sac);
       return SarsaMonteCarloTrial.of(monteCarloInterface, SarsaType.QLEARNING, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
     }
   },
   QLEARNING_SARSA_LINEAR_EXPLORATION {
     @Override
     MonteCarloTrial create(DiscreteModel monteCarloInterface) {
-      DiscreteQsa qsa = DiscreteQsa.build((SmallModel) monteCarloInterface);
+      DiscreteQsa qsa = DiscreteQsa.build(monteCarloInterface);
       StateActionCounter sac = new DiscreteStateActionCounter();
-      EGreedyPolicy policy = (EGreedyPolicy) PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, qsa, sac);
+      EGreedyPolicy policy = (EGreedyPolicy) PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac);
       policy.setExplorationRate(LinearExplorationRate.of(1000, 0.5, 0.01));
       return SarsaMonteCarloTrial.of(monteCarloInterface, SarsaType.QLEARNING, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
     }
@@ -86,9 +85,9 @@ public enum MonteCarloAlgorithms {
   QLEARNING_SARSA_EXPONENTIAL_EXPLORATION {
     @Override
     MonteCarloTrial create(DiscreteModel monteCarloInterface) {
-      DiscreteQsa qsa = DiscreteQsa.build((SmallModel) monteCarloInterface);
+      DiscreteQsa qsa = DiscreteQsa.build(monteCarloInterface);
       StateActionCounter sac = new DiscreteStateActionCounter();
-      EGreedyPolicy policy = (EGreedyPolicy) PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, qsa, sac);
+      EGreedyPolicy policy = (EGreedyPolicy) PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac);
       policy.setExplorationRate(DecayedExplorationRate.of(1, 0.5));
       return SarsaMonteCarloTrial.of(monteCarloInterface, SarsaType.QLEARNING, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
     }
@@ -120,9 +119,9 @@ public enum MonteCarloAlgorithms {
   MONTE_CARLO {
     @Override
     MonteCarloTrial create(DiscreteModel monteCarloInterface) {
-      QsaInterface qsa = DiscreteQsa.build((SmallModel) monteCarloInterface);
+      QsaInterface qsa = DiscreteQsa.build(monteCarloInterface);
       StateActionCounter sac = new DiscreteStateActionCounter();
-      return new EpisodeMonteCarloTrial(monteCarloInterface, PolicyType.EGREEDY.bestEquiprobable((SmallModel) monteCarloInterface, qsa, sac));
+      return new EpisodeMonteCarloTrial(monteCarloInterface, PolicyType.EGREEDY.bestEquiprobable(monteCarloInterface, qsa, sac));
     }
   };
 
@@ -152,7 +151,7 @@ public enum MonteCarloAlgorithms {
       monteCarloTrial.executeBatch();
       Tensor vector = Tensors.vector(index);
       for (DiscreteModelErrorAnalysis errorAnalysis : errorAnalysisList)
-        vector.append(errorAnalysis.getError((SmallModel) monteCarloInterface, optimalQsa, monteCarloTrial.qsa()));
+        vector.append(errorAnalysis.getError(monteCarloInterface, optimalQsa, monteCarloTrial.qsa()));
       samples.append(vector);
     }
     return samples;

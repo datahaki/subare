@@ -1,7 +1,7 @@
 // code by jph, fluric
 package ch.alpine.subare.td;
 
-import ch.alpine.subare.api.SmallModel;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.tensor.RealScalar;
@@ -10,7 +10,7 @@ import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 
 class ExpectedSarsaEvaluation extends AbstractSarsaEvaluation {
-  public ExpectedSarsaEvaluation(SmallModel discreteModel) {
+  public ExpectedSarsaEvaluation(DiscreteModel discreteModel) {
     super(discreteModel);
   }
 

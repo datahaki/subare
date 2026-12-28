@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import ch.alpine.subare.api.SmallModel;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.math.Index;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.Scalar;
@@ -19,15 +19,15 @@ import ch.alpine.tensor.pdf.d.CategoricalDistribution;
 public class EquiprobablePolicy implements Policy {
   /** @param discreteModel
    * @return */
-  public static Policy create(SmallModel discreteModel) {
+  public static Policy create(DiscreteModel discreteModel) {
     return new EquiprobablePolicy(Objects.requireNonNull(discreteModel));
   }
 
   // ---
-  private final SmallModel discreteModel;
+  private final DiscreteModel discreteModel;
   private final Map<Tensor, Index> map = new HashMap<>();
 
-  private EquiprobablePolicy(SmallModel discreteModel) {
+  private EquiprobablePolicy(DiscreteModel discreteModel) {
     this.discreteModel = discreteModel;
   }
 

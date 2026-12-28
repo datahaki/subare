@@ -8,7 +8,6 @@ import java.util.Queue;
 import java.util.stream.Collectors;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.api.SmallModel;
 import ch.alpine.subare.epi.EpisodeInterface;
 import ch.alpine.subare.math.Index;
 import ch.alpine.subare.mc.MonteCarloEpisode;
@@ -23,7 +22,7 @@ class ExploringStartsBatch {
 
   ExploringStartsBatch(DiscreteModel monteCarloInterface) {
     this.monteCarloInterface = monteCarloInterface;
-    Index index = DiscreteUtils.build((SmallModel) monteCarloInterface, monteCarloInterface.startStates());
+    Index index = DiscreteUtils.build(monteCarloInterface, monteCarloInterface.startStates());
     list = index.keys().stream().collect(Collectors.toList());
     Collections.shuffle(list);
   }

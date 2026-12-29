@@ -11,14 +11,14 @@ public enum PolicyType {
     @Override
     public PolicyBase bestEquiprobable(DiscreteModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
       EGreedyPolicy eGreedyPolicy = new EGreedyPolicy(discreteModel, qsa, sac);
-      eGreedyPolicy.setExplorationRate(ConstantExplorationRate.of(0.0));
+      eGreedyPolicy.setExplorationRate(ConstantExplorationRate.of(0));
       return eGreedyPolicy;
     }
 
     @Override
     public PolicyBase bestEquiprobable(DiscreteModel discreteModel, VsInterface vs, StateActionCounter sac) {
       EGreedyPolicy eGreedyPolicy = new EGreedyPolicy(discreteModel, vs, sac);
-      eGreedyPolicy.setExplorationRate(ConstantExplorationRate.of(0.0));
+      eGreedyPolicy.setExplorationRate(ConstantExplorationRate.of(0));
       return eGreedyPolicy;
     }
   },

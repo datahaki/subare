@@ -6,7 +6,7 @@ import ch.alpine.subare.util.DiscreteUtils;
 import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.subare.val.VsInterface;
 
-public abstract class PolicyBase implements PolicyExt {
+public abstract class PolicyBase implements Policy, QsaInterfaceSupplier, StateActionCounterSupplier {
   protected final DiscreteModel discreteModel;
   protected StateActionCounter sac;
   protected QsaInterface qsa;
@@ -46,4 +46,6 @@ public abstract class PolicyBase implements PolicyExt {
   public final StateActionCounter sac() {
     return sac;
   }
+
+  public abstract PolicyBase copy();
 }

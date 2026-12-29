@@ -4,8 +4,8 @@ package ch.alpine.subare.td;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.math.Coinflip;
+import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyBase;
-import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.rate.LearningRate;
 import ch.alpine.subare.util.FeatureWeight;
@@ -26,8 +26,8 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
   // ---
   private final StateActionCounter sac1;
   private final StateActionCounter sac2;
-  private final PolicyExt policy1;
-  private final PolicyExt policy2;
+  private final Policy policy1;
+  private final Policy policy2;
   // ---
   /** feature weight vectors w1 and w2 are a long-term memory, accumulating over the lifetime of the system */
   private final FeatureWeight w1;
@@ -43,7 +43,7 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
       LearningRate learningRate, //
       FeatureWeight w1, FeatureWeight w2, //
       StateActionCounter sac1, StateActionCounter sac2, //
-      PolicyExt policy1, PolicyExt policy2) {
+      Policy policy1, Policy policy2) {
     super(discreteModel, evaluationType, lambda, learningRate, featureMapper);
     this.sac1 = sac1;
     this.sac2 = sac2;
@@ -67,7 +67,7 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
 
   /** @return policy with respect to (w1 + w2) / 2 and sac1+sac2 */
   public PolicyBase getPolicy() {
-    PolicyBase copy = (PolicyBase) policy1.copy();
+    PolicyBase copy = ((PolicyBase) policy1).copy();
     copy.setQsa(qsaInterface());
     copy.setSac(StateActionCounterUtil.getSummedSac(sac1, sac2, discreteModel));
     return copy;
@@ -87,8 +87,8 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
     boolean flip = coinflip.tossHead(); // flip coin, probability 0.5 each
     FeatureWeight W1 = flip ? w2 : w1;
     StateActionCounter Sac1 = flip ? sac2 : sac1; // for updating
-    PolicyExt Policy1 = flip ? policy1 : policy2;
-    PolicyExt Policy2 = flip ? policy2 : policy1;
+    PolicyBase Policy1 = (PolicyBase) (flip ? policy1 : policy2);
+    PolicyBase Policy2 = (PolicyBase) (flip ? policy2 : policy1);
     // ---
     final Tensor prevState = stepRecord.prevState();
     final Tensor prevAction = stepRecord.action();

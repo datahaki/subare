@@ -3,8 +3,8 @@ package ch.alpine.subare.td;
 
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
+import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyBase;
-import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.rate.LearningRate;
 import ch.alpine.subare.util.FeatureWeight;
@@ -25,7 +25,7 @@ import ch.alpine.tensor.alg.Array;
  * 
  * in Section 12.8, p.309 */
 public class TrueOnlineSarsa extends AbstractTrueOnlineSarsa {
-  private final PolicyExt policy;
+  private final Policy policy;
   /** feature weight vector w is a long-term memory, accumulating over the lifetime of the system */
   private final FeatureWeight w;
   private final StateActionCounter sac;
@@ -38,7 +38,7 @@ public class TrueOnlineSarsa extends AbstractTrueOnlineSarsa {
   public TrueOnlineSarsa( //
       DiscreteModel discreteModel, SarsaEvaluation evaluationType, //
       Scalar lambda, FeatureMapper featureMapper, LearningRate learningRate, //
-      FeatureWeight w, StateActionCounter sac, PolicyExt policy) {
+      FeatureWeight w, StateActionCounter sac, Policy policy) {
     super(discreteModel, evaluationType, lambda, learningRate, featureMapper);
     this.sac = sac;
     this.w = w;

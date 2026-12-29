@@ -7,7 +7,7 @@ import ch.alpine.subare.api.DiscountFunction;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.DequeDigest;
-import ch.alpine.subare.pol.PolicyExt;
+import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.pol.StateActionCounterSupplier;
 import ch.alpine.subare.pol.StepDigest;
@@ -39,7 +39,7 @@ public class Sarsa extends DequeDigestAdapter implements DiscreteQsaSupplier, St
   private final QsaInterface qsa;
   private final StateActionCounter sac;
   private final LearningRate learningRate;
-  private final PolicyExt policy;
+  private final Policy policy;
 
   /** @param sarsaEvaluation
    * @param discreteModel
@@ -53,7 +53,7 @@ public class Sarsa extends DequeDigestAdapter implements DiscreteQsaSupplier, St
       LearningRate learningRate, //
       QsaInterface qsa, //
       StateActionCounter sac, //
-      PolicyExt policy) {
+      Policy policy) {
     this.sarsaEvaluation = sarsaEvaluation;
     discountFunction = DiscountFunction.of(discreteModel.gamma());
     this.sac = sac;

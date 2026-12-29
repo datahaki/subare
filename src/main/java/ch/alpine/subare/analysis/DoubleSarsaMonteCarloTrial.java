@@ -8,7 +8,6 @@ import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyBase;
-import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.pol.PolicyType;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.rate.ConstantLearningRate;
@@ -44,7 +43,7 @@ class DoubleSarsaMonteCarloTrial implements MonteCarloTrial {
       LearningRate learningRate, //
       DiscreteQsa qsa1, DiscreteQsa qsa2, //
       StateActionCounter sac1, StateActionCounter sac2, //
-      PolicyExt policy1, PolicyExt policy2) {
+      Policy policy1, Policy policy2) {
     this.discreteModel = discreteModel;
     doubleSarsa = sarsaType.doubleSarsa(discreteModel, //
         learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);

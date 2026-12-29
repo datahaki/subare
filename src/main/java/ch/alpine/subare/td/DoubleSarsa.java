@@ -7,8 +7,8 @@ import ch.alpine.subare.api.DiscountFunction;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.math.Coinflip;
+import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyBase;
-import ch.alpine.subare.pol.PolicyExt;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.pol.StateActionCounterSupplier;
 import ch.alpine.subare.rate.LearningRate;
@@ -46,8 +46,8 @@ public class DoubleSarsa extends DequeDigestAdapter implements DiscreteQsaSuppli
   private final LearningRate learningRate;
   private final StateActionCounter sac1;
   private final StateActionCounter sac2;
-  private final PolicyExt policy1;
-  private final PolicyExt policy2;
+  private final Policy policy1;
+  private final Policy policy2;
 
   /** @param sarsaEvaluation
    * @param discreteModel
@@ -64,8 +64,8 @@ public class DoubleSarsa extends DequeDigestAdapter implements DiscreteQsaSuppli
       QsaInterface qsa2, //
       StateActionCounter sac1, //
       StateActionCounter sac2, //
-      PolicyExt policy1, //
-      PolicyExt policy2) {
+      Policy policy1, //
+      Policy policy2) {
     this.discreteModel = discreteModel;
     discountFunction = DiscountFunction.of(discreteModel.gamma());
     this.sarsaEvaluation = sarsaEvaluation;
@@ -80,7 +80,7 @@ public class DoubleSarsa extends DequeDigestAdapter implements DiscreteQsaSuppli
 
   /** @return policy with respect to (qsa1 + qsa2) / 2 and sac1+sac2 */
   public PolicyBase getPolicy() {
-    PolicyBase copy = (PolicyBase) policy1.copy();
+    PolicyBase copy = ((PolicyBase) policy1).copy();
     copy.setQsa(DiscreteValueFunctions.average((DiscreteQsa) qsa1, (DiscreteQsa) qsa2));
     copy.setSac(StateActionCounterUtil.getSummedSac(sac1, sac2, discreteModel));
     return copy;
@@ -90,8 +90,8 @@ public class DoubleSarsa extends DequeDigestAdapter implements DiscreteQsaSuppli
   public void digest(Deque<StepRecord> deque) {
     // randomly select which qsa to read and write
     boolean flip = coinflip.tossHead(); // flip coin, probability 0.5 each
-    PolicyExt _policy1 = flip ? policy2 : policy1;
-    PolicyExt _policy2 = flip ? policy1 : policy2;
+    PolicyBase _policy1 = (PolicyBase) (flip ? policy2 : policy1);
+    PolicyBase _policy2 = (PolicyBase) (flip ? policy1 : policy2);
     // ---
     Tensor rewards = Tensor.of(deque.stream().map(StepRecord::reward), deque.size());
     Tensor nextState = deque.getLast().nextState();

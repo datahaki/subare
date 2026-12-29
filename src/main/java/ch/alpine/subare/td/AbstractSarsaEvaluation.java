@@ -2,7 +2,8 @@
 package ch.alpine.subare.td;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.pol.PolicyExt;
+import ch.alpine.subare.pol.Policy;
+import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -10,17 +11,19 @@ import ch.alpine.tensor.Tensor;
 
 class AbstractSarsaEvaluation implements SarsaEvaluation {
   @Override
-  public final Scalar evaluate(Tensor state, PolicyExt policy) {
+  public final Scalar evaluate(Tensor state, Policy policy) {
+    PolicyBase policyBase = (PolicyBase) policy;
     DiscreteModel discreteModel = policy.discreteModel();
     return discreteModel.actions(state).stream() //
-        .anyMatch(action -> policy.sac().isEncountered(StateAction.key(state, action))) //
+        .anyMatch(action -> policyBase.sac().isEncountered(StateAction.key(state, action))) //
             ? crossEvaluate(state, policy, policy)
             : RealScalar.ZERO; // case if empty, i.e. state is terminal, ideally DO NOT CALL !
   }
 
   @Override
-  public Scalar crossEvaluate(Tensor state, PolicyExt policy1, PolicyExt policy2) {
+  public Scalar crossEvaluate(Tensor state, Policy policy1, Policy policy2) {
+    PolicyBase policyBase = (PolicyBase) policy2;
     Tensor action = policy1.sample(state);
-    return policy2.qsaInterface().value(state, action);
+    return policyBase.qsaInterface().value(state, action);
   }
 }

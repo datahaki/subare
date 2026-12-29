@@ -2,7 +2,7 @@
 package ch.alpine.subare.td;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.pol.PolicyExt;
+import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.rate.LearningRate;
 import ch.alpine.subare.util.FeatureWeight;
@@ -37,7 +37,7 @@ public enum SarsaType {
       LearningRate learningRate, //
       QsaInterface qsa, //
       StateActionCounter sac, //
-      PolicyExt policy) {
+      Policy policy) {
     return new Sarsa(sarsaEvaluation(), discreteModel, learningRate, qsa, sac, policy);
   }
 
@@ -46,7 +46,7 @@ public enum SarsaType {
       LearningRate learningRate, //
       QsaInterface qsa1, QsaInterface qsa2, //
       StateActionCounter sac1, StateActionCounter sac2, //
-      PolicyExt policy1, PolicyExt policy2) {
+      Policy policy1, Policy policy2) {
     return new DoubleSarsa(sarsaEvaluation(), discreteModel, learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
   }
 
@@ -59,7 +59,7 @@ public enum SarsaType {
       LearningRate learningRate, //
       FeatureWeight w, //
       StateActionCounter sac, //
-      PolicyExt policy) {
+      Policy policy) {
     return new TrueOnlineSarsa(discreteModel, sarsaEvaluation(), lambda, featureMapper, learningRate, w, sac, policy);
   }
 
@@ -70,7 +70,7 @@ public enum SarsaType {
       LearningRate learningRate, //
       FeatureWeight w1, FeatureWeight w2, //
       StateActionCounter sac1, StateActionCounter sac2, //
-      PolicyExt policy1, PolicyExt policy2) {
+      Policy policy1, Policy policy2) {
     return new DoubleTrueOnlineSarsa( //
         discreteModel, //
         sarsaEvaluation(), //

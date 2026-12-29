@@ -2,7 +2,6 @@
 package ch.alpine.subare.pol;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.math.FairArg;
 import ch.alpine.subare.math.Index;
 import ch.alpine.subare.rate.ConstantExplorationRate;
 import ch.alpine.subare.rate.ExplorationRate;
@@ -12,7 +11,7 @@ import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.TensorMap;
+import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.ConstantArray;
 import ch.alpine.tensor.chq.AffineVectorQ;
 
@@ -36,17 +35,11 @@ public class EGreedyPolicy extends PolicyBase {
   }
 
   @Override
-  public Tensor getBestActions(Tensor state) {
-    Tensor actions = discreteModel.actions(state);
-    Tensor va = TensorMap.of(action -> qsa.value(state, action), actions);
-    FairArg fairArgMax = FairArg.max(va);
-    return Tensor.of(fairArgMax.options().stream().map(actions::get));
-  }
-
-  @Override
   public Tensor pdf(Tensor state) {
     Tensor actions = discreteModel.actions(state);
-    Tensor bestActions = getBestActions(state);
+    if (Tensors.isEmpty(actions))
+      return Tensors.unmodifiableEmpty();
+    Tensor bestActions = StaticHelper.getBestActions(discreteModel, qsa, state);
     Index index = Index.build(bestActions);
     final int optimalCount = bestActions.length();
     final int nonOptimalCount = actions.length() - optimalCount;

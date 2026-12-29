@@ -22,7 +22,8 @@ public interface Policy {
   DiscreteModel discreteModel();
 
   /** @param state
-   * @return distribution over all possible actions for given state */
+   * @return probability distribution over all possible actions for given state
+   * empty tensor if state is terminal */
   Tensor pdf(Tensor state);
 
   /** @param state

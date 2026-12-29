@@ -22,8 +22,7 @@ class UcbPolicy extends PolicyBase {
     super(discreteModel, vs, sac);
   }
 
-  @Override // from PolicyBase
-  public Tensor getBestActions(Tensor state) {
+  private Tensor getBestActions(Tensor state) {
     Tensor actions = discreteModel.actions(state);
     Tensor va = Tensor.of(actions.stream().parallel() //
         .map(action -> UcbUtils.getUpperConfidenceBound(state, action, qsa.value(state, action), sac)));

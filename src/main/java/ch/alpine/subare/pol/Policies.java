@@ -2,6 +2,7 @@
 package ch.alpine.subare.pol;
 
 import ch.alpine.extern.Cache;
+import ch.alpine.extern.Integers;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.subare.val.DiscreteQsa;
@@ -9,6 +10,7 @@ import ch.alpine.subare.val.DiscreteValueFunctions;
 import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
+import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.red.FirstPosition;
@@ -16,10 +18,9 @@ import ch.alpine.tensor.red.FirstPosition;
 public enum Policies {
   ;
   public static void print(Policy policy, Tensor states) {
-    PolicyBase policyBase = (PolicyBase) policy;
-    IO.println("best actions:");
+    IO.println("possible actions according to policy:");
     for (Tensor state : states)
-      IO.println(state + " -> " + policyBase.getBestActions(state));
+      IO.println(state + " -> " + possibleActions(policy, state));
   }
 
   /** useful for export to Mathematica
@@ -28,9 +29,24 @@ public enum Policies {
    * @return list of state action pairs that are optimal with respect to ... */
   public static Tensor flatten(PolicyBase policyBase, Tensor states) {
     Tensor result = Tensors.empty();
-    for (Tensor state : states)
-      for (Tensor action : policyBase.getBestActions(state))
-        result.append(StateAction.key(state, action));
+    for (Tensor state : states) {
+      Tensor actions = possibleActions(policyBase, state);
+      actions.forEach(action -> result.append(StateAction.key(state, action)));
+    }
+    return result;
+  }
+
+  public static Tensor possibleActions(Policy policy, Tensor state) {
+    DiscreteModel discreteModel = policy.discreteModel();
+    Tensor actions = discreteModel.actions(state);
+    Tensor result = Tensors.empty();
+    if (!Tensors.isEmpty(actions)) {
+      Tensor pdf = policy.pdf(state);
+      Integers.requireEquals(actions.length(), pdf.length());
+      for (int i = 0; i < pdf.length(); ++i)
+        if (Scalars.nonZero(pdf.Get(i)))
+          result.append(actions.get(i));
+    }
     return result;
   }
 

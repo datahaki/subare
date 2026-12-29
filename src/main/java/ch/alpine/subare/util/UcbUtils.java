@@ -31,7 +31,7 @@ public enum UcbUtils {
     Scalar bias = Sqrt.FUNCTION.apply(RealScalar.of(sac.stateCount(state))).divide(Nta);
     Scalar sign = Sign.isPositive(qsaValue) //
         ? RealScalar.ONE
-        : RealScalar.of(-1);
+        : RealScalar.MINUS_ONE;
     return qsaValue.multiply((RealScalar.ONE.add(bias.multiply(sign))));
   }
 }

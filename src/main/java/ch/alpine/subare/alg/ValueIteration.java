@@ -40,16 +40,13 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
   }
 
   // ---
-  private final DiscreteModel discreteModel;
-  private final Scalar gamma;
   private DiscreteVs vs_new;
   private DiscreteVs vs_old;
   private int alternate = 0;
 
   /** @param discreteModel */
   public ValueIteration(DiscreteModel discreteModel) {
-    this.discreteModel = discreteModel;
-    this.gamma = discreteModel.gamma();
+    super(discreteModel);
     vs_new = DiscreteVs.build(discreteModel.allStates());
   }
 
@@ -68,7 +65,7 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
       step();
       final Scalar delta = DiscreteValueFunctions.distance(vs_new, vs_old);
       appendRow(delta);
-      if (PRINT.get() && Scalars.lessThan(BaseIteration.LIMIT, timing.nanoSeconds()))
+      if (PRINT.get() && Scalars.lessThan(LIMIT, timing.nanoSeconds()))
         IO.println(past + " -> " + delta + " " + alternate);
       if (Objects.nonNull(past) && Scalars.lessThan(past, delta))
         if (flips < ++alternate) {
@@ -93,7 +90,7 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
 
   private Scalar jacobiMax(Tensor state, VsInterface gvalues) {
     return discreteModel.actions(state).stream() //
-        .map(action -> AviUtil.qsa(discreteModel, state, action, gvalues)) //
+        .map(action -> qsa(discreteModel, state, action, gvalues)) //
         .reduce(Max::of) //
         .orElse(RealScalar.ZERO); // IN CASE OF TERMINAL STATE, when ACTIONS = {}
   }

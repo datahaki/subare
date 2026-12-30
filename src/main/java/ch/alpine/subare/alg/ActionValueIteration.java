@@ -48,23 +48,15 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
   }
 
   // ---
-  private final DiscreteModel discreteModel;
-  private Scalar gamma;
   private DiscreteQsa qsa_new;
   private QsaInterface qsa_old;
   private int alternate = 0;
 
   private ActionValueIteration(DiscreteModel discreteModel, DiscreteQsa qsa_new) {
-    this.discreteModel = discreteModel;
-    this.gamma = discreteModel.gamma();
+    super(discreteModel);
     this.qsa_new = qsa_new;
     // TODO long term move to tests!
     StaticHelper.assertConsistent(discreteModel, qsa_new.keys());
-  }
-
-  /** state-action values are stored in numeric precision */
-  public void setMachinePrecision() {
-    gamma = N.DOUBLE.apply(gamma);
   }
 
   /** perform iteration until values don't change more than threshold
@@ -113,7 +105,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
           .filter(DeterminateScalarQ::of) //
           .reduce(Max::of) //
           .ifPresent(max -> gQn.put(next, max.multiply(gamma)));
-    return AviUtil.dot(list, gQn);
+    return dot(list, gQn);
   }
 
   @Override

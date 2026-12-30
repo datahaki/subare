@@ -4,7 +4,6 @@ package ch.alpine.subare.alg;
 
 import java.util.Objects;
 
-import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.val.DiscreteValueFunctions;
 import ch.alpine.subare.val.DiscreteVs;
@@ -23,8 +22,6 @@ import ch.alpine.tensor.sca.N;
  * v_*(s) == max_a Sum_{s', r} p(s', r | s, a) * (r + gamma * v_*(s')) */
 public class IterativePolicyEvaluation extends BaseIteration implements DiscreteVsSupplier {
   private final Policy policy;
-  private final DiscreteModel discreteModel;
-  private final Scalar gamma;
   private DiscreteVs vs_new;
   private DiscreteVs vs_old;
   private int alternate = 0;
@@ -40,9 +37,8 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
    * @param policy
    * @return */
   public IterativePolicyEvaluation(Policy policy) {
+    super(policy.discreteModel());
     this.policy = policy;
-    discreteModel = policy.discreteModel();
-    this.gamma = discreteModel.gamma();
     vs_new = DiscreteVs.build(discreteModel.allStates());
   }
 
@@ -84,7 +80,7 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
   private Scalar jacobiAdd(Tensor state, VsInterface gvalues) {
     Tensor pdf = policy.pdf(state);
     Tensor values = Tensor.of(discreteModel.actions(state).stream() //
-        .map(action -> AviUtil.qsa(discreteModel, state, action, gvalues)));
+        .map(action -> qsa(discreteModel, state, action, gvalues)));
     return (Scalar) pdf.dot(values);
   }
 

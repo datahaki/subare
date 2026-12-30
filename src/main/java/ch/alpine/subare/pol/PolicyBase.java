@@ -1,7 +1,7 @@
 // code by jph, fluric
 package ch.alpine.subare.pol;
 
-import ch.alpine.subare.alg.AviUtil;
+import ch.alpine.subare.alg.BaseIteration;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.QsaInterface;
@@ -58,7 +58,7 @@ public abstract class PolicyBase implements Policy, QsaInterfaceSupplier, StateA
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
     for (Tensor state : discreteModel.allStates())
       for (Tensor action : discreteModel.actions(state))
-        qsa.assign(state, action, AviUtil.qsa(discreteModel, state, action, vs));
+        qsa.assign(state, action, BaseIteration.qsa(discreteModel, state, action, vs));
     return qsa;
   }
 }

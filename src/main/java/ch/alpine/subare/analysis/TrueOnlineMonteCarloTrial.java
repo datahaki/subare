@@ -42,13 +42,13 @@ class TrueOnlineMonteCarloTrial implements MonteCarloTrial {
       FeatureMapper featureMapper, LearningRate learningRate, FeatureWeight w, StateActionCounter sac, PolicyBase policy) {
     this.discreteModel = discreteModel;
     this.policy = policy;
-    trueOnlineSarsa = sarsaType.trueOnline(discreteModel, LAMBDA, featureMapper, learningRate, w, sac, policy);
+    trueOnlineSarsa = sarsaType.trueOnline(LAMBDA, featureMapper, learningRate, w, sac, policy);
   }
 
   @Override // from MonteCarloTrial
   public void executeBatch() {
     policy.setQsa(trueOnlineSarsa.qsaInterface());
-    ExploringStarts.batch(discreteModel, policy, trueOnlineSarsa);
+    ExploringStarts.batch(policy, trueOnlineSarsa);
   }
 
   @Override // from MonteCarloTrial

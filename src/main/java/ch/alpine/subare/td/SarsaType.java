@@ -1,7 +1,6 @@
 // code by fluric, jph
 package ch.alpine.subare.td;
 
-import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.StateActionCounter;
 import ch.alpine.subare.rate.LearningRate;
@@ -41,7 +40,6 @@ public enum SarsaType {
   }
 
   public DoubleSarsa doubleSarsa( //
-      DiscreteModel discreteModel, //
       LearningRate learningRate, //
       QsaInterface qsa1, QsaInterface qsa2, //
       StateActionCounter sac1, StateActionCounter sac2, //
@@ -52,7 +50,6 @@ public enum SarsaType {
   /** @param discreteModel
    * @param lambda in [0, 1] Figure 12.14 in the book suggests that lambda in [0.8, 0.9] tends to be a good choice */
   public TrueOnlineSarsa trueOnline( //
-      DiscreteModel discreteModel, //
       Scalar lambda, //
       FeatureMapper featureMapper, //
       LearningRate learningRate, //
@@ -63,7 +60,6 @@ public enum SarsaType {
   }
 
   public DoubleTrueOnlineSarsa doubleTrueOnline( //
-      DiscreteModel discreteModel, //
       Scalar lambda, //
       FeatureMapper featureMapper, //
       LearningRate learningRate, //

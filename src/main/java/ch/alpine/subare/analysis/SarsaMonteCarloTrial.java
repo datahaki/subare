@@ -45,7 +45,7 @@ public class SarsaMonteCarloTrial implements MonteCarloTrial {
 
   @Override // from MonteCarloTrial
   public void executeBatch() {
-    ExploringStarts.batch(discreteModel, policy, digestDepth, sarsa);
+    ExploringStarts.batch(policy, digestDepth, sarsa);
   }
 
   @Override // from MonteCarloTrial

@@ -37,9 +37,9 @@ class TrueOnlineSarsaTest {
     QsaInterface qsa = DiscreteQsa.build(discreteModel);
     StateActionCounter sac = new DiscreteStateActionCounter();
     PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
-    TrueOnlineSarsa trueOnlineSarsa = sarsaType.trueOnline(SimpleTestModel.INSTANCE, RealScalar.ONE, featureMapper, //
+    TrueOnlineSarsa trueOnlineSarsa = sarsaType.trueOnline(RealScalar.ONE, featureMapper, //
         learningRate, w, sac, policy);
-    ExploringStarts.batch(discreteModel, policy, trueOnlineSarsa);
+    ExploringStarts.batch(policy, trueOnlineSarsa);
     // DiscreteUtils.print(trueOnlineSarsa.qsa());
     SimpleTestModels._checkExact(trueOnlineSarsa.qsa());
   }
@@ -54,10 +54,10 @@ class TrueOnlineSarsaTest {
     QsaInterface qsa = DiscreteQsa.build(discreteModel);
     StateActionCounter sac = new DiscreteStateActionCounter();
     PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
-    TrueOnlineSarsa trueOnlineSarsa = sarsaType.trueOnline(SimpleTestModel.INSTANCE, RealScalar.of(0.9), featureMapper, //
+    TrueOnlineSarsa trueOnlineSarsa = sarsaType.trueOnline(RealScalar.of(0.9), featureMapper, //
         learningRate, w, sac, policy);
     for (int index = 0; index < 10; ++index) {
-      ExploringStarts.batch(discreteModel, policy, trueOnlineSarsa);
+      ExploringStarts.batch(policy, trueOnlineSarsa);
     }
     DiscreteQsa discreteQsa = trueOnlineSarsa.qsa();
     // DiscreteUtils.print(trueOnlineSarsa.qsa());

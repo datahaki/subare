@@ -25,7 +25,7 @@ class PrioritizedSweepingTest {
     PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(simpleTestModel, qsa, sac);
     Sarsa sarsa = SarsaType.ORIGINAL.sarsa(learningRate, qsa, sac, policy);
     PrioritizedSweeping ps = new PrioritizedSweeping(sarsa, 2, RealScalar.of(.1));
-    ExploringStarts.batch(simpleTestModel, policy, ps);
+    ExploringStarts.batch(policy, ps);
     SimpleTestModels._checkExact(qsa);
   }
 }

@@ -33,7 +33,7 @@ class SarsaTest {
     PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
     Sarsa sarsa = sarsaType.sarsa(learningRate, qsa, sac, policy);
     assertFalse(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
-    ExploringStarts.batch(discreteModel, policy, 2, sarsa); // nstep > 1 required
+    ExploringStarts.batch(policy, 2, sarsa); // nstep > 1 required
     // DiscreteUtils.print(qsa);
     SimpleTestModels._checkExact(qsa);
     assertTrue(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
@@ -49,7 +49,7 @@ class SarsaTest {
     PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
     Sarsa sarsa = sarsaType.sarsa(learningRate, qsa, sac, policy);
     assertFalse(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
-    ExploringStarts.batch(discreteModel, policy, 2, sarsa); // nstep > 1 required
+    ExploringStarts.batch(policy, 2, sarsa); // nstep > 1 required
     // DiscreteUtils.print(qsa);
     SimpleTestModels._checkExact(qsa);
     assertTrue(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
@@ -65,7 +65,7 @@ class SarsaTest {
     PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
     Sarsa sarsa = sarsaType.sarsa(learningRate, qsa, sac, policy);
     assertFalse(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
-    ExploringStarts.batch(discreteModel, policy, 2, sarsa); // nstep > 1 required
+    ExploringStarts.batch(policy, 2, sarsa); // nstep > 1 required
     // DiscreteUtils.print(qsa);
     SimpleTestModels._checkExact(qsa);
     assertTrue(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));

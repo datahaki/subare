@@ -45,14 +45,14 @@ class DoubleSarsaMonteCarloTrial implements MonteCarloTrial {
       StateActionCounter sac1, StateActionCounter sac2, //
       Policy policy1, Policy policy2) {
     this.discreteModel = discreteModel;
-    doubleSarsa = sarsaType.doubleSarsa(discreteModel, //
+    doubleSarsa = sarsaType.doubleSarsa( //
         learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
   }
 
   @Override // from MonteCarloTrial
   public void executeBatch() {
     Policy policy = doubleSarsa.getPolicy();
-    ExploringStarts.batch(discreteModel, policy, DIGEST_DEPTH, doubleSarsa);
+    ExploringStarts.batch(policy, DIGEST_DEPTH, doubleSarsa);
   }
 
   @Override // from MonteCarloTrial

@@ -52,12 +52,13 @@ class DoubleTrueOnlineMonteCarloTrial implements MonteCarloTrial, StateActionCou
       FeatureWeight w1, FeatureWeight w2, //
       PolicyBase policy1, PolicyBase policy2) {
     this.discreteModel = discreteModel;
-    doubleTrueOnlineSarsa = sarsaType.doubleTrueOnline(discreteModel, LAMBDA, featureMapper, learningRate, w1, w2, sac1, sac2, policy1, policy2);
+    doubleTrueOnlineSarsa = sarsaType.doubleTrueOnline( //
+        LAMBDA, featureMapper, learningRate, w1, w2, sac1, sac2, policy1, policy2);
   }
 
   @Override // from MonteCarloTrial
   public void executeBatch() {
-    ExploringStarts.batch(discreteModel, doubleTrueOnlineSarsa.getPolicy(), doubleTrueOnlineSarsa);
+    ExploringStarts.batch(doubleTrueOnlineSarsa.getPolicy(), doubleTrueOnlineSarsa);
   }
 
   @Override // from MonteCarloTrial

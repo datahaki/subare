@@ -21,7 +21,7 @@ public record LearningContender(DiscreteModel discreteModel, Sarsa sarsa, Discre
   public void stepAndCompare(ExplorationRate explorationRate, int nstep, DiscreteQsa ref) {
     EGreedyPolicy policy = (EGreedyPolicy) PolicyType.EGREEDY.bestEquiprobable(discreteModel, ref, sarsa.sac());
     policy.setExplorationRate(explorationRate);
-    ExploringStarts.batch(discreteModel, policy, nstep, sarsa);
+    ExploringStarts.batch(policy, nstep, sarsa);
   }
 
   public Infoline infoline(DiscreteQsa ref) {

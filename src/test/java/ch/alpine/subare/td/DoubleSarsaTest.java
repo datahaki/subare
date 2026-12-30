@@ -33,8 +33,8 @@ class DoubleSarsaTest {
     PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
     PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa1, sac1);
     PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa2, sac2);
-    DoubleSarsa doubleSarsa = sarsaType.doubleSarsa(discreteModel, learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
-    ExploringStarts.batch(discreteModel, policy, 2, doubleSarsa); // nstep > 1 required
+    DoubleSarsa doubleSarsa = sarsaType.doubleSarsa(learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
+    ExploringStarts.batch(policy, 2, doubleSarsa); // nstep > 1 required
     // DiscreteUtils.print(doubleSarsa.qsa());
     // TODO investigate why this results in numeric precision
     SimpleTestModels._checkExactNumeric(doubleSarsa.qsa());
@@ -54,8 +54,8 @@ class DoubleSarsaTest {
     PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
     PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa1, sac1);
     PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa2, sac2);
-    DoubleSarsa doubleSarsa = sarsaType.doubleSarsa(discreteModel, learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
-    ExploringStarts.batch(discreteModel, policy, 2, doubleSarsa); // nstep > 1 required
+    DoubleSarsa doubleSarsa = sarsaType.doubleSarsa(learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
+    ExploringStarts.batch(policy, 2, doubleSarsa); // nstep > 1 required
     // DiscreteUtils.print(doubleSarsa.qsa());
     SimpleTestModels._checkExact(doubleSarsa.qsa());
   }

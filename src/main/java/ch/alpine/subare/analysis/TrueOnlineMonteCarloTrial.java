@@ -29,18 +29,16 @@ class TrueOnlineMonteCarloTrial implements MonteCarloTrial {
     FeatureMapper featureMapper = ExactFeatureMapper.of(discreteModel);
     QsaInterface qsa = DiscreteQsa.build(discreteModel);
     StateActionCounter sac = new DiscreteStateActionCounter();
-    return new TrueOnlineMonteCarloTrial(discreteModel, sarsaType, featureMapper, ConstantLearningRate.of(ALPHA), new FeatureWeight(featureMapper), sac,
+    return new TrueOnlineMonteCarloTrial(sarsaType, featureMapper, ConstantLearningRate.of(ALPHA), new FeatureWeight(featureMapper), sac,
         PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac));
   }
 
   // ---
-  private final DiscreteModel discreteModel;
   private final TrueOnlineSarsa trueOnlineSarsa;
   private final PolicyBase policy;
 
-  private TrueOnlineMonteCarloTrial(DiscreteModel discreteModel, SarsaType sarsaType, //
+  private TrueOnlineMonteCarloTrial(SarsaType sarsaType, //
       FeatureMapper featureMapper, LearningRate learningRate, FeatureWeight w, StateActionCounter sac, PolicyBase policy) {
-    this.discreteModel = discreteModel;
     this.policy = policy;
     trueOnlineSarsa = sarsaType.trueOnline(LAMBDA, featureMapper, learningRate, w, sac, policy);
   }

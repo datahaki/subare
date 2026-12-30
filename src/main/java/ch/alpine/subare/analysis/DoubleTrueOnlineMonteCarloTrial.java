@@ -40,7 +40,6 @@ class DoubleTrueOnlineMonteCarloTrial implements MonteCarloTrial, StateActionCou
   }
 
   // ---
-  private final DiscreteModel discreteModel;
   private final DoubleTrueOnlineSarsa doubleTrueOnlineSarsa;
 
   // has convergence problems, don't use it yet!
@@ -51,7 +50,6 @@ class DoubleTrueOnlineMonteCarloTrial implements MonteCarloTrial, StateActionCou
       StateActionCounter sac1, StateActionCounter sac2, //
       FeatureWeight w1, FeatureWeight w2, //
       PolicyBase policy1, PolicyBase policy2) {
-    this.discreteModel = discreteModel;
     doubleTrueOnlineSarsa = sarsaType.doubleTrueOnline( //
         LAMBDA, featureMapper, learningRate, w1, w2, sac1, sac2, policy1, policy2);
   }

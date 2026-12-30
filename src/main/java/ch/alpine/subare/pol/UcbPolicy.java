@@ -14,6 +14,7 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.sca.Sign;
 import ch.alpine.tensor.sca.pow.Sqrt;
@@ -38,10 +39,12 @@ public class UcbPolicy extends PolicyBase {
   @Override
   public Tensor pdf(Tensor state) {
     Tensor actions = discreteModel.actions(state);
-    List<Integer> best = getBestActions(state, actions);
+    if (Tensors.isEmpty(actions))
+      return Tensors.unmodifiableEmpty();
     int n = actions.length();
-    final int optimalCount = best.size();
     Tensor pdf = Array.zeros(n);
+    List<Integer> best = getBestActions(state, actions);
+    final int optimalCount = best.size();
     Scalar p = Rational.of(1, optimalCount);
     best.stream().forEach(i -> pdf.set(p, i));
     return pdf;

@@ -4,7 +4,6 @@ package ch.alpine.subare.analysis;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyBase;
@@ -27,7 +26,6 @@ public class SarsaMonteCarloTrial implements MonteCarloTrial {
   }
 
   // ---
-  private final DiscreteModel discreteModel;
   private final Sarsa sarsa;
   private final Deque<StepRecord> deque = new ArrayDeque<>();
   private final PolicyBase policy;
@@ -36,7 +34,6 @@ public class SarsaMonteCarloTrial implements MonteCarloTrial {
   private SarsaMonteCarloTrial( //
       SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
       StateActionCounter sac, PolicyBase policy, int digestDepth) {
-    this.discreteModel = policy.discreteModel();
     sarsa = sarsaType.sarsa(learningRate, qsa, sac, policy);
     this.policy = policy;
     this.digestDepth = digestDepth;

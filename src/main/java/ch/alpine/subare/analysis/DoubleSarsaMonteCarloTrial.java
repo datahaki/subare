@@ -34,7 +34,6 @@ class DoubleSarsaMonteCarloTrial implements MonteCarloTrial {
 
   private final static int DIGEST_DEPTH = 1;
   // ---
-  private final DiscreteModel discreteModel;
   private final DoubleSarsa doubleSarsa;
   private final Deque<StepRecord> deque = new ArrayDeque<>();
 
@@ -44,7 +43,6 @@ class DoubleSarsaMonteCarloTrial implements MonteCarloTrial {
       DiscreteQsa qsa1, DiscreteQsa qsa2, //
       StateActionCounter sac1, StateActionCounter sac2, //
       Policy policy1, Policy policy2) {
-    this.discreteModel = discreteModel;
     doubleSarsa = sarsaType.doubleSarsa( //
         learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
   }

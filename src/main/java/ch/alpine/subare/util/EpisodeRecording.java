@@ -13,10 +13,8 @@ public class EpisodeRecording {
   private final List<StepRecord> list = new LinkedList<>();
 
   public EpisodeRecording(EpisodeInterface episodeInterface) {
-    while (episodeInterface.hasNext()) {
-      StepRecord stepRecord = episodeInterface.step();
-      list.add(stepRecord);
-    }
+    while (episodeInterface.hasNext())
+      list.add(episodeInterface.step());
   }
 
   public EpisodeInterface replay() {

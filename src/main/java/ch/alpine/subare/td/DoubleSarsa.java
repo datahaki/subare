@@ -6,7 +6,7 @@ import java.util.Deque;
 import ch.alpine.subare.api.DiscountFunction;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
-import ch.alpine.subare.math.Coinflip;
+import ch.alpine.subare.math.Cointoss;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.StateActionCounter;
@@ -36,7 +36,7 @@ import ch.alpine.tensor.Tensor;
  * Maximization bias and Doubled learning were introduced and investigated
  * by Hado van Hasselt (2010, 2011) */
 public class DoubleSarsa extends DequeDigestAdapter implements DiscreteQsaSupplier, StateActionCounterSupplier {
-  private final Coinflip coinflip = Coinflip.fair();
+  private final Cointoss coinflip = Cointoss.fair();
   // ---
   private final DiscreteModel discreteModel;
   private final DiscountFunction discountFunction;
@@ -88,7 +88,7 @@ public class DoubleSarsa extends DequeDigestAdapter implements DiscreteQsaSuppli
   @Override // from DequeDigest
   public void digest(Deque<StepRecord> deque) {
     // randomly select which qsa to read and write
-    boolean flip = coinflip.tossHead(); // flip coin, probability 0.5 each
+    boolean flip = coinflip.isHead(); // flip coin, probability 0.5 each
     PolicyBase _policy1 = (PolicyBase) (flip ? policy2 : policy1);
     PolicyBase _policy2 = (PolicyBase) (flip ? policy1 : policy2);
     // ---

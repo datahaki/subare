@@ -33,8 +33,7 @@ public abstract class DequeExploringStarts extends AbstractExploringStarts {
       }
     }
     while (!deque.isEmpty()) {
-      list.stream() //
-          .forEach(dequeDigest -> dequeDigest.digest(deque));
+      list.stream().forEach(dequeDigest -> dequeDigest.digest(deque));
       deque.poll();
     }
   }

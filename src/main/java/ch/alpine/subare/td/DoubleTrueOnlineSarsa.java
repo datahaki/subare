@@ -2,7 +2,7 @@
 package ch.alpine.subare.td;
 
 import ch.alpine.subare.api.StepRecord;
-import ch.alpine.subare.math.Coinflip;
+import ch.alpine.subare.math.Cointoss;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.pol.StateActionCounter;
@@ -21,7 +21,7 @@ import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.red.Mean;
 
 public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
-  private final Coinflip coinflip = Coinflip.fair();
+  private final Cointoss coinflip = Cointoss.fair();
   // ---
   private final StateActionCounter sac1;
   private final StateActionCounter sac2;
@@ -83,7 +83,7 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
     ((PolicyBase) policy1).setQsa(qsaInterface(w1.get()));
     ((PolicyBase) policy2).setQsa(qsaInterface(w2.get()));
     // randomly select which w to read and write
-    boolean flip = coinflip.tossHead(); // flip coin, probability 0.5 each
+    boolean flip = coinflip.isHead(); // flip coin, probability 0.5 each
     FeatureWeight W1 = flip ? w2 : w1;
     StateActionCounter Sac1 = flip ? sac2 : sac1; // for updating
     PolicyBase Policy1 = (PolicyBase) (flip ? policy1 : policy2);

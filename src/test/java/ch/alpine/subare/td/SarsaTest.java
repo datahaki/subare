@@ -31,7 +31,7 @@ class SarsaTest {
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
     StateActionCounter sac = new DiscreteStateActionCounter();
     PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
-    Sarsa sarsa = sarsaType.sarsa(discreteModel, learningRate, qsa, sac, policy);
+    Sarsa sarsa = sarsaType.sarsa(learningRate, qsa, sac, policy);
     assertFalse(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
     ExploringStarts.batch(discreteModel, policy, 2, sarsa); // nstep > 1 required
     // DiscreteUtils.print(qsa);
@@ -47,7 +47,7 @@ class SarsaTest {
     LearningRate learningRate = ConstantLearningRate.of(RealScalar.of(.8));
     StateActionCounter sac = new DiscreteStateActionCounter();
     PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
-    Sarsa sarsa = sarsaType.sarsa(discreteModel, learningRate, qsa, sac, policy);
+    Sarsa sarsa = sarsaType.sarsa(learningRate, qsa, sac, policy);
     assertFalse(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
     ExploringStarts.batch(discreteModel, policy, 2, sarsa); // nstep > 1 required
     // DiscreteUtils.print(qsa);
@@ -63,7 +63,7 @@ class SarsaTest {
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
     StateActionCounter sac = new DiscreteStateActionCounter();
     PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
-    Sarsa sarsa = sarsaType.sarsa(discreteModel, learningRate, qsa, sac, policy);
+    Sarsa sarsa = sarsaType.sarsa(learningRate, qsa, sac, policy);
     assertFalse(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
     ExploringStarts.batch(discreteModel, policy, 2, sarsa); // nstep > 1 required
     // DiscreteUtils.print(qsa);

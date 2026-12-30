@@ -58,7 +58,6 @@ public class DoubleSarsa extends DequeDigestAdapter implements DiscreteQsaSuppli
    * @param sac2 */
   public DoubleSarsa( //
       SarsaEvaluation sarsaEvaluation, //
-      DiscreteModel discreteModel, //
       LearningRate learningRate, //
       QsaInterface qsa1, //
       QsaInterface qsa2, //
@@ -66,7 +65,7 @@ public class DoubleSarsa extends DequeDigestAdapter implements DiscreteQsaSuppli
       StateActionCounter sac2, //
       Policy policy1, //
       Policy policy2) {
-    this.discreteModel = discreteModel;
+    this.discreteModel = policy1.discreteModel();
     discountFunction = DiscountFunction.of(discreteModel.gamma());
     this.sarsaEvaluation = sarsaEvaluation;
     this.qsa1 = qsa1;

@@ -37,7 +37,7 @@ public class SarsaMonteCarloTrial implements MonteCarloTrial {
       SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
       StateActionCounter sac, PolicyBase policy, int digestDepth) {
     this.discreteModel = policy.discreteModel();
-    sarsa = sarsaType.sarsa(discreteModel, learningRate, qsa, sac, policy);
+    sarsa = sarsaType.sarsa(learningRate, qsa, sac, policy);
     this.policy = policy;
     this.digestDepth = digestDepth;
     Sign.requirePositiveOrZero(RealScalar.of(digestDepth));

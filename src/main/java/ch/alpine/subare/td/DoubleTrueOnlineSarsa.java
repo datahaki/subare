@@ -1,7 +1,6 @@
 // code by fluric
 package ch.alpine.subare.td;
 
-import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.math.Coinflip;
 import ch.alpine.subare.pol.Policy;
@@ -38,13 +37,13 @@ public class DoubleTrueOnlineSarsa extends AbstractTrueOnlineSarsa {
   private Tensor z;
 
   public DoubleTrueOnlineSarsa( //
-      DiscreteModel discreteModel, SarsaEvaluation evaluationType, Scalar lambda, //
+      SarsaEvaluation evaluationType, Scalar lambda, //
       FeatureMapper featureMapper, //
       LearningRate learningRate, //
       FeatureWeight w1, FeatureWeight w2, //
       StateActionCounter sac1, StateActionCounter sac2, //
       Policy policy1, Policy policy2) {
-    super(discreteModel, evaluationType, lambda, learningRate, featureMapper);
+    super(policy1.discreteModel(), evaluationType, lambda, learningRate, featureMapper);
     this.sac1 = sac1;
     this.sac2 = sac2;
     this.policy1 = policy1;

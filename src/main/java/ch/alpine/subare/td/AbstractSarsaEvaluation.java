@@ -12,8 +12,8 @@ import ch.alpine.tensor.Tensor;
 class AbstractSarsaEvaluation implements SarsaEvaluation {
   @Override
   public final Scalar evaluate(Tensor state, Policy policy) {
-    PolicyBase policyBase = (PolicyBase) policy;
     DiscreteModel discreteModel = policy.discreteModel();
+    PolicyBase policyBase = (PolicyBase) policy;
     return discreteModel.actions(state).stream() //
         .anyMatch(action -> policyBase.sac().isEncountered(StateAction.key(state, action))) //
             ? crossEvaluate(state, policy, policy)
@@ -22,8 +22,8 @@ class AbstractSarsaEvaluation implements SarsaEvaluation {
 
   @Override
   public Scalar crossEvaluate(Tensor state, Policy policy1, Policy policy2) {
-    PolicyBase policyBase = (PolicyBase) policy2;
     Tensor action = policy1.sample(state);
+    PolicyBase policyBase = (PolicyBase) policy2;
     return policyBase.qsaInterface().value(state, action);
   }
 }

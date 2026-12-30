@@ -22,8 +22,7 @@ public final class MonteCarloEpisode implements EpisodeInterface {
    * @param policy
    * @param state start of episode
    * @param openingActions */
-  public MonteCarloEpisode(Policy policy, //
-      Tensor state, Queue<Tensor> openingActions) {
+  public MonteCarloEpisode(Policy policy, Tensor state, Queue<Tensor> openingActions) {
     this.policy = policy;
     this.state = state;
     this.openingActions = openingActions;

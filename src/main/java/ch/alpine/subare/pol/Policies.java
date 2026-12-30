@@ -27,10 +27,10 @@ public enum Policies {
    * 
    * @param states
    * @return list of state action pairs that are optimal with respect to ... */
-  public static Tensor flatten(PolicyBase policyBase, Tensor states) {
+  public static Tensor flatten(Policy policy, Tensor states) {
     Tensor result = Tensors.empty();
     for (Tensor state : states) {
-      Tensor actions = possibleActions(policyBase, state);
+      Tensor actions = possibleActions(policy, state);
       actions.forEach(action -> result.append(StateAction.key(state, action)));
     }
     return result;

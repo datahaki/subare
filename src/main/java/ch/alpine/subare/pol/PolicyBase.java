@@ -1,9 +1,12 @@
 // code by jph, fluric
 package ch.alpine.subare.pol;
 
+import ch.alpine.subare.alg.AviUtil;
 import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.subare.val.VsInterface;
+import ch.alpine.tensor.Tensor;
 
 public abstract class PolicyBase implements Policy, QsaInterfaceSupplier, StateActionCounterSupplier {
   protected final DiscreteModel discreteModel;
@@ -16,16 +19,16 @@ public abstract class PolicyBase implements Policy, QsaInterfaceSupplier, StateA
     this.qsa = qsa;
   }
 
-  @Override
-  public DiscreteModel discreteModel() {
-    return discreteModel;
-  }
-
   protected PolicyBase(DiscreteModel discreteModel, VsInterface vs, StateActionCounter sac) {
     this.discreteModel = discreteModel;
     this.sac = sac;
     // might be inefficient or even stale information
-    this.qsa = StaticHelper.getQsaFromVs(discreteModel, vs);
+    this.qsa = getQsaFromVs(discreteModel, vs);
+  }
+
+  @Override
+  public final DiscreteModel discreteModel() {
+    return discreteModel;
   }
 
   public final void setQsa(QsaInterface qsa) {
@@ -47,4 +50,15 @@ public abstract class PolicyBase implements Policy, QsaInterfaceSupplier, StateA
   }
 
   public abstract PolicyBase copy();
+
+  /** @param discreteModel
+   * @param vs
+   * @return */
+  public static QsaInterface getQsaFromVs(DiscreteModel discreteModel, VsInterface vs) {
+    DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
+    for (Tensor state : discreteModel.allStates())
+      for (Tensor action : discreteModel.actions(state))
+        qsa.assign(state, action, AviUtil.qsa(discreteModel, state, action, vs));
+    return qsa;
+  }
 }

@@ -35,8 +35,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
     return new ActionValueIteration(discreteModel, qsa_new);
   }
 
-  /** @param discreteModel
-   * @param actionValueInterface */
+  /** @param discreteModel */
   public static ActionValueIteration of(DiscreteModel discreteModel) {
     return new ActionValueIteration(discreteModel, DiscreteQsa.build(discreteModel));
   }

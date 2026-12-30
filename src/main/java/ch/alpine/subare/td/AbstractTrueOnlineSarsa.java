@@ -35,10 +35,9 @@ abstract class AbstractTrueOnlineSarsa implements TrueOnlineInterface, StateActi
    * Only use this function, when the state-action space is small enough. */
   @Override // from DiscreteQsaSupplier
   public final DiscreteQsa qsa() {
-    DiscreteModel smallModel = discreteModel;
-    DiscreteQsa qsa = DiscreteQsa.build(smallModel);
-    for (Tensor state : smallModel.allStates())
-      for (Tensor action : smallModel.actions(state)) {
+    DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
+    for (Tensor state : discreteModel.allStates())
+      for (Tensor action : discreteModel.actions(state)) {
         Tensor stateActionPair = StateAction.key(state, action);
         qsa.assign(state, action, (Scalar) featureMapper.getFeature(stateActionPair).dot(getW()));
       }

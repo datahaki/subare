@@ -30,16 +30,16 @@ class TrueOnlineSarsaTest {
   @ParameterizedTest
   @EnumSource
   void testExact(SarsaType sarsaType) {
-    DiscreteModel smallModel = SimpleTestModel.INSTANCE;
-    FeatureMapper featureMapper = ExactFeatureMapper.of(smallModel);
+    DiscreteModel discreteModel = SimpleTestModel.INSTANCE;
+    FeatureMapper featureMapper = ExactFeatureMapper.of(discreteModel);
     LearningRate learningRate = ConstantLearningRate.of(Rational.HALF);
     FeatureWeight w = new FeatureWeight(featureMapper);
-    QsaInterface qsa = DiscreteQsa.build(smallModel);
+    QsaInterface qsa = DiscreteQsa.build(discreteModel);
     StateActionCounter sac = new DiscreteStateActionCounter();
-    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(smallModel, qsa, sac);
+    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
     TrueOnlineSarsa trueOnlineSarsa = sarsaType.trueOnline(SimpleTestModel.INSTANCE, RealScalar.ONE, featureMapper, //
         learningRate, w, sac, policy);
-    ExploringStarts.batch(smallModel, policy, trueOnlineSarsa);
+    ExploringStarts.batch(discreteModel, policy, trueOnlineSarsa);
     // DiscreteUtils.print(trueOnlineSarsa.qsa());
     SimpleTestModels._checkExact(trueOnlineSarsa.qsa());
   }
@@ -47,17 +47,17 @@ class TrueOnlineSarsaTest {
   @ParameterizedTest
   @EnumSource
   void testLambda(SarsaType sarsaType) {
-    DiscreteModel smallModel = SimpleTestModel.INSTANCE;
-    FeatureMapper featureMapper = ExactFeatureMapper.of(smallModel);
+    DiscreteModel discreteModel = SimpleTestModel.INSTANCE;
+    FeatureMapper featureMapper = ExactFeatureMapper.of(discreteModel);
     LearningRate learningRate = ConstantLearningRate.of(Rational.HALF);
     FeatureWeight w = new FeatureWeight(featureMapper);
-    QsaInterface qsa = DiscreteQsa.build(smallModel);
+    QsaInterface qsa = DiscreteQsa.build(discreteModel);
     StateActionCounter sac = new DiscreteStateActionCounter();
-    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(smallModel, qsa, sac);
+    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
     TrueOnlineSarsa trueOnlineSarsa = sarsaType.trueOnline(SimpleTestModel.INSTANCE, RealScalar.of(0.9), featureMapper, //
         learningRate, w, sac, policy);
     for (int index = 0; index < 10; ++index) {
-      ExploringStarts.batch(smallModel, policy, trueOnlineSarsa);
+      ExploringStarts.batch(discreteModel, policy, trueOnlineSarsa);
     }
     DiscreteQsa discreteQsa = trueOnlineSarsa.qsa();
     // DiscreteUtils.print(trueOnlineSarsa.qsa());

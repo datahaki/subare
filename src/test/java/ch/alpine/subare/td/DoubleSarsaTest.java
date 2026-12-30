@@ -22,19 +22,19 @@ class DoubleSarsaTest {
   @ParameterizedTest
   @EnumSource
   void testExact(SarsaType sarsaType) {
-    DiscreteModel smallModel = SimpleTestModel.INSTANCE;
+    DiscreteModel discreteModel = SimpleTestModel.INSTANCE;
     LearningRate learningRate = DefaultLearningRate.of(RealScalar.of(2.3), RealScalar.of(0.6));
-    DiscreteQsa qsa = DiscreteQsa.build(smallModel, RealScalar.ZERO);
-    DiscreteQsa qsa1 = DiscreteQsa.build(smallModel, RealScalar.ZERO);
-    DiscreteQsa qsa2 = DiscreteQsa.build(smallModel, RealScalar.ZERO);
+    DiscreteQsa qsa = DiscreteQsa.build(discreteModel, RealScalar.ZERO);
+    DiscreteQsa qsa1 = DiscreteQsa.build(discreteModel, RealScalar.ZERO);
+    DiscreteQsa qsa2 = DiscreteQsa.build(discreteModel, RealScalar.ZERO);
     StateActionCounter sac = new DiscreteStateActionCounter();
     StateActionCounter sac1 = new DiscreteStateActionCounter();
     StateActionCounter sac2 = new DiscreteStateActionCounter();
-    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(smallModel, qsa, sac);
-    PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable(smallModel, qsa1, sac1);
-    PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable(smallModel, qsa2, sac2);
-    DoubleSarsa doubleSarsa = sarsaType.doubleSarsa(smallModel, learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
-    ExploringStarts.batch(smallModel, policy, 2, doubleSarsa); // nstep > 1 required
+    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
+    PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa1, sac1);
+    PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa2, sac2);
+    DoubleSarsa doubleSarsa = sarsaType.doubleSarsa(discreteModel, learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
+    ExploringStarts.batch(discreteModel, policy, 2, doubleSarsa); // nstep > 1 required
     // DiscreteUtils.print(doubleSarsa.qsa());
     // TODO investigate why this results in numeric precision
     SimpleTestModels._checkExactNumeric(doubleSarsa.qsa());
@@ -43,19 +43,19 @@ class DoubleSarsaTest {
   @ParameterizedTest
   @EnumSource
   void testExact2(SarsaType sarsaType) {
-    DiscreteModel smallModel = SimpleTestModel.INSTANCE;
+    DiscreteModel discreteModel = SimpleTestModel.INSTANCE;
     LearningRate learningRate = ConstantLearningRate.one();
-    DiscreteQsa qsa = DiscreteQsa.build(smallModel, RealScalar.ZERO);
-    DiscreteQsa qsa1 = DiscreteQsa.build(smallModel, RealScalar.ZERO);
-    DiscreteQsa qsa2 = DiscreteQsa.build(smallModel, RealScalar.ZERO);
+    DiscreteQsa qsa = DiscreteQsa.build(discreteModel, RealScalar.ZERO);
+    DiscreteQsa qsa1 = DiscreteQsa.build(discreteModel, RealScalar.ZERO);
+    DiscreteQsa qsa2 = DiscreteQsa.build(discreteModel, RealScalar.ZERO);
     StateActionCounter sac = new DiscreteStateActionCounter();
     StateActionCounter sac1 = new DiscreteStateActionCounter();
     StateActionCounter sac2 = new DiscreteStateActionCounter();
-    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(smallModel, qsa, sac);
-    PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable(smallModel, qsa1, sac1);
-    PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable(smallModel, qsa2, sac2);
-    DoubleSarsa doubleSarsa = sarsaType.doubleSarsa(smallModel, learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
-    ExploringStarts.batch(smallModel, policy, 2, doubleSarsa); // nstep > 1 required
+    PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
+    PolicyBase policy1 = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa1, sac1);
+    PolicyBase policy2 = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa2, sac2);
+    DoubleSarsa doubleSarsa = sarsaType.doubleSarsa(discreteModel, learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
+    ExploringStarts.batch(discreteModel, policy, 2, doubleSarsa); // nstep > 1 required
     // DiscreteUtils.print(doubleSarsa.qsa());
     SimpleTestModels._checkExact(doubleSarsa.qsa());
   }

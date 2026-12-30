@@ -3,9 +3,9 @@ package ch.alpine.subare.util;
 
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.math.Index;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteVs;
 import ch.alpine.subare.val.QsaInterface;
@@ -14,23 +14,13 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.TensorMap;
-import ch.alpine.tensor.Tensors;
-import ch.alpine.tensor.api.ScalarUnaryOperator;
 import ch.alpine.tensor.red.Max;
 
 public enum DiscreteUtils {
   ;
-  /** collects all possible state-action pairs that can be built with {@code states}
-   * 
-   * @param discreteModel
-   * @param states
-   * @return index for state-action */
-  public static Index build(DiscreteModel discreteModel, Tensor states) {
-    Tensor tensor = Tensors.empty();
-    for (Tensor state : states)
-      for (Tensor action : discreteModel.actions(state))
-        tensor.append(StateAction.key(state, action));
-    return Index.build(tensor);
+  public static Stream<Tensor> keys(DiscreteModel discreteModel, Tensor states) {
+    return discreteModel.allStates().stream() //
+        .flatMap(state -> discreteModel.actions(state).stream().map(action -> StateAction.key(state, action)));
   }
 
   // ---
@@ -60,7 +50,7 @@ public enum DiscreteUtils {
   // ---
   public static void print(DiscreteQsa qsa, Function<Scalar, Scalar> round) {
     for (Tensor key : qsa.keys()) {
-      Scalar value = qsa.value(key.get(0), key.get(1));
+      Scalar value = qsa.value(key.ref(0), key.ref(1));
       IO.println(key + " " + value.maps(round));
     }
   }
@@ -86,7 +76,7 @@ public enum DiscreteUtils {
     }
   }
 
-  public static void print(DiscreteVs vs, ScalarUnaryOperator round) {
+  public static void print(DiscreteVs vs, Function<Scalar, Scalar> round) {
     for (Tensor key : vs.keys()) {
       Scalar value = vs.value(key);
       IO.println(key + " " + value.maps(round));
@@ -94,6 +84,6 @@ public enum DiscreteUtils {
   }
 
   public static void print(DiscreteVs vs) {
-    print(vs, scalar -> scalar);
+    print(vs, Function.identity());
   }
 }

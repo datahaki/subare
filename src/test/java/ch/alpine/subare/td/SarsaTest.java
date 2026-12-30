@@ -35,7 +35,7 @@ class SarsaTest {
     assertFalse(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
     ExploringStarts.batch(policy, 2, sarsa); // nstep > 1 required
     // DiscreteUtils.print(qsa);
-    SimpleTestModels._checkExact(qsa);
+    SimpleTestModels.checkExact(qsa);
     assertTrue(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
   }
 
@@ -51,7 +51,7 @@ class SarsaTest {
     assertFalse(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
     ExploringStarts.batch(policy, 2, sarsa); // nstep > 1 required
     // DiscreteUtils.print(qsa);
-    SimpleTestModels._checkExact(qsa);
+    SimpleTestModels.checkExact(qsa);
     assertTrue(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
   }
 
@@ -67,7 +67,7 @@ class SarsaTest {
     assertFalse(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
     ExploringStarts.batch(policy, 2, sarsa); // nstep > 1 required
     // DiscreteUtils.print(qsa);
-    SimpleTestModels._checkExact(qsa);
+    SimpleTestModels.checkExact(qsa);
     assertTrue(sarsa.sac().isEncountered(StateAction.key(RealScalar.ZERO, RealScalar.ONE)));
   }
 }

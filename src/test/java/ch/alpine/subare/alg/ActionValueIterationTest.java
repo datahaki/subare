@@ -12,6 +12,6 @@ class ActionValueIterationTest {
   @Test
   void testSimple() {
     DiscreteQsa qsa = ActionValueIteration.solve(SimpleTestModel.INSTANCE, Chop._03);
-    SimpleTestModels._checkExact(qsa);
+    SimpleTestModels.checkExact(qsa);
   }
 }

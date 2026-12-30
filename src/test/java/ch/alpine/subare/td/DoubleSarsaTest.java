@@ -37,7 +37,7 @@ class DoubleSarsaTest {
     ExploringStarts.batch(policy, 2, doubleSarsa); // nstep > 1 required
     // DiscreteUtils.print(doubleSarsa.qsa());
     // TODO investigate why this results in numeric precision
-    SimpleTestModels._checkExactNumeric(doubleSarsa.qsa());
+    SimpleTestModels.checkExactNumeric(doubleSarsa.qsa());
   }
 
   @ParameterizedTest
@@ -57,6 +57,6 @@ class DoubleSarsaTest {
     DoubleSarsa doubleSarsa = sarsaType.doubleSarsa(learningRate, qsa1, qsa2, sac1, sac2, policy1, policy2);
     ExploringStarts.batch(policy, 2, doubleSarsa); // nstep > 1 required
     // DiscreteUtils.print(doubleSarsa.qsa());
-    SimpleTestModels._checkExact(doubleSarsa.qsa());
+    SimpleTestModels.checkExact(doubleSarsa.qsa());
   }
 }

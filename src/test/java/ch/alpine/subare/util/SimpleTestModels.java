@@ -11,8 +11,9 @@ import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.chq.ExactScalarQ;
 import ch.alpine.tensor.sca.Chop;
 
-public class SimpleTestModels {
-  public static void _checkExact(DiscreteQsa qsa) {
+public enum SimpleTestModels {
+  ;
+  public static void checkExact(DiscreteQsa qsa) {
     Scalar value_s0_a1 = qsa.value(RealScalar.ZERO, RealScalar.ONE);
     assertEquals(value_s0_a1, RealScalar.of(3));
     assertTrue(ExactScalarQ.of(value_s0_a1));
@@ -24,7 +25,7 @@ public class SimpleTestModels {
     assertTrue(ExactScalarQ.of(value_s2_a0));
   }
 
-  public static void _checkExactNumeric(DiscreteQsa qsa) {
+  public static void checkExactNumeric(DiscreteQsa qsa) {
     Scalar value_s0_a1 = qsa.value(RealScalar.ZERO, RealScalar.ONE);
     assertEquals(value_s0_a1, RealScalar.of(3));
     Scalar value_s1_a1 = qsa.value(RealScalar.ONE, RealScalar.ONE);
@@ -33,7 +34,7 @@ public class SimpleTestModels {
     assertEquals(value_s2_a0, RealScalar.ZERO);
   }
 
-  public static void _checkClose(DiscreteQsa qsa) {
+  public static void checkClose(DiscreteQsa qsa) {
     Scalar value_s0_a1 = qsa.value(RealScalar.ZERO, RealScalar.ONE);
     Scalar value_s1_a1 = qsa.value(RealScalar.ONE, RealScalar.ONE);
     Scalar value_s2_a0 = qsa.value(RealScalar.of(2), RealScalar.ZERO);
@@ -44,9 +45,5 @@ public class SimpleTestModels {
       DiscreteUtils.print(qsa);
       fail();
     }
-  }
-
-  public void testAlibi() {
-    // otherwise test case complains that no tests are implemented
   }
 }

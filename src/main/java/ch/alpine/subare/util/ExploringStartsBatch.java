@@ -9,7 +9,6 @@ import java.util.stream.Collectors;
 
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.epi.EpisodeInterface;
-import ch.alpine.subare.math.Index;
 import ch.alpine.subare.mc.MonteCarloEpisode;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.tensor.Tensor;
@@ -23,8 +22,8 @@ class ExploringStartsBatch {
 
   ExploringStartsBatch(DiscreteModel discreteModel) {
     this.discreteModel = discreteModel;
-    Index index = DiscreteUtils.build(discreteModel, discreteModel.startStates());
-    list = index.keys().stream().collect(Collectors.toList());
+    list = DiscreteUtils.keys(discreteModel, discreteModel.startStates()) //
+        .collect(Collectors.toList());
     Collections.shuffle(list);
   }
 

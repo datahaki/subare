@@ -1,7 +1,6 @@
 // code by jph
 package ch.alpine.subare.mc;
 
-import java.util.Objects;
 import java.util.Queue;
 
 import ch.alpine.subare.api.StepRecord;
@@ -13,10 +12,8 @@ import ch.alpine.tensor.Tensor;
  * actions according to a given policy from a given start state */
 public final class MonteCarloEpisode implements EpisodeInterface {
   private final Policy policy;
-  private StepRecord saSample;
-  // TODO API ideally saSample and state are one too many
-  private Tensor state;
   private final Queue<Tensor> openingActions;
+  private StepRecord stepRecord;
 
   /** @param discreteModel
    * @param policy
@@ -24,26 +21,20 @@ public final class MonteCarloEpisode implements EpisodeInterface {
    * @param openingActions */
   public MonteCarloEpisode(Policy policy, Tensor state, Queue<Tensor> openingActions) {
     this.policy = policy;
-    this.state = state;
     this.openingActions = openingActions;
+    this.stepRecord = new StepRecord(null, null, null, state, false);
   }
 
   @Override // from EpisodeInterface
   public StepRecord step() {
-    final Tensor action;
-    if (openingActions.isEmpty()) {
-      action = policy.sample(state);
-    } else {
-      action = openingActions.poll();
-    }
-    // IO.println("MonteCarloEpisode="+prev);
-    saSample = policy.discreteModel().sample(state, action);
-    state = saSample.nextState();
-    return saSample;
+    Tensor action = openingActions.isEmpty() //
+        ? policy.sample(stepRecord.nextState())
+        : openingActions.poll();
+    return stepRecord = policy.discreteModel().sample(stepRecord.nextState(), action);
   }
 
   @Override // from EpisodeInterface
   public boolean hasNext() {
-    return Objects.isNull(saSample) || !saSample.isTerminal();
+    return !stepRecord.isTerminal();
   }
 }

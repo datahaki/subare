@@ -26,6 +26,6 @@ class PrioritizedSweepingTest {
     Sarsa sarsa = SarsaType.ORIGINAL.sarsa(learningRate, qsa, sac, policy);
     PrioritizedSweeping ps = new PrioritizedSweeping(sarsa, 2, RealScalar.of(.1));
     ExploringStarts.batch(policy, ps);
-    SimpleTestModels._checkExact(qsa);
+    SimpleTestModels.checkExact(qsa);
   }
 }

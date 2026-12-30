@@ -18,7 +18,6 @@ import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.Throw;
 import ch.alpine.tensor.num.Boole;
 
 /** class digests (s, a, r, s') and maintains a statistic to estimate
@@ -36,10 +35,6 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest {
 
   public ActionValueStatistics(DiscreteModel discreteModel) {
     this.discreteModel = discreteModel;
-    // if (discreteModel instanceof TerminalInterface terminalInterface)
-    // for (Tensor state : discreteModel.states())
-    // if (terminalInterface.isTerminal(state))
-    // digestTerminal(state);
   }
 
   @Override
@@ -60,26 +55,6 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest {
       digest(stepRecord);
     }
     Objects.requireNonNull(stepRecord); // episode start should not be terminal
-    // digestTerminal(stepRecord.nextState()); // terminal state, already handled in constructor
-  }
-
-  // ---
-  /** build a step interface for the transition from the terminal state into the terminal state
-   * 
-   * @param state */
-  public void digestTerminal(final Tensor state) {
-    final Tensor actions = discreteModel.actions(state);
-    if (actions.length() != 1)
-      // terminal state should only allow 1 action
-      throw new Throw(state, actions);
-    final Tensor action = actions.get(0);
-    final Scalar reward = RealScalar.ZERO;
-    // if (discreteModel instanceof RewardInterface rewardInterface) {
-    // Scalar compare = rewardInterface.reward(state, action, state);
-    // if (!compare.equals(reward))
-    // throw new Throw(state, compare, reward);
-    // }
-    digest(new StepRecord(state, action, reward, state, true)); // !?!?!¿
   }
 
   /** @return true, if all states from model have been digested at least once

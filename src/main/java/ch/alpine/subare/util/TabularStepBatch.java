@@ -7,7 +7,6 @@ import java.util.stream.Collectors;
 
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.StepRecord;
-import ch.alpine.subare.math.Index;
 import ch.alpine.tensor.Tensor;
 
 /** only suitable for models with all states as start states */
@@ -20,8 +19,7 @@ class TabularStepBatch {
    * collection consists of all state-action pairs including terminal states */
   public TabularStepBatch(DiscreteModel discreteModel) {
     this.discreteModel = discreteModel;
-    Index index = DiscreteUtils.build(discreteModel, discreteModel.allStates());
-    list = index.keys().stream().collect(Collectors.toList());
+    list = DiscreteUtils.keys(discreteModel, discreteModel.startStates()).collect(Collectors.toList());
     Collections.shuffle(list);
   }
 

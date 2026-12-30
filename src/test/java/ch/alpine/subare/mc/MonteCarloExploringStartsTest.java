@@ -18,6 +18,6 @@ class MonteCarloExploringStartsTest {
     Policy policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, mces.qsa(), mces.sac());
     ExploringStarts.batch(policy, mces);
     // DiscreteUtils.print(mces.qsa());
-    SimpleTestModels._checkExact(mces.qsa());
+    SimpleTestModels.checkExact(mces.qsa());
   }
 }

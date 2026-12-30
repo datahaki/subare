@@ -20,8 +20,6 @@ public enum EpisodeKickoff {
   }
 
   public static EpisodeInterface single(Policy policy, Tensor start) {
-    // if (discreteModel.isTerminal(start))
-    // throw new IllegalStateException();
     return new MonteCarloEpisode(policy, start, new ArrayDeque<>());
   }
 }

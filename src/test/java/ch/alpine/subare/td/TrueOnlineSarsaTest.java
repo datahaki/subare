@@ -41,7 +41,7 @@ class TrueOnlineSarsaTest {
         learningRate, w, sac, policy);
     ExploringStarts.batch(policy, trueOnlineSarsa);
     // DiscreteUtils.print(trueOnlineSarsa.qsa());
-    SimpleTestModels._checkExact(trueOnlineSarsa.qsa());
+    SimpleTestModels.checkExact(trueOnlineSarsa.qsa());
   }
 
   @ParameterizedTest

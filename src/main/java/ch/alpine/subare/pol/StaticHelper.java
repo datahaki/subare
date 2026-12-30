@@ -1,7 +1,7 @@
 // code by jph
 package ch.alpine.subare.pol;
 
-import ch.alpine.subare.api.AviUtil;
+import ch.alpine.subare.alg.AviUtil;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.math.FairArg;
 import ch.alpine.subare.val.DiscreteQsa;

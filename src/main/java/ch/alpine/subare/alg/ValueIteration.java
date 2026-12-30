@@ -3,7 +3,6 @@ package ch.alpine.subare.alg;
 
 import java.util.Objects;
 
-import ch.alpine.subare.api.AviUtil;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.val.DiscreteValueFunctions;
 import ch.alpine.subare.val.DiscreteVs;
@@ -13,7 +12,6 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.qty.Quantity;
 import ch.alpine.tensor.qty.Timing;
 import ch.alpine.tensor.red.Max;
 import ch.alpine.tensor.sca.Chop;
@@ -63,8 +61,6 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
     untilBelow(chop, Integer.MAX_VALUE);
   }
 
-  private static final Scalar LIMIT = Quantity.of(3e9, "ns");
-
   public void untilBelow(Chop chop, int flips) {
     Scalar past = null;
     Timing timing = Timing.started();
@@ -72,7 +68,7 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
       step();
       final Scalar delta = DiscreteValueFunctions.distance(vs_new, vs_old);
       appendRow(delta);
-      if (PRINT.get() && Scalars.lessThan(LIMIT, timing.nanoSeconds()))
+      if (PRINT.get() && Scalars.lessThan(BaseIteration.LIMIT, timing.nanoSeconds()))
         IO.println(past + " -> " + delta + " " + alternate);
       if (Objects.nonNull(past) && Scalars.lessThan(past, delta))
         if (flips < ++alternate) {

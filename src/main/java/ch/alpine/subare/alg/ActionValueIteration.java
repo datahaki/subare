@@ -15,9 +15,7 @@ import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.chq.AffineVectorQ;
 import ch.alpine.tensor.chq.DeterminateScalarQ;
-import ch.alpine.tensor.qty.Quantity;
 import ch.alpine.tensor.qty.Timing;
 import ch.alpine.tensor.red.Max;
 import ch.alpine.tensor.sca.Chop;
@@ -76,8 +74,6 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
     untilBelow(chop, Integer.MAX_VALUE);
   }
 
-  private static final Scalar LIMIT = Quantity.of(3e9, "ns");
-
   public void untilBelow(Chop chop, int flips) {
     Scalar past = null;
     Timing timing = Timing.started();
@@ -117,17 +113,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
           .filter(DeterminateScalarQ::of) //
           .reduce(Max::of) //
           .ifPresent(max -> gQn.put(next, max.multiply(gamma)));
-    Tensor weights = Tensor.of(list.stream().map(SaResult::probability), list.size());
-    AffineVectorQ.INSTANCE.require(weights);
-    Tensor sequence = Tensor.of(list.stream() //
-        .map(saResult -> {
-          Scalar value = saResult.expectedReward();
-          Scalar max_gamma = gQn.get(saResult.nextState());
-          return Objects.isNull(max_gamma) //
-              ? value
-              : value.add(max_gamma);
-        }), list.size());
-    return (Scalar) weights.dot(sequence);
+    return AviUtil.dot(list, gQn);
   }
 
   @Override

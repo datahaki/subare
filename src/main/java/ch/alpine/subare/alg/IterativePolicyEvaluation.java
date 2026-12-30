@@ -4,7 +4,6 @@ package ch.alpine.subare.alg;
 
 import java.util.Objects;
 
-import ch.alpine.subare.api.AviUtil;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.val.DiscreteValueFunctions;
@@ -24,8 +23,8 @@ import ch.alpine.tensor.sca.N;
  * bellman optimality equation:
  * v_*(s) == max_a Sum_{s', r} p(s', r | s, a) * (r + gamma * v_*(s')) */
 public class IterativePolicyEvaluation extends BaseIteration implements DiscreteVsSupplier {
-  private final DiscreteModel discreteModel;
   private final Policy policy;
+  private final DiscreteModel discreteModel;
   private final Scalar gamma;
   private DiscreteVs vs_new;
   private DiscreteVs vs_old;
@@ -42,9 +41,9 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
    * @param discreteModel
    * @param policy
    * @return */
-  public IterativePolicyEvaluation(DiscreteModel discreteModel, Policy policy) {
-    this.discreteModel = discreteModel;
+  public IterativePolicyEvaluation(Policy policy) {
     this.policy = policy;
+    discreteModel = policy.discreteModel();
     this.gamma = discreteModel.gamma();
     vs_new = DiscreteVs.build(discreteModel.allStates());
   }

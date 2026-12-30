@@ -1,11 +1,13 @@
 // code by jph
-package ch.alpine.subare.api;
+package ch.alpine.subare.alg;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.api.SaResult;
 import ch.alpine.subare.val.VsInterface;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
@@ -40,6 +42,11 @@ public enum AviUtil {
       if (DeterminateScalarQ.of(value))
         gQn.put(next, value);
     }
+    return dot(list, gQn);
+  }
+
+  static Scalar dot(List<SaResult> list, Map<Tensor, Scalar> gQn) {
+    // TODO can be improved!
     Tensor weights = Tensor.of(list.stream().map(SaResult::probability), list.size());
     AffineVectorQ.INSTANCE.require(weights);
     Tensor sequence = Tensor.of(list.stream() //

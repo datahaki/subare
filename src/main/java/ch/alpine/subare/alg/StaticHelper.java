@@ -1,3 +1,4 @@
+// code by jph
 package ch.alpine.subare.alg;
 
 import java.util.List;

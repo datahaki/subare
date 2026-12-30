@@ -2,7 +2,7 @@ package ch.alpine.subare.alg;
 
 import java.util.List;
 
-import ch.alpine.subare.api.ActionValueInterface;
+import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.SaResult;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
@@ -14,12 +14,12 @@ import ch.alpine.tensor.sca.N;
 enum StaticHelper {
   ;
   // test that probabilities add up to 1
-  public static void assertConsistent(ActionValueInterface avi, Tensor keys) {
+  public static void assertConsistent(DiscreteModel avi, Tensor keys) {
     keys.stream().parallel() //
         .forEach(pair -> _isConsistent(avi, pair.get(0), pair.get(1)));
   }
 
-  private static void _isConsistent(ActionValueInterface avi, Tensor state, Tensor action) {
+  private static void _isConsistent(DiscreteModel avi, Tensor state, Tensor action) {
     List<SaResult> list = avi.saResults(state, action);
     Scalar norm = list.stream().map(sar -> sar.probability()).reduce(Scalar::add).orElseThrow();
     // Scalar norm = actionValueInterface.transitions(state, action).stream() //

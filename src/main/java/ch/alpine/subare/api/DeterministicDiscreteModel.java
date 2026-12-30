@@ -7,7 +7,7 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Tensor;
 
 /** applicable for models that have deterministic move and reward */
-public abstract class DeterministicDiscreteModel implements DiscreteModel, ActionValueInterface {
+public abstract class DeterministicDiscreteModel implements DiscreteModel {
   @Override
   public final List<SaResult> saResults(Tensor state, Tensor action) {
     StepRecord stepRecord = sample(state, action);

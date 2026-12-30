@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.SaResult;
 import ch.alpine.subare.val.DiscreteQsa;
@@ -32,19 +31,14 @@ import ch.alpine.tensor.sca.N;
  * initial values are set to zeros
  * Jacobi style, i.e. updates take effect only in the next iteration */
 public class ActionValueIteration extends BaseIteration implements DiscreteQsaSupplier {
-  /** @param discreteModel */
-  public static ActionValueIteration of(DiscreteModel discreteModel) {
-    return of(discreteModel, (ActionValueInterface) discreteModel);
-  }
-
   public static ActionValueIteration of(DiscreteModel discreteModel, DiscreteQsa qsa_new) {
-    return new ActionValueIteration(discreteModel, (ActionValueInterface) discreteModel, qsa_new);
+    return new ActionValueIteration(discreteModel, qsa_new);
   }
 
   /** @param discreteModel
    * @param actionValueInterface */
-  public static ActionValueIteration of(DiscreteModel discreteModel, ActionValueInterface actionValueInterface) {
-    return new ActionValueIteration(discreteModel, actionValueInterface, DiscreteQsa.build(discreteModel));
+  public static ActionValueIteration of(DiscreteModel discreteModel) {
+    return new ActionValueIteration(discreteModel, DiscreteQsa.build(discreteModel));
   }
 
   /** @param discreteModel
@@ -58,20 +52,17 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
 
   // ---
   private final DiscreteModel discreteModel;
-  private final ActionValueInterface actionValueInterface;
   private Scalar gamma;
   private DiscreteQsa qsa_new;
   private QsaInterface qsa_old;
   private int alternate = 0;
 
-  private ActionValueIteration( //
-      DiscreteModel discreteModel, ActionValueInterface actionValueInterface, DiscreteQsa qsa_new) {
+  private ActionValueIteration(DiscreteModel discreteModel, DiscreteQsa qsa_new) {
     this.discreteModel = discreteModel;
-    this.actionValueInterface = actionValueInterface;
     this.gamma = discreteModel.gamma();
     this.qsa_new = qsa_new;
     // TODO long term move to tests!
-    StaticHelper.assertConsistent(actionValueInterface, qsa_new.keys());
+    StaticHelper.assertConsistent(discreteModel, qsa_new.keys());
   }
 
   /** state-action values are stored in numeric precision */
@@ -119,7 +110,7 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
   }
 
   private Scalar jacobiMax(Tensor state, Tensor action) {
-    List<SaResult> list = actionValueInterface.saResults(state, action);
+    List<SaResult> list = discreteModel.saResults(state, action);
     Map<Tensor, Scalar> gQn = new HashMap<>();
     for (Tensor next : list.stream().map(SaResult::nextState).distinct().toList())
       discreteModel.actions(next).stream() //

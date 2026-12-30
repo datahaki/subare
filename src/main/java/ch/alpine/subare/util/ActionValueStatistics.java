@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.SaResult;
 import ch.alpine.subare.api.StepRecord;
@@ -28,10 +27,10 @@ import ch.alpine.tensor.num.Boole;
  * 2) (s, a) -> union of move(s, a) == all possible states that can follow (s, a)
  * 3) (s, a) -> p(s'|s, a)
  * 
- * the three (estimated) functions constitute {@link ActionValueInterface}
+ * the three (estimated) functions constitute {@link DiscreteModel}
  * 
  * (s, a, r, s') originate from episodes, or single step trials */
-public class ActionValueStatistics implements DequeDigest, EpisodeDigest, ActionValueInterface {
+public class ActionValueStatistics implements DequeDigest, EpisodeDigest {
   private final Map<Tensor, TransitionTracker> transitionTrackers = new HashMap<>();
   private final DiscreteModel discreteModel;
 
@@ -103,7 +102,6 @@ public class ActionValueStatistics implements DequeDigest, EpisodeDigest, Action
   }
 
   // ---
-  @Override
   public List<SaResult> saResults(Tensor state, Tensor action) {
     List<SaResult> list = new ArrayList<>();
     Tensor key = StateAction.key(state, action);

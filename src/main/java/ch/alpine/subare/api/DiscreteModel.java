@@ -1,6 +1,8 @@
 // code by jph
 package ch.alpine.subare.api;
 
+import java.util.List;
+
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
 
@@ -20,6 +22,11 @@ public interface DiscreteModel {
    * @param action
    * @return one specific result of the transition from state by action */
   StepRecord sample(Tensor state, Tensor action);
+
+  /** @param state
+   * @param action
+   * @return non-empty list of all possible SaResult s. probabilities sum up to 1 */
+  List<SaResult> saResults(Tensor state, Tensor action);
 
   /** Remark:
    * for minimax turn based games (e.g. tic tac toe)

@@ -1,7 +1,6 @@
 // code by jph
 package ch.alpine.subare.pol;
 
-import ch.alpine.subare.api.ActionValueInterface;
 import ch.alpine.subare.api.AviUtil;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.math.FairArg;
@@ -24,11 +23,10 @@ enum StaticHelper {
    * @param vs
    * @return */
   public static QsaInterface getQsaFromVs(DiscreteModel discreteModel, VsInterface vs) {
-    ActionValueInterface avi = (ActionValueInterface) discreteModel;
     DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
     for (Tensor state : discreteModel.allStates())
       for (Tensor action : discreteModel.actions(state))
-        qsa.assign(state, action, AviUtil.qsa(avi, state, action, vs));
+        qsa.assign(state, action, AviUtil.qsa(discreteModel, state, action, vs));
     return qsa;
   }
 }

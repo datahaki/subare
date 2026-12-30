@@ -32,7 +32,7 @@ public enum AviUtil {
    * @param action
    * @param gvalues value function already discounted by gamma
    * @return expected return for the best action for that state */
-  public static Scalar qsa(ActionValueInterface actionValueInterface, Tensor state, Tensor action, VsInterface gvalues) {
+  public static Scalar qsa(DiscreteModel actionValueInterface, Tensor state, Tensor action, VsInterface gvalues) {
     List<SaResult> list = actionValueInterface.saResults(state, action);
     Map<Tensor, Scalar> gQn = new HashMap<>();
     for (Tensor next : list.stream().map(SaResult::nextState).distinct().toList()) {

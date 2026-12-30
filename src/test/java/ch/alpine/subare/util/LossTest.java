@@ -3,9 +3,12 @@ package ch.alpine.subare.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import ch.alpine.subare.api.DiscreteModel;
+import ch.alpine.subare.api.SaResult;
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.tensor.Rational;
@@ -35,6 +38,11 @@ class LossTest {
       @Override
       public StepRecord sample(Tensor state, Tensor action) {
         return null;
+      }
+
+      @Override
+      public List<SaResult> saResults(Tensor state, Tensor action) {
+        throw new UnsupportedOperationException();
       }
 
       @Override

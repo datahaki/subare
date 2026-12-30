@@ -9,12 +9,12 @@ import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.QsaInterface;
 
 class EpisodeMonteCarloTrial implements MonteCarloTrial {
-  private final MonteCarloExploringStarts mces;
   private final PolicyBase policy;
+  private final MonteCarloExploringStarts mces;
 
   public EpisodeMonteCarloTrial(PolicyBase policy) {
-    this.mces = new MonteCarloExploringStarts(policy.discreteModel());
     this.policy = policy;
+    this.mces = new MonteCarloExploringStarts(policy.discreteModel());
   }
 
   @Override // from MonteCarloTrial

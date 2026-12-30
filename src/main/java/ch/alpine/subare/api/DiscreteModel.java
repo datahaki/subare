@@ -25,8 +25,11 @@ public interface DiscreteModel {
 
   /** @param state
    * @param action
-   * @return non-empty list of all possible SaResult s. probabilities sum up to 1 */
-  List<SaResult> saResults(Tensor state, Tensor action);
+   * @return non-empty list of all possible SaResult s. probabilities sum up to 1
+   * @throws Exception if operation is not supported */
+  default List<SaResult> saResults(Tensor state, Tensor action) {
+    throw new UnsupportedOperationException();
+  }
 
   /** Remark:
    * for minimax turn based games (e.g. tic tac toe)

@@ -13,6 +13,7 @@ import ch.alpine.subare.math.Index;
 import ch.alpine.subare.mc.MonteCarloEpisode;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.Throw;
 
 class ExploringStartsBatch {
   private final DiscreteModel discreteModel;
@@ -36,6 +37,7 @@ class ExploringStartsBatch {
    * @return
    * @throws Exception if hasNext() == false */
   public EpisodeInterface nextEpisode(Policy policy) {
+    Throw.unless(discreteModel == policy.discreteModel());
     Tensor key = list.get(index);
     Tensor state = key.get(0); // first state
     Tensor action = key.get(1); // first action
@@ -44,6 +46,6 @@ class ExploringStartsBatch {
     Queue<Tensor> queue = new ArrayDeque<>();
     queue.add(action);
     ++index;
-    return new MonteCarloEpisode(discreteModel, policy, state, queue);
+    return new MonteCarloEpisode(policy, state, queue);
   }
 }

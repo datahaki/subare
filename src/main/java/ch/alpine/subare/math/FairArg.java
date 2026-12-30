@@ -14,6 +14,7 @@ import ch.alpine.tensor.red.Max;
 import ch.alpine.tensor.red.Min;
 
 /** ArgMax returns the index of the first element in the input sequence, which is equal to the max value. */
+// TODO it would be nice to unify this with RobustArgMax
 public class FairArg implements Serializable {
   /** @param tensor
    * @return

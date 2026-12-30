@@ -23,7 +23,8 @@ public class ConstantAlphaMonteCarloVs extends ConstantAlphaMonteCarloBase imple
     return new ConstantAlphaMonteCarloVs( //
         DiscountFunction.of(discreteModel.gamma()), //
         DiscreteVs.build(discreteModel.allStates()), //
-        learningRate, new DiscreteStateActionCounter());
+        learningRate, //
+        new DiscreteStateActionCounter());
   }
 
   // ---

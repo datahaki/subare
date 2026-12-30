@@ -19,7 +19,7 @@ public record RobustArgMax(Chop chop) implements Serializable {
   public IntStream options(Tensor vector) {
     Tensor max = Max.of(vector);
     return IntStream.range(0, vector.length()) //
-        .filter(index -> chop.isClose(vector.get(index), max));
+        .filter(index -> chop.isClose(vector.ref(index), max));
   }
 
   /** in the spirit of ArgMax which returns the first of equally maximal indices.

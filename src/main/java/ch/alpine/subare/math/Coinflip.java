@@ -43,7 +43,7 @@ public class Coinflip implements Serializable {
   }
 
   /** @param randomGenerator
-   * @return whether the coin toss ended up with head */
+   * @return true with probability p_head, i.e. whether the coin toss ended up with head */
   public boolean tossHead(RandomGenerator randomGenerator) {
     return RandomVariate.of(distribution, randomGenerator).equals(RealScalar.ONE);
   }

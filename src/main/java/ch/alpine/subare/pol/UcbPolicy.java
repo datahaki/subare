@@ -1,9 +1,10 @@
 // code by jph
 package ch.alpine.subare.pol;
 
+import java.util.List;
+
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.math.FairArg;
-import ch.alpine.subare.math.Index;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.subare.val.VsInterface;
@@ -13,39 +14,37 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.alg.Array;
 import ch.alpine.tensor.sca.Sign;
 import ch.alpine.tensor.sca.pow.Sqrt;
 
 /** upper confidence bound is greedy except that it encourages
  * exploration if an action has not been encountered often relative to other actions */
 public class UcbPolicy extends PolicyBase {
-  UcbPolicy(DiscreteModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
+  public UcbPolicy(DiscreteModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
     super(discreteModel, qsa, sac);
   }
 
-  UcbPolicy(DiscreteModel discreteModel, VsInterface vs, StateActionCounter sac) {
+  public UcbPolicy(DiscreteModel discreteModel, VsInterface vs, StateActionCounter sac) {
     super(discreteModel, vs, sac);
   }
 
-  private Tensor getBestActions(Tensor state) {
-    Tensor actions = discreteModel.actions(state);
-    Tensor va = Tensor.of(actions.stream().parallel() //
-        .map(action -> UcbPolicy.getUpperConfidenceBound(state, action, qsa.value(state, action), sac)));
-    FairArg fairArg = FairArg.max(va);
-    return Tensor.of(fairArg.options().stream().map(actions::get));
+  private List<Integer> getBestActions(Tensor state, Tensor actions) {
+    Tensor va = Tensor.of(actions.stream() //
+        .map(action -> getUpperConfidenceBound(state, action, qsa.value(state, action), sac)));
+    return FairArg.max(va).options();
   }
 
   @Override
   public Tensor pdf(Tensor state) {
-    Tensor bestActions = getBestActions(state);
-    Index index = Index.build(bestActions);
-    final int optimalCount = bestActions.length();
     Tensor actions = discreteModel.actions(state);
-    return Tensor.of(actions.stream() //
-        .map(action -> index.containsKey(action) //
-            ? Rational.of(1, optimalCount)
-            : RealScalar.ZERO), //
-        actions.length());
+    List<Integer> best = getBestActions(state, actions);
+    int n = actions.length();
+    final int optimalCount = best.size();
+    Tensor pdf = Array.zeros(n);
+    Scalar p = Rational.of(1, optimalCount);
+    best.stream().forEach(i -> pdf.set(p, i));
+    return pdf;
   }
 
   @Override // from PolicyBase

@@ -58,9 +58,11 @@ public enum DiscreteValueFunctions {
    * @param qsa2
    * @param sac1
    * @param sac2
-   * @return the weighted average of the qsa values according to the number of visits occurred in the different {@link LearningRate}'s.
-   * For each element of the qsa: qsa(e) = (qsa1(e)*lr1_visits(e) + qsa2(e)*lr2_visits(e))/(lr1_visits(e)+lr2_visits(e)) */
-  public static DiscreteQsa weightedAverage(DiscreteQsa qsa1, DiscreteQsa qsa2, //
+   * @return the weighted average of the qsa values according to the number of visits
+   * occurred in the different {@link LearningRate}'s. For each element of the qsa:
+   * qsa(e) = (qsa1(e)*lr1_visits(e) + qsa2(e)*lr2_visits(e))/(lr1_visits(e)+lr2_visits(e)) */
+  public static DiscreteQsa weightedAverage( //
+      DiscreteQsa qsa1, DiscreteQsa qsa2, //
       StateActionCounter sac1, StateActionCounter sac2) {
     Tensor visits1 = Tensor.of(qsa1.keys().stream().map(sac1::stateActionCount).map(RealScalar::of));
     Tensor visits2 = Tensor.of(qsa2.keys().stream().map(sac2::stateActionCount).map(RealScalar::of));
@@ -71,13 +73,13 @@ public enum DiscreteValueFunctions {
 
   // ---
   // helper function
-  private static boolean _isCompatible(DiscreteValueFunction tvi1, DiscreteValueFunction tvi2) {
+  private static boolean isCompatible(DiscreteValueFunction tvi1, DiscreteValueFunction tvi2) {
     return tvi1.keys().equals(tvi2.keys());
   }
 
   // helper function
   private static Tensor _difference(DiscreteValueFunction tvi1, DiscreteValueFunction tvi2) {
-    if (_isCompatible(tvi1, tvi2))
+    if (isCompatible(tvi1, tvi2))
       return tvi1.values().subtract(tvi2.values());
     throw new IllegalArgumentException();
   }

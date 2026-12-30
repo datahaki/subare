@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Objects;
 
 import ch.alpine.subare.api.ActionValueInterface;
-import ch.alpine.subare.api.AviUtil;
 import ch.alpine.subare.api.DiscreteModel;
 import ch.alpine.subare.api.SaResult;
 import ch.alpine.subare.val.DiscreteQsa;
@@ -71,7 +70,8 @@ public class ActionValueIteration extends BaseIteration implements DiscreteQsaSu
     this.actionValueInterface = actionValueInterface;
     this.gamma = discreteModel.gamma();
     this.qsa_new = qsa_new;
-    new AviUtil(actionValueInterface).assertConsistent(qsa_new.keys());
+    // TODO long term move to tests!
+    StaticHelper.assertConsistent(actionValueInterface, qsa_new.keys());
   }
 
   /** state-action values are stored in numeric precision */

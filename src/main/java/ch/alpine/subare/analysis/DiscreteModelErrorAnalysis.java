@@ -6,10 +6,8 @@ import ch.alpine.subare.util.Loss;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteValueFunctions;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.nrm.Vector2Norm;
 import ch.alpine.tensor.nrm.Vector2NormSquared;
 import ch.alpine.tensor.red.Total;
-import ch.alpine.tensor.sca.pow.Power;
 
 public enum DiscreteModelErrorAnalysis {
   LINEAR_QSA {
@@ -21,7 +19,7 @@ public enum DiscreteModelErrorAnalysis {
   SQUARE_QSA {
     @Override
     public Scalar getError(DiscreteModel discreteModel, DiscreteQsa refQsa, DiscreteQsa currentQsa) {
-      return Power.of(DiscreteValueFunctions.distance(refQsa, currentQsa, Vector2Norm::of), 2);
+      return DiscreteValueFunctions.distance(refQsa, currentQsa, Vector2NormSquared::of);
     }
   },
   LINEAR_POLICY {

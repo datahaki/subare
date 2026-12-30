@@ -29,14 +29,13 @@ public abstract class DequeExploringStarts extends AbstractExploringStarts {
       final StepRecord stepRecord = episodeInterface.step();
       deque.add(stepRecord);
       if (deque.size() == nstep) { // never true, if nstep == 0
-        list.stream().parallel() //
-            .forEach(_dequeDigest -> _dequeDigest.digest(deque));
+        list.stream().forEach(dequeDigest -> dequeDigest.digest(deque));
         deque.poll();
       }
     }
     while (!deque.isEmpty()) {
-      list.stream().parallel() //
-          .forEach(_dequeDigest -> _dequeDigest.digest(deque));
+      list.stream() //
+          .forEach(dequeDigest -> dequeDigest.digest(deque));
       deque.poll();
     }
   }

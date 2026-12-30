@@ -25,8 +25,8 @@ import ch.alpine.tensor.sca.N;
  * bellman optimality equation:
  * v_*(s) == max_a Sum_{s', r} p(s', r | s, a) * (r + gamma * v_*(s')) */
 public class IterativePolicyEvaluation extends BaseIteration implements DiscreteVsSupplier {
-  private final AviUtil aviUtil;
   private final DiscreteModel discreteModel;
+  private final ActionValueInterface avi;
   private final Policy policy;
   private final Scalar gamma;
   private DiscreteVs vs_new;
@@ -46,7 +46,7 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
    * @return */
   public IterativePolicyEvaluation(DiscreteModel discreteModel, Policy policy) {
     this.discreteModel = discreteModel;
-    this.aviUtil = new AviUtil((ActionValueInterface) discreteModel);
+    this.avi = (ActionValueInterface) discreteModel;
     this.policy = policy;
     this.gamma = discreteModel.gamma();
     vs_new = DiscreteVs.build(discreteModel.allStates());
@@ -92,7 +92,7 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
   private Scalar jacobiAdd(Tensor state, VsInterface gvalues) {
     Tensor pdf = policy.pdf(state);
     Tensor values = Tensor.of(discreteModel.actions(state).stream() //
-        .map(action -> aviUtil.qsa(state, action, gvalues)));
+        .map(action -> AviUtil.qsa(avi, state, action, gvalues)));
     return (Scalar) pdf.dot(values);
   }
 

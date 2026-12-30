@@ -1,4 +1,4 @@
-// code by jph and fluric
+// code by jph, fluric
 package ch.alpine.subare.td;
 
 import ch.alpine.subare.pol.Policy;

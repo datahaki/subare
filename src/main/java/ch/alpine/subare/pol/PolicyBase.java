@@ -2,7 +2,6 @@
 package ch.alpine.subare.pol;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.util.DiscreteUtils;
 import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.subare.val.VsInterface;
 
@@ -26,7 +25,7 @@ public abstract class PolicyBase implements Policy, QsaInterfaceSupplier, StateA
     this.discreteModel = discreteModel;
     this.sac = sac;
     // might be inefficient or even stale information
-    this.qsa = DiscreteUtils.getQsaFromVs(discreteModel, vs);
+    this.qsa = StaticHelper.getQsaFromVs(discreteModel, vs);
   }
 
   public final void setQsa(QsaInterface qsa) {

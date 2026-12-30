@@ -5,7 +5,7 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.io.TableBuilder;
 
-public abstract class BaseIteration {
+abstract class BaseIteration {
   private final TableBuilder tableBuilder = new TableBuilder();
   private int iterations = 0;
 

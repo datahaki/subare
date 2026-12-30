@@ -14,13 +14,13 @@ public enum TabularSteps {
    * 
    * @param discreteModel
    * @param sampleModel
-   * @param stepDigest */
-  public static void batch(DiscreteModel discreteModel, StepDigest... stepDigest) {
-    List<StepDigest> list = List.of(stepDigest);
+   * @param stepDigests */
+  public static void batch(DiscreteModel discreteModel, StepDigest... stepDigests) {
+    List<StepDigest> list = List.of(stepDigests);
     TabularStepBatch tabularStepBatch = new TabularStepBatch(discreteModel);
     while (tabularStepBatch.hasNext()) {
       StepRecord stepRecord = tabularStepBatch.next();
-      list.stream().parallel().forEach(_stepDigest -> _stepDigest.digest(stepRecord));
+      list.stream().forEach(stepDigest -> stepDigest.digest(stepRecord));
     }
   }
 }

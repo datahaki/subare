@@ -11,9 +11,9 @@ import ch.alpine.subare.pol.StepDigest;
 public abstract class StepExploringStarts extends AbstractExploringStarts {
   private final List<StepDigest> list;
 
-  protected StepExploringStarts(DiscreteModel discreteModel, StepDigest... dequeDigest) {
+  protected StepExploringStarts(DiscreteModel discreteModel, StepDigest... dequeDigests) {
     super(discreteModel);
-    list = List.of(dequeDigest);
+    list = List.of(dequeDigests);
     nextBatch();
   }
 
@@ -21,8 +21,7 @@ public abstract class StepExploringStarts extends AbstractExploringStarts {
   public final void protected_nextEpisode(EpisodeInterface episodeInterface) {
     while (episodeInterface.hasNext()) {
       StepRecord stepRecord = episodeInterface.step();
-      list.stream().parallel() //
-          .forEach(_dequeDigest -> _dequeDigest.digest(stepRecord));
+      list.stream().forEach(dequeDigest -> dequeDigest.digest(stepRecord));
     }
   }
 }

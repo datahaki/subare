@@ -13,7 +13,13 @@ public abstract class DeterministicDiscreteModel implements DiscreteModel {
     StepRecord stepRecord = sample(state, action);
     return List.of(new SaResult( //
         stepRecord.reward(), // deterministic reward
-        stepRecord.nextState(), //
+        stepRecord.nextState(), // equals to move(state, action)
         RealScalar.ONE));
   }
+
+  /** @param state
+   * @param action
+   * @return new unique state as consequence of given state and action
+   * @apiNote repeated calls with equal input produce equal output */
+  public abstract Tensor move(Tensor state, Tensor action);
 }

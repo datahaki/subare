@@ -30,7 +30,7 @@ public enum MonteCarloAlgorithms {
       DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
       StateActionCounter sac = new DiscreteStateActionCounter();
       PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
-      return SarsaMonteCarloTrial.of(discreteModel, SarsaType.ORIGINAL, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
+      return SarsaMonteCarloTrial.of(SarsaType.ORIGINAL, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
     }
   },
   DOUBLE_ORIGINAL_SARSA {
@@ -45,7 +45,7 @@ public enum MonteCarloAlgorithms {
       DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
       StateActionCounter sac = new DiscreteStateActionCounter();
       PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
-      return SarsaMonteCarloTrial.of(discreteModel, SarsaType.EXPECTED, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
+      return SarsaMonteCarloTrial.of(SarsaType.EXPECTED, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
     }
   },
   DOUBLE_EXPECTED_SARSA {
@@ -60,7 +60,7 @@ public enum MonteCarloAlgorithms {
       DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
       StateActionCounter sac = new DiscreteStateActionCounter();
       PolicyBase policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
-      return SarsaMonteCarloTrial.of(discreteModel, SarsaType.QLEARNING, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
+      return SarsaMonteCarloTrial.of(SarsaType.QLEARNING, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
     }
   },
   QLEARNING_SARSA_UCB {
@@ -69,7 +69,7 @@ public enum MonteCarloAlgorithms {
       DiscreteQsa qsa = DiscreteQsa.build(discreteModel);
       StateActionCounter sac = new DiscreteStateActionCounter();
       PolicyBase policy = PolicyType.UCB.bestEquiprobable(discreteModel, qsa, sac);
-      return SarsaMonteCarloTrial.of(discreteModel, SarsaType.QLEARNING, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
+      return SarsaMonteCarloTrial.of(SarsaType.QLEARNING, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
     }
   },
   QLEARNING_SARSA_LINEAR_EXPLORATION {
@@ -79,7 +79,7 @@ public enum MonteCarloAlgorithms {
       StateActionCounter sac = new DiscreteStateActionCounter();
       EGreedyPolicy policy = (EGreedyPolicy) PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
       policy.setExplorationRate(LinearExplorationRate.of(1000, 0.5, 0.01));
-      return SarsaMonteCarloTrial.of(discreteModel, SarsaType.QLEARNING, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
+      return SarsaMonteCarloTrial.of(SarsaType.QLEARNING, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
     }
   },
   QLEARNING_SARSA_EXPONENTIAL_EXPLORATION {
@@ -89,7 +89,7 @@ public enum MonteCarloAlgorithms {
       StateActionCounter sac = new DiscreteStateActionCounter();
       EGreedyPolicy policy = (EGreedyPolicy) PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac);
       policy.setExplorationRate(DecayedExplorationRate.of(1, 0.5));
-      return SarsaMonteCarloTrial.of(discreteModel, SarsaType.QLEARNING, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
+      return SarsaMonteCarloTrial.of(SarsaType.QLEARNING, ConstantLearningRate.of(RealScalar.of(0.05)), qsa, sac, policy, 1);
     }
   },
   DOUBLE_QLEARNING_SARSA {
@@ -121,7 +121,7 @@ public enum MonteCarloAlgorithms {
     MonteCarloTrial create(DiscreteModel discreteModel) {
       QsaInterface qsa = DiscreteQsa.build(discreteModel);
       StateActionCounter sac = new DiscreteStateActionCounter();
-      return new EpisodeMonteCarloTrial(discreteModel, PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac));
+      return new EpisodeMonteCarloTrial(PolicyType.EGREEDY.bestEquiprobable(discreteModel, qsa, sac));
     }
   };
 

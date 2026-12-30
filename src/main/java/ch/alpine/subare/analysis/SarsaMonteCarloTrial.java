@@ -21,9 +21,9 @@ import ch.alpine.tensor.sca.Sign;
 /** class is used externally */
 public class SarsaMonteCarloTrial implements MonteCarloTrial {
   public static MonteCarloTrial of( //
-      DiscreteModel discreteModel, SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
+      SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
       StateActionCounter sac, PolicyBase policy, int digestDepth) {
-    return new SarsaMonteCarloTrial(discreteModel, sarsaType, learningRate, qsa, sac, policy, digestDepth);
+    return new SarsaMonteCarloTrial(sarsaType, learningRate, qsa, sac, policy, digestDepth);
   }
 
   // ---
@@ -34,9 +34,9 @@ public class SarsaMonteCarloTrial implements MonteCarloTrial {
   private final int digestDepth; // 0 is equal to the MonteCarlo approach
 
   private SarsaMonteCarloTrial( //
-      DiscreteModel discreteModel, SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
+      SarsaType sarsaType, LearningRate learningRate, DiscreteQsa qsa, //
       StateActionCounter sac, PolicyBase policy, int digestDepth) {
-    this.discreteModel = discreteModel;
+    this.discreteModel = policy.discreteModel();
     sarsa = sarsaType.sarsa(discreteModel, learningRate, qsa, sac, policy);
     this.policy = policy;
     this.digestDepth = digestDepth;

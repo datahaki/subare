@@ -16,7 +16,7 @@ class MonteCarloExploringStartsTest {
     DiscreteModel discreteModel = SimpleTestModel.INSTANCE;
     MonteCarloExploringStarts mces = new MonteCarloExploringStarts(discreteModel);
     Policy policy = PolicyType.EGREEDY.bestEquiprobable(discreteModel, mces.qsa(), mces.sac());
-    ExploringStarts.batch(discreteModel, policy, mces);
+    ExploringStarts.batch(policy, mces);
     // DiscreteUtils.print(mces.qsa());
     SimpleTestModels._checkExact(mces.qsa());
   }

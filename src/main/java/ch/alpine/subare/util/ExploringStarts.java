@@ -16,8 +16,8 @@ import ch.alpine.subare.pol.StepDigest;
 public enum ExploringStarts {
   ;
   public static int batch( //
-      DiscreteModel discreteModel, Policy policy, EpisodeDigest episodeDigest) {
-    ExploringStartsBatch exploringStartBatch = new ExploringStartsBatch(discreteModel);
+      Policy policy, EpisodeDigest episodeDigest) {
+    ExploringStartsBatch exploringStartBatch = new ExploringStartsBatch(policy.discreteModel());
     int episodes = 0;
     while (exploringStartBatch.hasNext()) {
       EpisodeInterface episodeInterface = exploringStartBatch.nextEpisode(policy);

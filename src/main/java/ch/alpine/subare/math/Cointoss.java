@@ -16,7 +16,7 @@ public class Cointoss implements Serializable {
   private static final Cointoss FAIR = new Cointoss(Rational.HALF);
 
   /** @param p_head in the interval [0, 1]
-   * @return new instance of Coinflip with given probability p_head that {@link #isHead()} returns true
+   * @return new instance of Cointoss with given probability p_head that {@link #isHead()} returns true
    * @throws Exception if given probability is not inside the unit interval */
   public static Cointoss of(Scalar p_head) {
     return new Cointoss(p_head);
@@ -30,7 +30,7 @@ public class Cointoss implements Serializable {
    * "a fair coin is an idealized randomizing device with two states
    * (usually named "heads" and "tails") which are equally likely to occur."
    * 
-   * @return new instance of Coinflip for which {@link #isHead()} returns true with probability 1/2 */
+   * @return new instance of Cointoss for which {@link #isHead()} returns true with probability 1/2 */
   public static Cointoss fair() {
     return FAIR;
   }

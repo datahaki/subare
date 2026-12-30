@@ -18,6 +18,7 @@ import ch.alpine.tensor.Tensor;
  * output is denoted with eta: S -> R */
 public record OnPolicyStateDistribution(DiscreteModel discreteModel, Policy policy) {
   public DiscreteVs iterate(DiscreteVs vs_old) {
+    // TODO this is used as a trick to set vs to zero
     DiscreteVs vs_new = vs_old.discounted(RealScalar.ZERO);
     for (Tensor state : discreteModel.allStates()) {
       Tensor pdf = policy.pdf(state);

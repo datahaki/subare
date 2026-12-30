@@ -18,16 +18,16 @@ class CointossTest {
     Scalar headProbability0 = RealScalar.of(0.1);
     Scalar headProbability1 = RealScalar.of(0.5);
     Scalar headProbability2 = RealScalar.of(0.9);
-    Cointoss coinflip0 = Cointoss.of(headProbability0);
-    Cointoss coinflip1 = Cointoss.of(headProbability1);
-    Cointoss coinflip2 = Cointoss.of(headProbability2);
+    Cointoss cointoss0 = Cointoss.of(headProbability0);
+    Cointoss cointoss1 = Cointoss.of(headProbability1);
+    Cointoss cointoss2 = Cointoss.of(headProbability2);
     int[] counters = { 0, 0, 0 };
     int rounds = 100000;
-    // Stream.generate(()->1).limit(100_000).filter(i->coinflip0.tossHead()).count();
+    // Stream.generate(()->1).limit(100_000).filter(i->cointoss0.tossHead()).count();
     for (int i = 0; i < rounds; ++i) {
-      counters[0] += coinflip0.isHead() ? 1 : 0;
-      counters[1] += coinflip1.isHead() ? 1 : 0;
-      counters[2] += coinflip2.isHead() ? 1 : 0;
+      counters[0] += cointoss0.isHead() ? 1 : 0;
+      counters[1] += cointoss1.isHead() ? 1 : 0;
+      counters[2] += cointoss2.isHead() ? 1 : 0;
     }
     Chop._02.requireClose(Rational.of(counters[0], rounds), headProbability0);
     Chop._02.requireClose(Rational.of(counters[1], rounds), headProbability1);

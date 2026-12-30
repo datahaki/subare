@@ -13,7 +13,6 @@ import ch.alpine.subare.val.VsInterface;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.qty.Quantity;
 import ch.alpine.tensor.qty.Timing;
 import ch.alpine.tensor.sca.Chop;
 import ch.alpine.tensor.sca.N;
@@ -30,7 +29,6 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
   private DiscreteVs vs_old;
   private int alternate = 0;
 
-  // ---
   /** iterative policy evaluation (4.5)
    * see box on p.81
    * 
@@ -53,8 +51,6 @@ public class IterativePolicyEvaluation extends BaseIteration implements Discrete
   public void until(Chop chop) {
     until(chop, Integer.MAX_VALUE);
   }
-
-  private static final Scalar LIMIT = Quantity.of(3e9, "ns");
 
   public void until(Chop chop, int flips) {
     Scalar past = null;

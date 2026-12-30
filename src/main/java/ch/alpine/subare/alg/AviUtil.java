@@ -11,7 +11,6 @@ import ch.alpine.subare.api.SaResult;
 import ch.alpine.subare.val.VsInterface;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
-import ch.alpine.tensor.chq.AffineVectorQ;
 import ch.alpine.tensor.chq.DeterminateScalarQ;
 
 public enum AviUtil {
@@ -46,17 +45,16 @@ public enum AviUtil {
   }
 
   static Scalar dot(List<SaResult> list, Map<Tensor, Scalar> gQn) {
-    // TODO can be improved!
-    Tensor weights = Tensor.of(list.stream().map(SaResult::probability), list.size());
-    AffineVectorQ.INSTANCE.require(weights);
-    Tensor sequence = Tensor.of(list.stream() //
+    return list.stream() //
         .map(saResult -> {
           Scalar value = saResult.expectedReward();
           Scalar max_gamma = gQn.get(saResult.nextState());
-          return Objects.isNull(max_gamma) //
+          Scalar total = Objects.isNull(max_gamma) //
               ? value
               : value.add(max_gamma);
-        }), list.size());
-    return (Scalar) weights.dot(sequence);
+          return saResult.probability().multiply(total);
+        }) //
+        .reduce(Scalar::add) //
+        .orElseThrow();
   }
 }

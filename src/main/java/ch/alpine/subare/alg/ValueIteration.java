@@ -86,10 +86,9 @@ public class ValueIteration extends BaseIteration implements DiscreteVsSupplier 
    * @return */
   public void step() {
     vs_old = vs_new.copy();
-    VsInterface discounted = vs_new.discounted(gamma);
+    VsInterface gvalues = vs_new.discounted(gamma);
     vs_new = vs_new.create(vs_new.keys().stream() //
-        .parallel() //
-        .map(state -> jacobiMax(state, discounted)));
+        .map(state -> jacobiMax(state, gvalues)));
   }
 
   private Scalar jacobiMax(Tensor state, VsInterface gvalues) {

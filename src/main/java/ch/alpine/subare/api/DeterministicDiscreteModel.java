@@ -6,6 +6,7 @@ import java.util.List;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Tensor;
+import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.Throw;
 
 /** applicable for models that have deterministic move.
@@ -25,6 +26,17 @@ public abstract class DeterministicDiscreteModel implements DiscreteModel {
     Tensor next = move(state, action);
     return new StepRecord(state, action, sampleReward(state, action, next), next, isTerminal(next));
   }
+
+  @Override
+  public final Tensor actions(Tensor state) {
+    return isTerminal(state) //
+        ? Tensors.unmodifiableEmpty()
+        : actionsOfNonTerminal(state);
+  }
+
+  /** @param state
+   * @return */
+  protected abstract Tensor actionsOfNonTerminal(Tensor state);
 
   /** @param state
    * @param action

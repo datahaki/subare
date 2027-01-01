@@ -67,3 +67,60 @@ public class UcbPolicy extends PolicyBase {
     return qsaValue.multiply((RealScalar.ONE.add(bias.multiply(sign))));
   }
 }
+// public class UcbPolicy extends PolicyBase {
+// private final double exploration;
+//
+// public UcbPolicy(DiscreteModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
+// this(discreteModel, qsa, sac, 1.0);
+// }
+//
+// public UcbPolicy(DiscreteModel discreteModel, QsaInterface qsa, StateActionCounter sac, double exploration) {
+// super(discreteModel, qsa, sac);
+// this.exploration = exploration;
+// }
+//
+// public UcbPolicy(DiscreteModel discreteModel, VsInterface vs, StateActionCounter sac) {
+// this(discreteModel, vs, sac, 1.0);
+// }
+//
+// public UcbPolicy(DiscreteModel discreteModel, VsInterface vs, StateActionCounter sac, double exploration) {
+// super(discreteModel, vs, sac);
+// this.exploration = exploration;
+// }
+//
+// private List<Integer> getBestActions(Tensor state, Tensor actions) {
+// Tensor va = Tensor.of(actions.stream()
+// .map(action -> getUpperConfidenceBound(state, action, qsa.value(state, action), sac, exploration)));
+// return FairArg.max(va).options();
+// }
+//
+// @Override
+// public Tensor pdf(Tensor state) {
+// Tensor actions = discreteModel.actions(state);
+// if (Tensors.isEmpty(actions))
+// return Tensors.unmodifiableEmpty();
+// List<Integer> best = getBestActions(state, actions);
+// Tensor pdf = Array.zeros(actions.length());
+// Scalar p = Rational.of(1, best.size());
+// for (int i : best)
+// pdf.set(p, i);
+// return pdf;
+// }
+//
+// @Override // from PolicyBase
+// public UcbPolicy copy() {
+// return qsa != null
+// ? new UcbPolicy(discreteModel, qsa, sac, exploration)
+// : new UcbPolicy(discreteModel, vs, sac, exploration);
+// }
+//
+// public static Scalar getUpperConfidenceBound(
+// Tensor state, Tensor action, Scalar qsaValue, StateActionCounter sac, double exploration) {
+// long nsa = sac.stateActionCount(StateAction.key(state, action));
+// if (nsa == 0)
+// return DoubleScalar.POSITIVE_INFINITY;
+// long ns = Math.max(1L, sac.stateCount(state));
+// double bonus = exploration * Math.sqrt(Math.log(ns) / nsa);
+// return qsaValue.add(RealScalar.of(bonus));
+// }
+// }

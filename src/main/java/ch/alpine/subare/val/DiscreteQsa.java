@@ -94,7 +94,7 @@ public class DiscreteQsa implements QsaInterface, DiscreteValueFunction, Seriali
   }
 
   // ---
-  // TODO strictly speaking, the presence of these functions here is not requires
+  // TODO the presence of the functions min max is not required
   public Scalar getMin() {
     return (Scalar) Min.of(values);
   }

@@ -13,10 +13,28 @@ import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
+import ch.alpine.tensor.chq.AffineVectorQ;
+import ch.alpine.tensor.pdf.Distribution;
+import ch.alpine.tensor.pdf.RandomVariate;
+import ch.alpine.tensor.pdf.d.CategoricalDistribution;
 import ch.alpine.tensor.red.FirstPosition;
 
 public enum Policies {
   ;
+  /** @param state
+   * @return
+   * @throws Exception if state is terminal */
+  public static Tensor sample(Policy policy, Tensor state) {
+    DiscreteModel discreteModel = policy.discreteModel();
+    Tensor actions = discreteModel.actions(state);
+    Integers.requirePositive(actions.length());
+    Tensor pdf = policy.pdf(state);
+    AffineVectorQ.INSTANCE.require(pdf);
+    Distribution distribution = CategoricalDistribution.fromUnscaledPDF(pdf);
+    int index = Scalars.intValueExact(RandomVariate.of(distribution));
+    return actions.ref(index);
+  }
+
   public static void print(Policy policy, Tensor states) {
     IO.println("possible actions according to policy:");
     for (Tensor state : states)

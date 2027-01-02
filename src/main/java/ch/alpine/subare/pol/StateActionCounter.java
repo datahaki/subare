@@ -8,6 +8,7 @@ import ch.alpine.tensor.Tensor;
  * 
  * the state-action count is updated for every digested step */
 public interface StateActionCounter extends StepDigest {
+  // Tensor pdf(Tensor state);
   /** @param key same as listed in {@link DiscreteQsa#keys()}
    * @return number of updates of qsa value for given state-action pair due to learning */
   int stateActionCount(Tensor key);

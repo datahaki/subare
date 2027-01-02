@@ -5,6 +5,7 @@ import java.util.Queue;
 
 import ch.alpine.subare.api.StepRecord;
 import ch.alpine.subare.epi.EpisodeInterface;
+import ch.alpine.subare.pol.Policies;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.tensor.Tensor;
 
@@ -28,7 +29,7 @@ public final class MonteCarloEpisode implements EpisodeInterface {
   @Override // from EpisodeInterface
   public StepRecord step() {
     Tensor action = openingActions.isEmpty() //
-        ? policy.sample(stepRecord.nextState())
+        ? Policies.sample(policy, stepRecord.nextState())
         : openingActions.poll();
     return stepRecord = policy.discreteModel().sample(stepRecord.nextState(), action);
   }

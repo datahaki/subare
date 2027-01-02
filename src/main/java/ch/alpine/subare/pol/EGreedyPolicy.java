@@ -4,7 +4,7 @@ package ch.alpine.subare.pol;
 import java.util.List;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.math.FairArg;
+import ch.alpine.subare.math.RobustArgMax;
 import ch.alpine.subare.rate.ConstantExplorationRate;
 import ch.alpine.subare.rate.ExplorationRate;
 import ch.alpine.subare.val.QsaInterface;
@@ -47,7 +47,7 @@ public class EGreedyPolicy extends PolicyBase {
     if (Tensors.isEmpty(actions))
       return Tensors.unmodifiableEmpty();
     Tensor values = TensorMap.of(action -> qsa.value(state, action), actions);
-    List<Integer> best = FairArg.max(values).options();
+    List<Integer> best = RobustArgMax.DEFAULT.list(values);
     final int n = actions.length();
     final int optimalCount = best.size();
     if (n == optimalCount) // this special case should be obsolete

@@ -1,8 +1,10 @@
 // code by jph
 package ch.alpine.subare.util;
 
+import java.util.List;
+
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.math.FairArg;
+import ch.alpine.subare.math.RobustArgMax;
 import ch.alpine.subare.val.DiscreteQsa;
 import ch.alpine.subare.val.DiscreteVs;
 import ch.alpine.tensor.Rational;
@@ -37,9 +39,10 @@ public enum Loss {
             .map(action -> ref.value(state, action)) //
             .reduce(Max::of).orElseThrow();
         // ---
-        FairArg fairArg = FairArg.max(TensorMap.of(action -> qsa.value(state, action), actions));
-        Scalar weight = Rational.of(1, fairArg.optionsCount());
-        for (int index : fairArg.options()) {
+        Tensor eval = TensorMap.of(action -> qsa.value(state, action), actions);
+        List<Integer> list = RobustArgMax.DEFAULT.list(eval);
+        Scalar weight = Rational.of(1, list.size());
+        for (int index : list) {
           Tensor action = actions.get(index);
           Scalar delta = max.subtract(ref.value(state, action));
           Sign.requirePositiveOrZero(delta);

@@ -4,7 +4,7 @@ package ch.alpine.subare.pol;
 import java.util.List;
 
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.math.FairArg;
+import ch.alpine.subare.math.RobustArgMax;
 import ch.alpine.subare.util.StateAction;
 import ch.alpine.subare.val.QsaInterface;
 import ch.alpine.subare.val.VsInterface;
@@ -33,7 +33,7 @@ public class UcbPolicy extends PolicyBase {
   private List<Integer> getBestActions(Tensor state, Tensor actions) {
     Tensor va = Tensor.of(actions.stream() //
         .map(action -> getUpperConfidenceBound(state, action, qsa.value(state, action), sac)));
-    return FairArg.max(va).options();
+    return RobustArgMax.DEFAULT.list(va);
   }
 
   @Override

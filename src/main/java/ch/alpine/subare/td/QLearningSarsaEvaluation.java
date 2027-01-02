@@ -1,8 +1,10 @@
 // code by jph, fluric
 package ch.alpine.subare.td;
 
+import java.util.List;
+
 import ch.alpine.subare.api.DiscreteModel;
-import ch.alpine.subare.math.FairArg;
+import ch.alpine.subare.math.RobustArgMax;
 import ch.alpine.subare.pol.Policy;
 import ch.alpine.subare.pol.PolicyBase;
 import ch.alpine.subare.util.StateAction;
@@ -36,9 +38,9 @@ class QLearningSarsaEvaluation implements SarsaEvaluation {
     if (Tensors.isEmpty(actions))
       return RealScalar.ZERO;
     Tensor eval = Tensor.of(actions.stream().map(action -> p1.qsaInterface().value(state, action)));
-    FairArg fairArgMax = FairArg.max(eval);
-    Scalar weight = Rational.of(1, fairArgMax.optionsCount()); // uniform distribution among best actions
-    for (int index : fairArgMax.options()) {
+    List<Integer> list = RobustArgMax.DEFAULT.list(eval);
+    Scalar weight = Rational.of(1, list.size()); // uniform distribution among best actions
+    for (int index : list) {
       Tensor action = actions.get(index);
       value = value.add(p2.qsaInterface().value(state, action).multiply(weight)); // use Qsa2 to evaluate state-action pair
     }

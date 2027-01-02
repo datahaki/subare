@@ -37,7 +37,7 @@ class RobustArgMaxTest {
     RobustArgMax robustArgMax = new RobustArgMax(Chop._06);
     assertThrows(Exception.class, () -> robustArgMax.list(HilbertMatrix.of(3, 4)));
   }
-  
+
   @Test
   void testMaxIsFair() {
     Tensor d = Tensors.vectorDouble(3, .3, 3, .6, 3);
@@ -58,5 +58,4 @@ class RobustArgMaxTest {
   void testEmptyFail() {
     assertEquals(RobustArgMax.DEFAULT.list(Tensors.unmodifiableEmpty()), List.of());
   }
-
 }

@@ -18,10 +18,10 @@ import ch.alpine.tensor.sca.Chop;
  * @param chop that performs proximity check to the max via {@link Chop#isClose(Tensor, Tensor)} */
 public record RobustArgMax(Chop chop) implements Serializable {
   public static final RobustArgMax DEFAULT = new RobustArgMax(Tolerance.CHOP);
+  public static final RobustArgMax STRICT = new RobustArgMax(Chop.NONE);
 
   /** @param vector
-   * @return indices of entries that are close to the maximum entry in vector
-   * @throws Exception if vector is empty, or not a tensor of rank 1 */
+   * @return indices of entries that are chop.isClose to the maximum entry in vector */
   public List<Integer> list(Tensor vector) {
     return Tensors.isEmpty(vector) //
         ? List.of()

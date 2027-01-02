@@ -44,18 +44,20 @@ public class EGreedyPolicy extends PolicyBase {
   @Override
   public Tensor pdf(Tensor state) {
     Tensor actions = discreteModel.actions(state);
-    if (Tensors.isEmpty(actions))
+    final int n = actions.length();
+    if (n == 0)
       return Tensors.unmodifiableEmpty();
     Tensor values = TensorMap.of(action -> qsa.value(state, action), actions);
     List<Integer> best = RobustArgMax.DEFAULT.list(values);
-    final int n = actions.length();
     final int optimalCount = best.size();
-    if (n == optimalCount) // this special case should be obsolete
+    if (n == optimalCount)
       return ConstantArray.of(Rational.of(1, n), n);
     Scalar epsilon = explorationRate.epsilon(state, sac);
-    Tensor pdf = Array.same(epsilon.divide(RealScalar.of(n - optimalCount)), n);
-    Scalar p = RealScalar.ONE.subtract(epsilon).divide(RealScalar.of(optimalCount));
-    best.stream().forEach(i -> pdf.set(p, i));
+    Scalar nonOptimalProb = epsilon.divide(RealScalar.of(n - optimalCount));
+    Tensor pdf = Array.same(nonOptimalProb, n);
+    Scalar optimalProb = RealScalar.ONE.subtract(epsilon).divide(RealScalar.of(optimalCount));
+    for (int index : best)
+      pdf.set(optimalProb, index);
     AffineVectorQ.INSTANCE.require(pdf);
     return pdf;
   }
@@ -67,61 +69,3 @@ public class EGreedyPolicy extends PolicyBase {
     return eGreedyPolicy;
   }
 }
-// public class EGreedyPolicy extends PolicyBase {
-// private ExplorationRate explorationRate;
-//
-// public EGreedyPolicy(DiscreteModel discreteModel, QsaInterface qsa, StateActionCounter sac) {
-// this(discreteModel, qsa, sac, ConstantExplorationRate.of(0.1));
-// }
-//
-// public EGreedyPolicy(
-// DiscreteModel discreteModel, QsaInterface qsa, StateActionCounter sac, ExplorationRate explorationRate) {
-// super(discreteModel, qsa, sac);
-// this.explorationRate = explorationRate;
-// }
-//
-// public EGreedyPolicy(DiscreteModel discreteModel, VsInterface vs, StateActionCounter sac) {
-// this(discreteModel, vs, sac, ConstantExplorationRate.of(0.1));
-// }
-//
-// public EGreedyPolicy(
-// DiscreteModel discreteModel, VsInterface vs, StateActionCounter sac, ExplorationRate explorationRate) {
-// super(discreteModel, vs, sac);
-// this.explorationRate = explorationRate;
-// }
-//
-// public void setExplorationRate(ExplorationRate explorationRate) {
-// this.explorationRate = explorationRate;
-// }
-//
-// @Override
-// public Tensor pdf(Tensor state) {
-// Tensor actions = discreteModel.actions(state);
-// if (Tensors.isEmpty(actions))
-// return Tensors.unmodifiableEmpty();
-// Tensor values = TensorMap.of(action -> qsa.value(state, action), actions);
-// List<Integer> best = FairArg.max(values).options();
-// int n = actions.length();
-// int optimalCount = best.size();
-// if (n == optimalCount)
-// return ConstantArray.of(Rational.of(1, n), n);
-// Scalar epsilon = explorationRate.epsilon(state, sac);
-// Scalar nonOptimalProb = epsilon.divide(RealScalar.of(n - optimalCount));
-// Tensor pdf = Array.same(nonOptimalProb, n);
-// Scalar optimalProb = RealScalar.ONE.subtract(epsilon).divide(RealScalar.of(optimalCount));
-// for (int i = 0; i < n; ++i)
-// pdf.set(nonOptimalProb, i);
-// for (int i : best)
-// pdf.set(optimalProb, i);
-// AffineVectorQ.INSTANCE.require(pdf);
-// return pdf;
-// }
-//
-// @Override // from PolicyBase
-// public EGreedyPolicy copy() {
-// EGreedyPolicy copy = qsa != null
-// ? new EGreedyPolicy(discreteModel, qsa, sac, explorationRate)
-// : new EGreedyPolicy(discreteModel, vs, sac, explorationRate);
-// return copy;
-// }
-// }

@@ -1,4 +1,4 @@
-// code by fluric
+// code by fluric, jph
 package ch.alpine.subare.math;
 
 import java.io.Serializable;
@@ -8,9 +8,7 @@ import java.util.random.RandomGenerator;
 import ch.alpine.tensor.Rational;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
-import ch.alpine.tensor.pdf.Distribution;
-import ch.alpine.tensor.pdf.RandomVariate;
-import ch.alpine.tensor.pdf.d.BernoulliDistribution;
+import ch.alpine.tensor.sca.Clips;
 
 public class Cointoss implements Serializable {
   private static final Cointoss FAIR = new Cointoss(Rational.HALF);
@@ -36,16 +34,20 @@ public class Cointoss implements Serializable {
   }
 
   // ---
-  private final Distribution distribution;
+  // private final Distribution distribution;
+  private final double p_head;
 
   private Cointoss(Scalar p_head) {
-    distribution = BernoulliDistribution.of(p_head);
+    // distribution = BernoulliDistribution.of(p_head);
+    Clips.unit().requireInside(p_head);
+    this.p_head = p_head.number().doubleValue();
   }
 
   /** @param randomGenerator
    * @return true with probability p_head, i.e. whether the coin toss ended up with head */
   public boolean isHead(RandomGenerator randomGenerator) {
-    return RandomVariate.of(distribution, randomGenerator).equals(RealScalar.ONE);
+    // return RandomVariate.of(distribution, randomGenerator).equals(RealScalar.ONE);
+    return randomGenerator.nextDouble() < p_head;
   }
 
   /** @return whether the coin toss ended up with head according to given p_head */
